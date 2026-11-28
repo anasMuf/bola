@@ -76,6 +76,8 @@ export const TUNING = {
     shootCharge: 0.3, // lama menahan tombol tembak
     pressure: 1.5, // lawan sedekat ini dianggap menekan
     tackleCooldown: 1.1,
+    // bola yang menjauh lebih cepat dari ini sulit dijangkau: tunggu terbuka
+    tackleBallSpeed: 3,
     shieldTime: 0.6,
     shieldCooldown: 1.5,
   },

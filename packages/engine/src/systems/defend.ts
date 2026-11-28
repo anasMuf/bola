@@ -35,6 +35,18 @@ export const defendMove = (player: Player, pressing: boolean): Vec => {
 }
 
 /**
+ * Lama menempel yang dibutuhkan untuk merebut bola. Adu badan ikut menentukan:
+ * penekan yang lebih berat lebih cepat merebut, pembawa yang lebih berat bertahan lebih lama.
+ * Pada Strength 65 rasio massa sekitar 1, jadi rasa prototipe tidak berubah.
+ */
+const pressNeed = (presser: Player, carrier: Player) => {
+  const p = statsOf(presser.attributes)
+  const c = statsOf(carrier.attributes)
+  const body = clamp(p.mass / c.mass, 0.6, 1.6)
+  return (p.pressTime * c.pressResist) / body
+}
+
+/**
  * Press merebut bola dengan terus menempel selama jalur ke bola tidak terhalang badan.
  * Tidak ada jeda hukuman seperti tekel gagal. Kembalikan true jika bola direbut.
  */
@@ -56,9 +68,8 @@ export const resolvePress = (player: Player, carrier: Player, ball: Ball, dt: nu
     return false
   }
   player.pressTime += dt
-  // Tackling perebut melawan Dribbling pembawa bola
-  const needed = statsOf(player.attributes).pressTime * statsOf(carrier.attributes).pressResist
-  if (player.pressTime < needed) return false
+  // Tackling perebut melawan Dribbling pembawa bola, ditambah adu badan (Strength)
+  if (player.pressTime < pressNeed(player, carrier)) return false
 
   player.pressTime = 0
   carrier.lock = TUNING.tackle.loseLock
@@ -79,6 +90,6 @@ export const resolvePress = (player: Player, carrier: Player, ball: Ball, dt: nu
 
 /** Kemajuan press 0..1 untuk indikator di layar. */
 export const pressProgress = (player: Player, carrier: Player) => {
-  const needed = statsOf(player.attributes).pressTime * statsOf(carrier.attributes).pressResist
+  const needed = pressNeed(player, carrier)
   return clamp(player.pressTime / needed, 0, 1)
 }

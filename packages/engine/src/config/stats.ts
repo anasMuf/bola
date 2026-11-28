@@ -4,6 +4,15 @@ import { clamp, lerp } from '../math'
 const degrees = (value: number) => (value * Math.PI) / 180
 
 /**
+ * Sebaran tembakan: naik tajam hanya di nilai rendah, sehingga atribut 65 ke atas
+ * tetap akurat dari jarak dekat. Sebaran sudut tetap berarti makin jauh makin meleset.
+ */
+const shotSpread = (shooting: number) => {
+  const t = clamp((shooting - 1) / 98, 0, 1)
+  return degrees(36) * (1 - t) ** 2
+}
+
+/**
  * Pemetaan atribut ke angka permainan: [nilai pada atribut 1, nilai pada atribut 99].
  * Atribut sekitar 65 kira-kira sama dengan rasa prototipe sebelum ada atribut.
  */
@@ -29,7 +38,7 @@ export const statsOf = (a: Attributes) => {
     touchLimit: map(a.firstTouch, 2.5, 12), // kecepatan bola yang masih bisa diredam
     touchBounce: map(a.firstTouch, 0.7, 0.25),
     touchLock: map(a.firstTouch, 0.3, 0.08),
-    shotError: map(a.shooting, degrees(6), 0),
+    shotError: shotSpread(a.shooting),
     footRadius: map(a.tackling, 0.22, 0.42),
     missStun: map(a.tackling, 0.8, 0.42),
     pressTime: map(a.tackling, 0.45, 0.14), // lama menempel sampai bola direbut
@@ -40,7 +49,7 @@ export const statsOf = (a: Attributes) => {
     awarenessRadius: map(a.anticipation, 3, 9),
     reaction: map(a.anticipation, 0.32, 0.1),
     pressureShrink: map(a.composure, 0.5, 0.05),
-    pressureError: map(a.composure, degrees(7), 0),
+    pressureError: map(a.composure, degrees(14), 0),
     shootRange: map(a.decision, 8, 4.5),
     laneGap: map(a.decision, 0.35, 1.05),
     tackleRange: map(a.decision, 2.1, 1.4),

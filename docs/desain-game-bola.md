@@ -16,14 +16,18 @@
 
 ## Temuan simulasi AI lawan AI (satu atribut 90 vs 40, 300 pertandingan)
 
-- Pembanding tanpa selisih: menang 48%, kalah 41%.
-- Paling berpengaruh: Acceleration (62%), Dribbling (61%), Speed (60%), First touch (59%).
-- Nyaris tidak berpengaruh: Shooting, Tackling, Composure.
-- Anticipation terbalik (menang 31%, kalah 66%), perlu diselidiki.
+- Pembanding tanpa selisih: menang 43%, kalah 45%.
+- Paling berpengaruh: Shooting (65%), Dribbling (64%), Speed (63%), First touch (62%),
+  Decision (62%), Acceleration (60%), Strength (57%).
+- Berpengaruh sedang: Stamina (55%), Agility (51%), Composure (50%), Tackling (50%),
+  Anticipation (48%).
+- Semua atribut kini memberi keunggulan. Anticipation tidak lagi terbalik, Shooting berpengaruh,
+  Composure bekerja saat menembak dalam tekanan, dan Strength ikut menentukan adu badan saat press.
 
 ## Roadmap
 
-1. A lanjutan: rasa main dari uji coba, perbaikan Anticipation dan Shooting pada AI.
+1. A lanjutan: rasa main dari uji coba. Ketidakseimbangan atribut pada AI sudah diperbaiki
+   (Anticipation, Shooting, Composure, Strength).
 2. B: 2v2, operan, Vision.
 3. C: pelatih dan kecocokan pemain, pilih tim lawan.
 4. D: backend Hono, Prisma, PostgreSQL, Zod, Hono RPC client.

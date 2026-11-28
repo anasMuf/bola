@@ -41,6 +41,23 @@ describe('AI', () => {
     expect(memory).toEqual(createAiMemory())
   })
 
+  it('hanya menerjang bola yang bisa dijangkau', () => {
+    const input = (velocityX: number) => {
+      const start = createMatch()
+      start.possession = 'home'
+      start.players[0].position = { x: 12, y: 6 }
+      start.players[1].position = { x: 10, y: 6 }
+      start.ball = { position: { x: 11, y: 6 }, velocity: { x: velocityX, y: 0 } }
+      // lawan dianggap jauh agar jalur ke bola dinilai terbuka
+      const memory = { ...createAiMemory(), seen: { x: 1, y: 1 } }
+      return think(start, 'away', memory, DT).input
+    }
+    // bola kabur cepat: jangan menerjang
+    expect(input(6).tackle).toBe(false)
+    // bola mendatangi: boleh menerjang
+    expect(input(-6).tackle).toBe(true)
+  })
+
   it('AI lawan AI: kedua pihak berduel dan bisa mencetak gol', () => {
     const total = { home: 0, away: 0, goals: 0 }
     for (const y of [3, 4.5, 7.5, 9]) {

@@ -112,7 +112,15 @@ const defend = (state: MatchState, team: Team, memory: AiMemory): Input => {
     distanceToSegment(opponent.position, me.position, ball) < TUNING.player.radius * 0.85
 
   const worthIt = !blocked || stats.tacklesBlindly
-  if (owns && gap < stats.tackleRange && worthIt && memory.tackleCooldown === 0) {
+  // bola yang sedang kabur cepat sulit dijangkau: tunggu terbuka daripada menerjang.
+  // Tanpa ini AI yang bereaksi cepat justru lebih sering menekel sia-sia lalu terhukum.
+  const ballSpeed = length(state.ball.velocity)
+  const towardMe =
+    (me.position.x - ball.x) * state.ball.velocity.x +
+      (me.position.y - ball.y) * state.ball.velocity.y >
+    0
+  const reachable = ballSpeed < cfg.tackleBallSpeed || towardMe
+  if (owns && gap < stats.tackleRange && worthIt && reachable && memory.tackleCooldown === 0) {
     memory.tackleCooldown = cfg.tackleCooldown
     return { ...steer(toBall), tackle: true }
   }
