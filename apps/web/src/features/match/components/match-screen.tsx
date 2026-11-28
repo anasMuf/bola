@@ -1,0 +1,108 @@
+import type { PlayerState } from '@bola/engine'
+import { useAtomValue } from 'jotai'
+import { useRef, useState } from 'react'
+import { AttributePanel } from '../../attributes/components/attribute-panel'
+import { hudAtom, type Mode } from '../store/hud'
+import { useMatchLoop } from './use-match-loop'
+
+const CONTROLS = [
+  { action: 'up down left right', key: '← ↑ ↓ →', label: 'Gerak' },
+  { action: 'sprint', key: 'E', label: 'Sprint' },
+  { action: 'shoot', key: 'D', label: 'Tembak (tahan, lepas)', when: 'attack' },
+  { action: '', key: 'D + ↑/↓', label: 'Bidik tiang atas/bawah', when: 'attack' },
+  { action: 'shield', key: 'Tab', label: 'Lindungi bola', when: 'attack' },
+  { action: 'tackle', key: 'A', label: 'Tekel', when: 'defend' },
+  { action: 'defend', key: 'S', label: 'Bayangi (+E: press)', when: 'defend' },
+  { action: '', key: 'Q', label: 'Ganti pemain (mode manusia)' },
+  { action: '', key: 'M', label: 'Ganti mode' },
+  { action: '', key: 'V', label: 'Lihat awareness' },
+]
+
+const STATE_LABEL: Record<PlayerState, string> = {
+  idle: 'Diam',
+  run: 'Lari',
+  sprint: 'Sprint',
+  shield: 'Lindungi bola',
+  turn: 'Berbalik',
+  aim: 'Memutar badan',
+  shadow: 'Membayangi',
+  press: 'Press',
+  tackle: 'Tekel',
+  stunned: 'Jeda',
+}
+
+const MODE_LABEL: Record<Mode, string> = {
+  ai: 'Mode lawan AI: kamu biru.',
+  watch: 'Mode tonton: AI lawan AI.',
+  humans: 'Mode dua manusia.',
+}
+
+export function MatchScreen() {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [active, setActive] = useState<string[]>([])
+  const hud = useAtomValue(hudAtom)
+  useMatchLoop(canvasRef, setActive)
+  const clock = `${Math.floor(hud.seconds / 60)}:${String(hud.seconds % 60).padStart(2, '0')}`
+
+  return (
+    <section className="mx-auto flex max-w-4xl flex-col gap-3">
+      <header className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="font-semibold text-lg">Arena latihan</h1>
+        <p className="font-mono text-2xl tabular-nums">
+          <span className="text-blue-400">{hud.home}</span> -{' '}
+          <span className="text-red-400">{hud.away}</span>
+        </p>
+        <p className="font-mono text-neutral-400 tabular-nums">{clock}</p>
+      </header>
+
+      <div className="relative">
+        <canvas
+          ref={canvasRef}
+          className="block aspect-[22/14] w-full rounded-lg bg-neutral-900"
+          aria-label="Lapangan latihan"
+        />
+        {hud.goal && (
+          <p className="absolute inset-x-0 top-6 text-center font-bold text-4xl">Gol!</p>
+        )}
+      </div>
+
+      <p className="text-neutral-400 text-sm">
+        Klik lapangan dulu agar keyboard aktif. Biru menyerang ke kanan, merah ke kiri.{' '}
+        {MODE_LABEL[hud.mode]}{' '}
+        {hud.mode === 'humans' &&
+          `Tombol di bawah menggerakkan pemain bercincin (${hud.controlled === 'home' ? 'biru' : 'merah'}).`}{' '}
+        R untuk mengulang.
+      </p>
+      <p className="text-sm">
+        Biru: {STATE_LABEL[hud.homeState]} · Merah: {STATE_LABEL[hud.awayState]} ·{' '}
+        {hud.possession
+          ? `${hud.possession === 'home' ? 'Biru' : 'Merah'} menyerang`
+          : 'Bola lepas'}
+      </p>
+      {hud.mode === 'humans' && (
+        <p className="text-neutral-400 text-sm">
+          Orang kedua: I J K L gerak, U sprint, O tembak, P tekel, [ lindungi bola, ; bayangi.
+        </p>
+      )}
+
+      <ul className="flex flex-wrap gap-2 text-sm">
+        {CONTROLS.map((c) => {
+          // redupkan tombol yang tidak berlaku pada kondisi pemain saat ini
+          const attacking = hud.possession === hud.controlled
+          const disabled = c.when !== undefined && (c.when === 'attack') !== attacking
+          const on = c.action.split(' ').some((a) => active.includes(a))
+          return (
+            <li
+              key={c.label}
+              className={`rounded border px-3 py-1 ${on ? 'border-amber-400 bg-amber-400 text-neutral-950' : 'border-neutral-700'} ${disabled ? 'opacity-35' : ''}`}
+            >
+              <kbd className="font-mono">{c.key}</kbd> {c.label}
+            </li>
+          )
+        })}
+      </ul>
+
+      <AttributePanel />
+    </section>
+  )
+}

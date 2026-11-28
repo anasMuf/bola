@@ -1,0 +1,140 @@
+import { statsOf } from '../config/stats'
+import { TUNING } from '../config/tuning'
+import type { Ball } from '../entities/ball'
+import type { MatchState } from '../entities/match'
+import type { PendingShot, Player, Team } from '../entities/player'
+import type { Input } from '../input'
+import { fromAngle, length, lerp, rotateTowards } from '../math'
+import { aimOffset, goalTarget, shotCost } from './aim'
+import { pressureOn } from './awareness'
+import { releaseBall } from './possession'
+
+const distance = (player: Player, ball: Ball) =>
+  length({ x: ball.position.x - player.position.x, y: ball.position.y - player.position.y })
+
+/** Angka acak -1..1 yang bisa diulang (Park-Miller). */
+const noise = (match: MatchState) => {
+  match.seed = (match.seed * 48271) % 2147483647
+  return (match.seed / 2147483647) * 2 - 1
+}
+
+const kick = (match: MatchState, player: Player, opponent: Player, shot: PendingShot) => {
+  const { ball } = match
+  if (distance(player, ball) > TUNING.shot.reach) return
+  const stats = statsOf(player.attributes)
+  // Shooting menentukan melencengnya, Composure menambahnya saat ditekan
+  const spread = stats.shotError + stats.pressureError * pressureOn(player, opponent.position)
+  const angle =
+    Math.atan2(shot.target.y - ball.position.y, shot.target.x - ball.position.x) +
+    noise(match) * spread
+  const aim = fromAngle(angle)
+  ball.velocity = { x: aim.x * shot.speed, y: aim.y * shot.speed }
+  player.touchCooldown = 0.35
+  releaseBall(match)
+}
+
+/** Tahan untuk mengisi tenaga, lepas untuk menembak. Jika perlu, berbalik dulu. */
+export const shoot = (
+  match: MatchState,
+  player: Player,
+  opponent: Player,
+  input: Input,
+  dt: number,
+) => {
+  const cfg = TUNING.shot
+  const { pending } = player
+  if (pending) {
+    player.state = 'turn'
+    const offset = aimOffset(player.facing, player.position, pending.target)
+    player.facing += offset * Math.min(1, dt / pending.timeLeft)
+    pending.timeLeft -= dt
+    if (pending.timeLeft > 0) return
+    kick(match, player, opponent, pending)
+    player.pending = null
+    return
+  }
+  if (input.shoot) {
+    player.charging = true
+    player.charge = Math.min(1, player.charge + dt / cfg.chargeTime)
+    return
+  }
+  if (!player.charging) return
+
+  if (distance(player, match.ball) <= cfg.reach) {
+    // arah tombol dibaca saat tombol tembak dilepas
+    const target = goalTarget(player.team, input)
+    const { delay, power } = shotCost(aimOffset(player.facing, match.ball.position, target))
+    const speed = lerp(cfg.minSpeed, cfg.maxSpeed, player.charge) * power
+    const timeLeft = delay * statsOf(player.attributes).turnTimeScale
+    const shot = { target, speed, timeLeft }
+    if (timeLeft > 0) player.pending = shot
+    else kick(match, player, opponent, shot)
+  }
+  player.charging = false
+  player.charge = 0
+}
+
+const controlConfig = (state: Player['state']) => {
+  if (state === 'aim' || state === 'tackle' || state === 'stunned') return null
+  const plain = state === 'idle' || state === 'shadow' || state === 'press'
+  return TUNING.dribble[plain ? 'run' : state]
+}
+
+/**
+ * Dari pemain yang menjangkau bola, yang paling dekat (setelah bonus) menguasainya.
+ * Jika imbang, bola dianggap lepas agar tidak ada tim yang diuntungkan urutan.
+ */
+export const chooseController = (
+  players: readonly Player[],
+  ball: Ball,
+  previous: Team | null,
+  holder: Team | null,
+): Player | null => {
+  const ranked = players
+    .flatMap((player) => {
+      const cfg = controlConfig(player.state)
+      if (!cfg || player.lock > 0 || player.touchCooldown > 0) return []
+      // saat bertahan, bola lawan hanya bisa diambil lewat press
+      const defending = player.state === 'shadow' || player.state === 'press'
+      if (defending && holder && holder !== player.team) return []
+      const gap = distance(player, ball)
+      if (gap > cfg.reach) return []
+      const score =
+        gap -
+        (player.state === 'shield' ? TUNING.shield.controlBonus : 0) -
+        (player.team === previous ? TUNING.controlBonus : 0)
+      return [{ player, score }]
+    })
+    .sort((a, b) => a.score - b.score)
+
+  const [first, second] = ranked
+  if (!first || (second && second.score - first.score < 0.01)) return null
+  return first.player
+}
+
+/**
+ * Pemain menggiring bola ke posisi ideal di depan arah hadap.
+ * Saat berbelok, bola diputar mengitari badan, bukan ditarik menembusnya.
+ */
+export const dribble = (player: Player, ball: Ball, dt: number) => {
+  const cfg = controlConfig(player.state)
+  if (!cfg) return
+
+  if (player.state === 'idle') {
+    // menahan bola
+    const damping = Math.exp(-12 * dt)
+    ball.velocity.x *= damping
+    ball.velocity.y *= damping
+    return
+  }
+
+  const angle = Math.atan2(ball.position.y - player.position.y, ball.position.x - player.position.x)
+  const aim = fromAngle(rotateTowards(angle, player.facing, cfg.swing))
+  const stats = statsOf(player.attributes)
+  const reachTo = cfg.distance * stats.dribbleDistance
+  const grip = cfg.grip * stats.dribbleGrip
+  ball.velocity = {
+    x: player.velocity.x + (player.position.x + aim.x * reachTo - ball.position.x) * grip,
+    y: player.velocity.y + (player.position.y + aim.y * reachTo - ball.position.y) * grip,
+  }
+}

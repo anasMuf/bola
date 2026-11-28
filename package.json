@@ -1,0 +1,19 @@
+{
+  "name": "bola",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @bola/web dev",
+    "build": "pnpm --filter @bola/web build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "husky": "^9.1.7",
+    "typescript": "^7.0.2"
+  }
+}

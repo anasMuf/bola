@@ -1,0 +1,74 @@
+/** Semua angka "rasa main" ada di sini. Satuan: meter, detik. */
+export const TUNING = {
+  pitch: { length: 20, width: 12, goalWidth: 1.5 },
+  player: {
+    radius: 0.4,
+    runSpeed: 3.6,
+    sprintSpeed: 5.4,
+    shieldSpeed: 1.6,
+  },
+  ball: {
+    radius: 0.18,
+    friction: 3, // perlambatan m/s^2
+    restitution: 0.7, // sisa kecepatan setelah memantul
+  },
+  dribble: {
+    // reach: jangkauan kontrol, distance: posisi ideal bola di depan pemain
+    // grip: seberapa kuat bola ditarik ke posisi itu, swing: radian bola diputar mengitari badan
+    run: { reach: 1.25, distance: 0.72, grip: 9, swing: 0.9 },
+    sprint: { reach: 1.5, distance: 1.0, grip: 7, swing: 0.8 },
+    shield: { reach: 0.95, distance: 0.62, grip: 10, swing: 0.9 },
+    turn: { reach: 1.5, distance: 0.7, grip: 12, swing: 1.2 },
+  },
+  shot: {
+    reach: 1.5,
+    minSpeed: 7,
+    maxSpeed: 17,
+    chargeTime: 0.7,
+    instantAngle: 110, // sampai sudut ini (derajat) tembakan langsung dilepas
+    maxTurnTime: 0.3, // jeda berbalik saat membelakangi gawang penuh, detik
+    anglePenalty: 0.3, // pengurangan tenaga maksimum akibat sudut badan
+    postMargin: 0.1, // jarak aman sasaran dari tiang, meter
+  },
+  tackle: {
+    aimRange: 2.5, // bola sedekat ini membuat badan diputar ke arahnya
+    instantAngle: 20, // derajat, selisih sekecil ini langsung menerjang
+    maxTurnTime: 0.25, // waktu memutar jika bola tepat di belakang
+    duration: 0.25, // lama terjangan
+    speed: 5.2,
+    footDistance: 0.65, // posisi kaki di depan badan
+    knockSpeed: 4, // kecepatan bola setelah tersapu
+    recovery: 0.15, // jeda setelah berhasil
+    loseLock: 0.35, // korban tekel tidak bisa mengontrol bola
+  },
+  shield: {
+    range: 2.5, // lawan sedekat ini membuat badan membelakanginya
+    mass: 2.5, // pengali bobot saat adu badan
+    controlBonus: 0.35, // prioritas perebutan bola
+  },
+  controlBonus: 0.15, // pemegang bola sebelumnya sedikit diutamakan
+  possession: {
+    grace: 0.5, // detik penguasaan bertahan setelah bola di luar jangkauan
+    maxGap: 2.8, // bola sejauh ini langsung dianggap lepas
+  },
+  defend: {
+    shadowDistance: 1.5, // di dalam jarak tekanan, jadi mengganggu awareness lawan
+    pressStop: 0.65, // jarak ke bola tempat press berhenti maju
+    pressReach: 1.2, // jarak pusat pemain ke bola agar press bekerja
+    winSpeed: 3, // kecepatan bola saat berpindah
+  },
+  awareness: {
+    fieldOfView: 200, // derajat, nantinya mengikuti Vision
+    contact: 1, // sedekat ini lawan selalu terasa
+    range: 2.5, // lawan sedekat ini mulai terasa menekan
+  },
+  // reaksi, jarak tembak, dan pilihan tekel diturunkan dari atribut (config/stats.ts)
+  ai: {
+    shootCharge: 0.3, // lama menahan tombol tembak
+    pressure: 1.5, // lawan sedekat ini dianggap menekan
+    tackleCooldown: 1.1,
+    shieldTime: 0.6,
+    shieldCooldown: 1.5,
+  },
+  goalPause: 1.5,
+} as const

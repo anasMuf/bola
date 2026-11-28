@@ -1,0 +1,31 @@
+import type { PlayerState, Team } from '@bola/engine'
+import { atom } from 'jotai'
+
+/** ai: lawan AI, watch: AI lawan AI, humans: dua manusia */
+export type Mode = 'ai' | 'watch' | 'humans'
+
+export type Hud = {
+  home: number
+  away: number
+  seconds: number
+  homeState: PlayerState
+  awayState: PlayerState
+  controlled: Team
+  goal: boolean
+  mode: Mode
+  possession: Team | null
+}
+
+export const initialHud: Hud = {
+  home: 0,
+  away: 0,
+  seconds: 0,
+  homeState: 'idle',
+  awayState: 'idle',
+  controlled: 'home',
+  goal: false,
+  mode: 'ai',
+  possession: null,
+}
+
+export const hudAtom = atom<Hud>(initialHud)

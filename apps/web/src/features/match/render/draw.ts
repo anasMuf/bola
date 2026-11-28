@@ -1,0 +1,122 @@
+import { awarenessOf, isAware, type MatchState, type Player, type Team, TUNING } from '@bola/engine'
+
+/** Ruang di kiri-kanan lapangan untuk gawang, dalam meter. */
+export const MARGIN = 1
+export const VIEW = {
+  width: TUNING.pitch.length + MARGIN * 2,
+  height: TUNING.pitch.width + MARGIN * 2,
+}
+
+const circle = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number) => {
+  ctx.beginPath()
+  ctx.arc(x, y, r, 0, Math.PI * 2)
+}
+
+const COLORS: Record<Team, { base: string; shield: string }> = {
+  home: { base: '#3b82f6', shield: '#1d4ed8' },
+  away: { base: '#ef4444', shield: '#b91c1c' },
+}
+
+const drawPlayer = (ctx: CanvasRenderingContext2D, player: Player, controlled: boolean) => {
+  const r = TUNING.player.radius
+  const { x, y } = player.position
+  ctx.strokeStyle = '#ffffff'
+  ctx.lineWidth = 0.06
+
+  // cincin menandai pemain yang dikendalikan tombol utama
+  if (controlled) {
+    circle(ctx, x, y, r + 0.18)
+    ctx.stroke()
+  }
+
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate(player.facing)
+  ctx.globalAlpha = player.state === 'stunned' ? 0.5 : 1
+  if (player.state === 'tackle') {
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(r - 0.1, -0.1, TUNING.tackle.footDistance - r + 0.35, 0.2)
+  }
+  const color = COLORS[player.team]
+  ctx.fillStyle = player.state === 'shield' ? color.shield : color.base
+  circle(ctx, 0, 0, r)
+  ctx.fill()
+  if (player.state === 'shield') ctx.stroke()
+  ctx.fillStyle = '#ffffff'
+  ctx.beginPath()
+  ctx.moveTo(r + 0.18, 0)
+  ctx.lineTo(r - 0.08, -0.17)
+  ctx.lineTo(r - 0.08, 0.17)
+  ctx.fill()
+  ctx.restore()
+
+  if (player.charging) {
+    ctx.fillStyle = '#00000066'
+    ctx.fillRect(x - 0.5, y - 0.85, 1, 0.14)
+    ctx.fillStyle = '#facc15'
+    ctx.fillRect(x - 0.5, y - 0.85, player.charge, 0.14)
+  }
+}
+
+const drawAwareness = (ctx: CanvasRenderingContext2D, player: Player, opponent: Player) => {
+  const { radius, angle } = awarenessOf(player, opponent.position)
+  const { x, y } = player.position
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(0, 0, TUNING.pitch.length, TUNING.pitch.width)
+  ctx.clip()
+  ctx.beginPath()
+  ctx.moveTo(x, y)
+  ctx.arc(x, y, radius, player.facing - angle / 2, player.facing + angle / 2)
+  ctx.closePath()
+  ctx.globalAlpha = isAware(player, opponent.position) ? 0.25 : 0.1
+  ctx.fillStyle = COLORS[player.team].base
+  ctx.fill()
+  ctx.restore()
+}
+
+export const draw = (
+  ctx: CanvasRenderingContext2D,
+  state: MatchState,
+  scale: number,
+  options: { controlled: Team | null; showAwareness: boolean },
+) => {
+  const { length, width, goalWidth } = TUNING.pitch
+  const { ball } = state
+
+  ctx.setTransform(scale, 0, 0, scale, 0, 0)
+  ctx.clearRect(0, 0, VIEW.width, VIEW.height)
+  ctx.translate(MARGIN, MARGIN) // setelah ini semua koordinat dalam meter
+
+  ctx.fillStyle = '#2f6b34'
+  ctx.fillRect(0, 0, length, width)
+  ctx.strokeStyle = '#d8ead0'
+  ctx.lineWidth = 0.06
+  ctx.strokeRect(0, 0, length, width)
+  ctx.beginPath()
+  ctx.moveTo(length / 2, 0)
+  ctx.lineTo(length / 2, width)
+  ctx.stroke()
+  circle(ctx, length / 2, width / 2, 2)
+  ctx.stroke()
+
+  const top = (width - goalWidth) / 2
+  for (const x of [-0.7, length]) {
+    ctx.fillStyle = '#ffffff22'
+    ctx.fillRect(x, top, 0.7, goalWidth)
+    ctx.strokeRect(x, top, 0.7, goalWidth)
+  }
+
+  if (options.showAwareness) {
+    const [home, away] = state.players
+    drawAwareness(ctx, home, away)
+    drawAwareness(ctx, away, home)
+  }
+  for (const player of state.players) {
+    drawPlayer(ctx, player, player.team === options.controlled)
+  }
+
+  ctx.fillStyle = '#fbbf24'
+  circle(ctx, ball.position.x, ball.position.y, TUNING.ball.radius)
+  ctx.fill()
+}
