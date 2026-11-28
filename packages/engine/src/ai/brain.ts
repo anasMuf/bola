@@ -190,5 +190,8 @@ export const think = (state: MatchState, team: Team, previous: AiMemory, dt: num
     memory.input =
       state.possession === team ? attack(state, team, memory) : defend(state, team, memory)
   }
-  return { input: memory.input, memory }
+  // AI yang cermat menyimpan sebagian tenaganya
+  const me = state.players[team === 'home' ? 0 : 1]
+  const tired = me.energy < statsOf(me.attributes).staminaReserve
+  return { input: tired ? { ...memory.input, sprint: false } : memory.input, memory }
 }

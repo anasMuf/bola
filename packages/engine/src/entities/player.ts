@@ -25,6 +25,8 @@ export type Player = {
   timer: number // sisa waktu tekel atau jeda
   lock: number // sisa waktu tidak bisa mengontrol bola
   pressTime: number // lama sudah menempel saat press
+  energy: number // 0..1
+  exhausted: boolean // tenaga habis, belum bisa sprint
   tackleHeld: boolean // agar tekel hanya sekali per tekan
 }
 
@@ -48,6 +50,8 @@ export const createPlayer = (
   timer: 0,
   lock: 0,
   pressTime: 0,
+  energy: 1,
+  exhausted: false,
   tackleHeld: false,
 })
 

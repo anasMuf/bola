@@ -96,6 +96,8 @@ export const useMatchLoop = (
         controlled,
         mode,
         possession: state.possession,
+        homeEnergy: Math.round(state.players[0].energy * 100),
+        awayEnergy: Math.round(state.players[1].energy * 100),
         goal: state.pause > 0,
       }
       // render ulang React hanya jika ada yang berubah

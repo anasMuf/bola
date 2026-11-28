@@ -1,0 +1,52 @@
+# Cara bermain
+
+Biru menyerang ke kanan, merah ke kiri. Klik lapangan dulu agar keyboard aktif.
+Pertandingan tidak punya batas waktu.
+
+## Tombol
+
+| Aksi                     | Pemain 1         | Pemain 2  | Berlaku saat                                                       |
+| ------------------------ | ---------------- | --------- | ------------------------------------------------------------------ |
+| Gerak                    | Panah            | I J K L   | selalu                                                             |
+| Sprint                   | E                | U         | selalu, selama tenaga belum habis                                  |
+| Tembak (tahan, lepas)    | D                | O         | menyerang                                                          |
+| Bidik tiang atas / bawah | D + atas / bawah | O + I / K | menyerang                                                          |
+| Lindungi bola            | Tab              | [         | menyerang                                                          |
+| Tekel                    | A                | P         | bertahan atau bola lepas                                           |
+| Bayangi                  | S                | ;         | bertahan atau bola lepas                                           |
+| Press                    | S + E            | ; + U     | bertahan atau bola lepas (merebut hanya dari lawan yang menguasai) |
+
+Lainnya: **M** ganti mode (lawan AI, tonton AI, dua manusia), **Q** ganti pemain yang dikendalikan
+tombol utama (mode dua manusia), **R** ulang, **V** lihat area awareness.
+
+## Kondisi pemain
+
+Tiap pemain berada di salah satu kondisi: **menyerang**, **bertahan**, atau **bola lepas**.
+Penguasaan bertahan sebentar walau bola sedikit di luar jangkauan (maksimal 0,5 detik atau 2,8 m).
+Tombol yang tidak berlaku diredupkan di layar.
+
+## Mekanik
+
+- **Dribble**: bola dijaga di depan arah hadap dan diputar mengitari badan saat berbelok.
+  Sprint membuat bola lebih jauh. Membawa bola sedikit lebih lambat.
+- **Sentuhan pertama**: bola yang datang terlalu kencang bisa memantul lepas.
+- **Tembakan**: otomatis mengarah ke gawang. Arah tombol dibaca saat tombol tembak dilepas.
+  Makin membelakangi gawang, makin lama berbalik dan makin lemah tembakannya.
+- **Lindungi bola**: lambat, tetapi badan lebih berat dan membelakangi lawan yang disadari.
+- **Tekel**: badan diputar ke bola dulu jika perlu, lalu menerjang. Gagal berarti ada jeda.
+  Tidak berhasil jika badan lawan menghalangi bola.
+- **Bayangi**: otomatis menjaga jarak di antara bola dan gawang sendiri, badan menghadap bola.
+- **Press**: otomatis menempel ke bola. Bola direbut setelah jalur ke bola terbuka cukup lama,
+  tanpa jeda hukuman.
+- **Awareness**: pemain hanya menyadari lawan di dalam jangkauan dan sudut pandangnya
+  (kontak badan selalu terasa). Keduanya menyempit saat ditekan.
+
+## Indikator di layar
+
+| Indikator                        | Arti                                                |
+| -------------------------------- | --------------------------------------------------- |
+| Batang hijau di bawah pemain     | Tenaga                                              |
+| Batang oranye                    | Tenaga di bawah 30%, lari mulai melambat            |
+| Batang merah                     | Tenaga habis, belum bisa sprint sampai pulih ke 25% |
+| Busur kuning mengelilingi pemain | Kemajuan press, penuh berarti bola direbut          |
+| Cincin putih                     | Pemain yang digerakkan tombol utama                 |

@@ -13,6 +13,10 @@ export const statsOf = (a: Attributes) => {
 
   return {
     // fisik
+    runFactor: map(a.speed, 0.9, 1.055), // pengali kecepatan lari
+    sprintFactor: map(a.speed, 0.82, 1.095), // pengali top speed
+    sprintDuration: map(a.stamina, 3.5, 10), // detik sprint penuh sampai habis
+    recovery: map(a.stamina, 0.7, 1.2), // pengali pemulihan
     acceleration: map(a.acceleration, 9, 23),
     turnRate: map(a.agility, 5.5, 15.5),
     turnTimeScale: map(a.agility, 1.8, 0.6),
@@ -40,6 +44,7 @@ export const statsOf = (a: Attributes) => {
     shootRange: map(a.decision, 8, 4.5),
     laneGap: map(a.decision, 0.35, 1.05),
     tackleRange: map(a.decision, 2.1, 1.4),
+    staminaReserve: map(a.decision, 0.02, 0.3), // AI berhenti sprint di bawah tenaga ini
     tacklesBlindly: a.decision < 40, // tetap menekel walau terhalang badan
   }
 }

@@ -76,3 +76,9 @@ export const resolvePress = (player: Player, carrier: Player, ball: Ball, dt: nu
   }
   return true
 }
+
+/** Kemajuan press 0..1 untuk indikator di layar. */
+export const pressProgress = (player: Player, carrier: Player) => {
+  const needed = statsOf(player.attributes).pressTime * statsOf(carrier.attributes).pressResist
+  return clamp(player.pressTime / needed, 0, 1)
+}

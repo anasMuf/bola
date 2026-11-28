@@ -6,6 +6,7 @@ import { clamp, length, rotateTowards } from '../math'
 import { isAware } from './awareness'
 import { defendMove } from './defend'
 import type { Phase } from './possession'
+import { fatigueFactor } from './stamina'
 
 export const keepInside = (player: Player) => {
   const { radius } = TUNING.player
@@ -29,28 +30,29 @@ export const movePlayer = (
     y: Number(input.down) - Number(input.up),
   }
   const manual = length(keys) > 0
+  const sprint = input.sprint && !player.exhausted
   // lindungi bola hanya saat menyerang, bertahan hanya saat tidak menguasai bola
   const shielding = input.shield && phase === 'attack'
   const defending = input.defend && phase !== 'attack'
   // tombol arah tetap bisa mengatur posisi secara manual
-  const dir = defending && !manual ? defendMove(player, input.sprint) : keys
+  const dir = defending && !manual ? defendMove(player, sprint) : keys
   const size = length(dir)
   const moving = size > 0
 
   if (shielding) player.state = 'shield'
-  else if (defending) player.state = input.sprint ? 'press' : 'shadow'
+  else if (defending) player.state = sprint ? 'press' : 'shadow'
   else if (!moving) player.state = 'idle'
-  else player.state = input.sprint ? 'sprint' : 'run'
+  else player.state = sprint ? 'sprint' : 'run'
 
-  const speed =
-    {
-      idle: 0,
-      run: cfg.runSpeed,
-      sprint: cfg.sprintSpeed,
-      shield: cfg.shieldSpeed,
-      shadow: stats.shadowSpeed,
-      press: cfg.sprintSpeed,
-    }[player.state] * (carrying ? stats.carryFactor : 1)
+  const topSpeed = {
+    idle: 0,
+    run: cfg.runSpeed * stats.runFactor,
+    sprint: cfg.sprintSpeed * stats.sprintFactor,
+    shield: cfg.shieldSpeed,
+    shadow: stats.shadowSpeed,
+    press: cfg.sprintSpeed * stats.sprintFactor,
+  }[player.state]
+  const speed = topSpeed * fatigueFactor(player) * (carrying ? stats.carryFactor : 1)
   const scale = defending && !manual ? size : 1
   const target = moving
     ? { x: (dir.x / size) * speed * scale, y: (dir.y / size) * speed * scale }

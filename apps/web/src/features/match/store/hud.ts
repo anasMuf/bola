@@ -14,6 +14,8 @@ export type Hud = {
   goal: boolean
   mode: Mode
   possession: Team | null
+  homeEnergy: number
+  awayEnergy: number
 }
 
 export const initialHud: Hud = {
@@ -26,6 +28,8 @@ export const initialHud: Hud = {
   goal: false,
   mode: 'ai',
   possession: null,
+  homeEnergy: 100,
+  awayEnergy: 100,
 }
 
 export const hudAtom = atom<Hud>(initialHud)

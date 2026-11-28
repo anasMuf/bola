@@ -1,0 +1,39 @@
+# Atribut dan stamina
+
+Nilai 1 sampai 99, bawaan 65. Pemetaan ke fisika ada di
+`packages/engine/src/config/stats.ts`, angka dasar di `config/tuning.ts`.
+Duel tidak memakai dadu tersembunyi. Satu-satunya acak adalah sebaran tembakan,
+memakai seed yang bisa diulang.
+
+| Kelompok | Atribut      | Pengaruh jika tinggi                                                                |
+| -------- | ------------ | ----------------------------------------------------------------------------------- |
+| Teknik   | Dribbling    | Bola lebih rapat, lebih cepat saat membawa bola, lebih tahan press                  |
+| Teknik   | First touch  | Bola kencang lebih mudah diterima, gagal kontrol lebih singkat                      |
+| Teknik   | Shooting     | Tembakan lebih akurat                                                               |
+| Teknik   | Tackling     | Jangkauan kaki lebih lebar, jeda gagal lebih singkat, press lebih cepat merebut     |
+| Fisik    | Speed        | Top speed sprint dan lari lebih tinggi                                              |
+| Fisik    | Acceleration | Lebih cepat mencapai kecepatan penuh                                                |
+| Fisik    | Agility      | Berbelok, berbalik, dan bergerak membayangi lebih cepat                             |
+| Fisik    | Strength     | Lebih berat saat adu badan                                                          |
+| Fisik    | Stamina      | Sprint lebih lama, pemulihan lebih cepat                                            |
+| Mental   | Anticipation | Membaca bola lebih cepat saat bertahan, awareness lebih luas, reaksi AI lebih cepat |
+| Mental   | Composure    | Awareness dan akurasi tidak banyak turun saat ditekan                               |
+| Mental   | Decision     | Hanya AI: jarak tembak, celah tembak, waktu tekel, hemat tenaga                     |
+
+Untuk pemain manusia, **Decision tidak berpengaruh**: keputusan ada di tangan pemain.
+
+## Stamina
+
+Tenaga tiap pemain 0 sampai 100%.
+
+| Kejadian                          | Efek                                                                         |
+| --------------------------------- | ---------------------------------------------------------------------------- |
+| Sprint atau press sambil bergerak | Berkurang; dari penuh habis dalam 3,5 s (Stamina 1) sampai 10 s (Stamina 99) |
+| Tekel                             | Berkurang 7%                                                                 |
+| Diam                              | Pulih 11% per detik, dikali faktor Stamina (0,7 sampai 1,2)                  |
+| Lari, membayangi, lindungi bola   | Pulih 3,5% per detik, dikali faktor yang sama                                |
+| Di bawah 30%                      | Kecepatan turun bertahap sampai 85%                                          |
+| Habis                             | Tidak bisa sprint; press menjadi bayangi; berlaku sampai tenaga 25%          |
+| Setelah gol                       | Tenaga terbawa ke kickoff, ditambah 25%                                      |
+
+Mengulang pertandingan (R) mengisi penuh tenaga.

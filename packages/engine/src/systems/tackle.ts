@@ -5,6 +5,7 @@ import { isBusy, type Player } from '../entities/player'
 import type { Input } from '../input'
 import { distanceToSegment, fromAngle, length, type Vec } from '../math'
 import { keepInside } from './movement'
+import { spendTackle } from './stamina'
 
 const angleTo = (player: Player, point: Vec) => {
   const wanted = Math.atan2(point.y - player.position.y, point.x - player.position.x)
@@ -13,6 +14,7 @@ const angleTo = (player: Player, point: Vec) => {
 }
 
 const lunge = (player: Player) => {
+  spendTackle(player)
   player.state = 'tackle'
   player.timer = TUNING.tackle.duration
 }

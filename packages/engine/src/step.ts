@@ -8,6 +8,7 @@ import { separate } from './systems/contact'
 import { readBall, resolvePress } from './systems/defend'
 import { movePlayer } from './systems/movement'
 import { phaseOf, releaseBall, updatePossession } from './systems/possession'
+import { updateStamina } from './systems/stamina'
 import { moveBusy, resolveTackles, startTackle } from './systems/tackle'
 import { heavyTouch } from './systems/touch'
 
@@ -25,6 +26,13 @@ export const step = (
     if (state.pause <= 0) {
       const [a, b] = state.players
       Object.assign(state, kickoff([a.attributes, b.attributes]), { pause: 0 })
+      // tenaga terbawa ke kickoff berikutnya, ditambah pemulihan selama jeda
+      for (const [i, before] of [a, b].entries()) {
+        const player = state.players[i]
+        if (!player) continue
+        player.energy = Math.min(1, before.energy + TUNING.stamina.goalRecovery)
+        player.exhausted = before.exhausted && player.energy < TUNING.stamina.recoverThreshold
+      }
     } else moveBall(state.ball, dt)
     return state
   }
@@ -51,6 +59,7 @@ export const step = (
       movePlayer(player, keys, opponent, phase, carrying, dt)
     }
   }
+  for (const player of state.players) updateStamina(player, dt)
   separate(home, away)
 
   for (const { player, opponent, input } of turns) {

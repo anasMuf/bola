@@ -1,4 +1,12 @@
-import { awarenessOf, isAware, type MatchState, type Player, type Team, TUNING } from '@bola/engine'
+import {
+  awarenessOf,
+  isAware,
+  type MatchState,
+  type Player,
+  pressProgress,
+  type Team,
+  TUNING,
+} from '@bola/engine'
 
 /** Ruang di kiri-kanan lapangan untuk gawang, dalam meter. */
 export const MARGIN = 1
@@ -50,6 +58,12 @@ const drawPlayer = (ctx: CanvasRenderingContext2D, player: Player, controlled: b
   ctx.fill()
   ctx.restore()
 
+  // batang tenaga di bawah pemain
+  ctx.fillStyle = '#00000066'
+  ctx.fillRect(x - 0.5, y + 0.68, 1, 0.12)
+  ctx.fillStyle = player.exhausted ? '#f87171' : player.energy < 0.3 ? '#fb923c' : '#a3e635'
+  ctx.fillRect(x - 0.5, y + 0.68, player.energy, 0.12)
+
   if (player.charging) {
     ctx.fillStyle = '#00000066'
     ctx.fillRect(x - 0.5, y - 0.85, 1, 0.14)
@@ -73,6 +87,19 @@ const drawAwareness = (ctx: CanvasRenderingContext2D, player: Player, opponent: 
   ctx.fillStyle = COLORS[player.team].base
   ctx.fill()
   ctx.restore()
+}
+
+/** Busur yang terisi selama press, penuh berarti bola direbut. */
+const drawPress = (ctx: CanvasRenderingContext2D, player: Player, carrier: Player) => {
+  const progress = pressProgress(player, carrier)
+  if (progress === 0) return
+  ctx.strokeStyle = '#facc15'
+  ctx.lineWidth = 0.1
+  ctx.beginPath()
+  const start = -Math.PI / 2
+  const { x, y } = player.position
+  ctx.arc(x, y, TUNING.player.radius + 0.32, start, start + progress * Math.PI * 2)
+  ctx.stroke()
 }
 
 export const draw = (
@@ -115,6 +142,8 @@ export const draw = (
   for (const player of state.players) {
     drawPlayer(ctx, player, player.team === options.controlled)
   }
+  drawPress(ctx, state.players[0], state.players[1])
+  drawPress(ctx, state.players[1], state.players[0])
 
   ctx.fillStyle = '#fbbf24'
   circle(ctx, ball.position.x, ball.position.y, TUNING.ball.radius)

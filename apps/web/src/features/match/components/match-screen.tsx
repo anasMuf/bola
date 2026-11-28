@@ -74,7 +74,8 @@ export function MatchScreen() {
         R untuk mengulang.
       </p>
       <p className="text-sm">
-        Biru: {STATE_LABEL[hud.homeState]} · Merah: {STATE_LABEL[hud.awayState]} ·{' '}
+        Biru: {STATE_LABEL[hud.homeState]} ({hud.homeEnergy}%) · Merah: {STATE_LABEL[hud.awayState]}{' '}
+        ({hud.awayEnergy}%) ·{' '}
         {hud.possession
           ? `${hud.possession === 'home' ? 'Biru' : 'Merah'} menyerang`
           : 'Bola lepas'}

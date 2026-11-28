@@ -57,6 +57,15 @@ export const TUNING = {
     pressReach: 1.2, // jarak pusat pemain ke bola agar press bekerja
     winSpeed: 3, // kecepatan bola saat berpindah
   },
+  stamina: {
+    restRecovery: 0.11, // bagian tenaga per detik saat diam
+    activeRecovery: 0.035, // saat lari, membayangi, atau melindungi bola
+    tackleCost: 0.07,
+    recoverThreshold: 0.25, // setelah habis, sprint baru bisa lagi di titik ini
+    tiredBelow: 0.3, // kecepatan mulai turun di bawah tenaga ini
+    tiredSpeed: 0.85, // pengali kecepatan saat tenaga nol
+    goalRecovery: 0.25, // tambahan tenaga saat jeda gol
+  },
   awareness: {
     fieldOfView: 200, // derajat, nantinya mengikuti Vision
     contact: 1, // sedekat ini lawan selalu terasa
