@@ -4,12 +4,12 @@ import { clamp, lerp } from '../math'
 const degrees = (value: number) => (value * Math.PI) / 180
 
 /**
- * Sebaran tembakan: naik tajam hanya di nilai rendah, sehingga atribut 65 ke atas
- * tetap akurat dari jarak dekat. Sebaran sudut tetap berarti makin jauh makin meleset.
+ * Sebaran tembakan: turun lebih curam di nilai rendah, sehingga atribut tinggi tetap akurat
+ * dari jarak dekat. Sebaran sudut tetap berarti makin jauh makin meleset.
  */
 const shotSpread = (shooting: number) => {
   const t = clamp((shooting - 1) / 98, 0, 1)
-  return degrees(36) * (1 - t) ** 2
+  return degrees(18) * (1 - t) ** 1.5
 }
 
 /**
@@ -48,7 +48,7 @@ export const statsOf = (a: Attributes) => {
     // mental
     fieldOfView: map(a.vision, 120, 230), // derajat sudut pandang
     passRange: map(a.vision, 8, 12), // jarak operan yang masih terlihat
-    passOptionGap: map(a.vision, 0.5, 1.1), // celah jalur minimal; vision tinggi menuntut lebih aman
+    passForesight: map(a.vision, 0, 1), // seberapa gerak lawan diperhitungkan saat menilai jalur
     passError: map(a.vision, degrees(28), 0), // galat arah operan
     awarenessRadius: map(a.anticipation, 3, 9),
     reaction: map(a.anticipation, 0.32, 0.1),

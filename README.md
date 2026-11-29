@@ -16,14 +16,14 @@ pnpm install   # sekaligus mengaktifkan husky jika folder sudah berupa repo git
 pnpm dev
 ```
 
-| Perintah                    | Fungsi                                         |
-| --------------------------- | ---------------------------------------------- |
-| `pnpm dev`                  | Jalankan game                                  |
-| `pnpm test`                 | Tes engine                                     |
-| `pnpm typecheck`            | Periksa tipe                                   |
-| `pnpm lint` / `pnpm format` | Biome                                          |
-| `pnpm build`                | Build web                                      |
-| `pnpm sim`                  | Simulasi keseimbangan atribut (beberapa menit) |
+| Perintah                    | Fungsi                                           |
+| --------------------------- | ------------------------------------------------ |
+| `pnpm dev`                  | Jalankan game                                    |
+| `pnpm test`                 | Tes engine                                       |
+| `pnpm typecheck`            | Periksa tipe                                     |
+| `pnpm lint` / `pnpm format` | Biome                                            |
+| `pnpm build`                | Build web                                        |
+| `pnpm sim`                  | Simulasi keseimbangan atribut (sekitar 30 menit) |
 
 Pre-commit (Husky) menjalankan Biome pada berkas yang di-stage, lalu typecheck.
 

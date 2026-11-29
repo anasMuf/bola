@@ -19,15 +19,15 @@ dibutuhkan agent agar tidak menebak.
 
 ## Perintah
 
-| Perintah         | Fungsi                                 |
-| ---------------- | -------------------------------------- |
-| `pnpm dev`       | Jalankan game                          |
-| `pnpm test`      | Tes engine (Vitest)                    |
-| `pnpm typecheck` | `tsc` semua paket                      |
-| `pnpm lint`      | `biome check .`                        |
-| `pnpm format`    | `biome check --write .`                |
-| `pnpm build`     | Build web                              |
-| `pnpm sim`       | Simulasi keseimbangan (beberapa menit) |
+| Perintah         | Fungsi                                   |
+| ---------------- | ---------------------------------------- |
+| `pnpm dev`       | Jalankan game                            |
+| `pnpm test`      | Tes engine (Vitest)                      |
+| `pnpm typecheck` | `tsc` semua paket                        |
+| `pnpm lint`      | `biome check .`                          |
+| `pnpm format`    | `biome check --write .`                  |
+| `pnpm build`     | Build web                                |
+| `pnpm sim`       | Simulasi keseimbangan (sekitar 30 menit) |
 
 Paket tunggal: `pnpm --filter @bola/engine test`, `pnpm --filter @bola/web typecheck`.
 
@@ -43,7 +43,7 @@ packages/engine/src
                      # contact, ball, possession, restart, awareness, rng
   ai/brain.ts        # think(): AI hanya menghasilkan Input
   *.test.ts          # tes di samping sumber
-packages/engine/sim  # balance.sim.ts (di luar src)
+packages/engine/sim  # balance.ts + balance-*.sim.ts (di luar src)
 apps/web/src
   app/, routes/      # router dan tipe konteks
   features/match/    # loop, input keyboard, render canvas, HUD
@@ -95,4 +95,4 @@ apps/web/src
 
 Lihat `docs/roadmap.md` dan `docs/2v2.md`. Tahap 2v2 sedang berjalan: aturan dasar, data model
 4 pemain, operan + Vision, dan koordinasi AI rekan sudah masuk. Berikutnya: ganti pemain,
-HUD, lalu pass keseimbangan (AI jarang mengoper, Vision belum terasa, Shooting terlalu dominan).
+HUD, lalu pass keseimbangan (Vision belum terasa; Anticipation kini paling dominan).

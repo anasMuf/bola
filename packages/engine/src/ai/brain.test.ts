@@ -129,4 +129,31 @@ describe('AI', () => {
     expect(memory.seen[2]).not.toBeNull()
     expect(memory.seen[3]).not.toBeNull()
   })
+
+  it('rekan tanpa bola keluar dari jalur yang tertutup lawan', () => {
+    const state = createMatch()
+    state.possession = 'home'
+    state.controller = 0
+    state.players[0].position = { x: 8, y: 6 }
+    state.ball.position = { x: 8.7, y: 6 }
+    // lawan berdiri tepat di antara bola dan rekan
+    state.players[1].position = { x: 12.7, y: 6 }
+    state.players[2].position = { x: 10.5, y: 6 }
+    state.players[3].position = { x: 18, y: 11 }
+    const input = think(state, 1, createAiMemory(), DT).input
+    expect(input.up || input.down).toBe(true)
+  })
+
+  it('tidak langsung mengoper sesaat setelah menerima bola tanpa tekanan', () => {
+    const state = createMatch()
+    state.possession = 'home'
+    state.controller = 0
+    state.players[0].position = { x: 5, y: 6 }
+    state.ball.position = { x: 5.7, y: 6 }
+    state.players[1].position = { x: 10, y: 4 }
+    state.players[2].position = { x: 18, y: 11 }
+    state.players[3].position = { x: 18, y: 1 }
+    expect(think(state, 0, createAiMemory(), DT).input.pass).toBe(false)
+    expect(think(state, 0, { ...createAiMemory(), held: 1 }, DT).input.pass).toBe(true)
+  })
 })

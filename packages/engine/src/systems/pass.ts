@@ -18,10 +18,40 @@ const direction = (input: Input): Vec => ({
   y: Number(input.down) - Number(input.up),
 })
 
+/** Kecepatan operan mengikuti jarak. */
+const passSpeed = (distance: number) =>
+  clamp(distance * TUNING.pass.speedFactor, TUNING.pass.minSpeed, TUNING.pass.maxSpeed)
+
+/** Titik di depan penerima, sesuai geraknya. */
+const leadPoint = (mate: Player): Vec => ({
+  x: mate.position.x + mate.velocity.x * TUNING.pass.lead,
+  y: mate.position.y + mate.velocity.y * TUNING.pass.lead,
+})
+
+/**
+ * Jarak terdekat lawan ke jalur bola. `foresight` 0 hanya melihat posisi lawan sekarang,
+ * 1 memperhitungkan posisinya saat bola lewat di dekatnya.
+ */
+export const laneClearance = (ball: Vec, aim: Vec, rival: Player, foresight: number) => {
+  const total = length({ x: aim.x - ball.x, y: aim.y - ball.y })
+  const heading = unit({ x: aim.x - ball.x, y: aim.y - ball.y })
+  const along = clamp(
+    (rival.position.x - ball.x) * heading.x + (rival.position.y - ball.y) * heading.y,
+    0,
+    total,
+  )
+  const time = (along / passSpeed(total)) * foresight
+  const expected = {
+    x: rival.position.x + rival.velocity.x * time,
+    y: rival.position.y + rival.velocity.y * time,
+  }
+  return distanceToSegment(expected, ball, aim)
+}
+
 /**
  * Sasaran operan terbaik: jalur paling terbuka, maju ke gawang, cocok dengan arah
- * tombol, dan jarak yang wajar. Vision menentukan jarak jangkauan, celah jalur yang
- * dianggap layak, dan nanti galat operannya.
+ * tombol, dan jarak yang wajar. Vision menentukan jarak jangkauan dan seberapa tepat
+ * jalur dinilai: pemain ber-Vision tinggi memperhitungkan gerak lawan.
  */
 export const passTarget = (match: MatchState, player: Player, input: Input): Player | null => {
   if (phaseOf(match, player.team) !== 'attack') return null
@@ -38,13 +68,14 @@ export const passTarget = (match: MatchState, player: Player, input: Input): Pla
     if (mate === player || mate.team !== player.team) continue
     const toMate = { x: mate.position.x - ball.x, y: mate.position.y - ball.y }
     const distance = length(toMate)
-    if (distance < 1.2 || distance > stats.passRange) continue
+    if (distance < TUNING.pass.minDistance || distance > stats.passRange) continue
 
+    const aim = leadPoint(mate)
     let lane = Number.POSITIVE_INFINITY
     for (const rival of rivals) {
-      lane = Math.min(lane, distanceToSegment(rival.position, ball, mate.position))
+      lane = Math.min(lane, laneClearance(ball, aim, rival, stats.passForesight))
     }
-    if (lane < stats.passOptionGap) continue
+    if (lane < TUNING.pass.safeGap) continue
 
     const toMateUnit = unit(toMate)
     const forwardness = toMateUnit.x * forward.x + toMateUnit.y * forward.y
@@ -84,20 +115,12 @@ export const tryPass = (match: MatchState, player: Player, input: Input): boolea
   if (!target) return false
 
   const stats = statsOf(player.attributes)
-  const lead = TUNING.pass.lead
-  const aimPoint = {
-    x: target.position.x + target.velocity.x * lead,
-    y: target.position.y + target.velocity.y * lead,
-  }
+  const aimPoint = leadPoint(target)
   const toAim = { x: aimPoint.x - ball.position.x, y: aimPoint.y - ball.position.y }
   const angle = Math.atan2(toAim.y, toAim.x) + nextNoise(match) * stats.passError
   const aim = fromAngle(angle)
   const distance = length(toAim)
-  const speed = clamp(
-    distance * TUNING.pass.speedFactor,
-    TUNING.pass.minSpeed,
-    TUNING.pass.maxSpeed,
-  )
+  const speed = passSpeed(distance)
 
   ball.velocity = { x: aim.x * speed, y: aim.y * speed }
   player.touchCooldown = TUNING.pass.cooldown

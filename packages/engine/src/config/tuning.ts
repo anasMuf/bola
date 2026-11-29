@@ -55,6 +55,8 @@ export const TUNING = {
     cooldown: 0.3, // jeda sebelum bisa mengontrol bola lagi
     interceptReach: 0.7, // jangkauan lawan untuk memotong operan yang meluncur
     flightEndSpeed: 2.5, // di bawah kecepatan ini operan menjadi bola lepas biasa
+    safeGap: 0.75, // jarak minimal lawan dari jalur agar operan dianggap layak
+    minDistance: 1.2, // rekan sedekat ini tidak dioper
   },
   controlBonus: 0.15, // pemegang bola sebelumnya sedikit diutamakan
   possession: {
@@ -90,7 +92,13 @@ export const TUNING = {
     tackleCooldown: 1.1,
     // bola yang menjauh lebih cepat dari ini sulit dijangkau: tunggu terbuka
     tackleBallSpeed: 3,
-    passCooldown: 0.9,
+    passCooldown: 1.2,
+    passSettle: 0.5, // detik membawa bola sebelum mengoper tanpa tekanan
+    passAdvance: 2, // rekan semaju ini (meter) layak dioper walau tidak ditekan
+    // titik yang dipertimbangkan rekan tanpa bola, relatif terhadap bola ke arah gawang
+    supportAhead: [-2, 0, 2, 4],
+    supportSide: [-4, -2.5, 2.5, 4],
+    supportMinGap: 2.5, // jarak minimal dari bola
     shieldTime: 0.6,
     shieldCooldown: 1.5,
   },

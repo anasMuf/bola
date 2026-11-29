@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createAttributes, createMatch, NO_INPUT, step } from './index'
-import { passTarget, tryPass } from './systems/pass'
+import { laneClearance, passTarget, tryPass } from './systems/pass'
 
 /** Home 0 memegang bola, rekan di depan, lawan jauh. */
 const setup = () => {
@@ -57,6 +57,28 @@ describe('operan', () => {
       return total / 40
     }
     expect(error(40)).toBeGreaterThan(error(90) * 1.5)
+  })
+
+  it('Vision tinggi menolak jalur yang akan dipotong lawan yang bergerak', () => {
+    const target = (vision: number) => {
+      const state = setup()
+      state.players[0].attributes.vision = vision
+      state.players[1].position = { x: 13, y: 6 }
+      // lawan masih di luar jalur, tetapi sedang berlari memotongnya
+      state.players[2].position = { x: 11, y: 8.2 }
+      state.players[2].velocity = { x: 0, y: -4.5 }
+      return passTarget(state, state.players[0], NO_INPUT)
+    }
+    expect(target(1)).not.toBeNull()
+    expect(target(99)).toBeNull()
+  })
+
+  it('lawan yang diam di jalur selalu dihitung', () => {
+    const rival = setup().players[2]
+    rival.position = { x: 10, y: 6.2 }
+    for (const foresight of [0, 1]) {
+      expect(laneClearance({ x: 8, y: 6 }, { x: 13, y: 6 }, rival, foresight)).toBeCloseTo(0.2)
+    }
   })
 
   it('tidak mengoper saat tidak menguasai bola', () => {

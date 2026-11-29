@@ -15,6 +15,7 @@ export type AiMemory = {
   aim: { up: boolean; down: boolean }
   tackleCooldown: number
   passCooldown: number
+  held: number // lama membawa bola, agar tidak langsung mengoper balik
   shield: number
   shieldCooldown: number
   seen: (Vec | null)[] // posisi tiap lawan yang terakhir disadari, diindeks seperti `players`
@@ -27,6 +28,7 @@ export const createAiMemory = (): AiMemory => ({
   aim: { up: false, down: false },
   tackleCooldown: 0,
   passCooldown: 0,
+  held: 0,
   shield: 0,
   shieldCooldown: 0,
   seen: [null, null, null, null],
@@ -107,15 +109,14 @@ const attack = (state: MatchState, me: Player, memory: AiMemory): Input => {
     }
   }
 
-  // oper ke rekan yang lebih terbuka: saat ditekan, atau saat rekan jauh lebih maju
+  // oper saat ditekan, atau saat rekan lebih maju
   if (memory.passCooldown === 0) {
     const target = passTarget(state, me, NO_INPUT)
     if (target) {
       const toTarget = sub(target.position, me.position)
       const advance = toTarget.x * forward.x + toTarget.y * forward.y
-      const pressured = gap < cfg.pressure && ahead > 0
-      const better = length(sub(goal, me.position)) > stats.shootRange + 1 && advance > 2
-      if (pressured || better) {
+      const settled = memory.held >= cfg.passSettle
+      if (gap < cfg.pressure || (settled && advance > cfg.passAdvance)) {
         memory.passCooldown = cfg.passCooldown
         return { ...steer(toTarget), pass: true }
       }
@@ -138,23 +139,48 @@ const attack = (state: MatchState, me: Player, memory: AiMemory): Input => {
   return { ...steer(forward), sprint: gap > 3 || ahead < 0 }
 }
 
-/** Rekan tanpa bola: buka ruang di depan, pilih sisi yang lebih jauh dari lawan terdekat. */
+/** Nilai sebuah titik untuk menunggu operan: jalur terbuka, longgar, maju, dan dekat dicapai. */
+const spotScore = (spot: Vec, me: Player, ball: Vec, forward: Vec, rivals: Known[]) => {
+  let lane = Number.POSITIVE_INFINITY
+  let space = Number.POSITIVE_INFINITY
+  for (const { position } of rivals) {
+    lane = Math.min(lane, distanceToSegment(position, ball, spot))
+    space = Math.min(space, length(sub(position, spot)))
+  }
+  const toSpot = sub(spot, ball)
+  const advance = toSpot.x * forward.x + toSpot.y * forward.y
+  return (
+    Math.min(lane, 2) * 3 +
+    Math.min(space, 4) * 0.8 +
+    advance * 0.4 -
+    length(sub(spot, me.position)) * 0.35
+  )
+}
+
+/** Rekan tanpa bola: cari titik dengan jalur operan paling terbuka. */
 const support = (state: MatchState, me: Player, memory: AiMemory): Input => {
+  const cfg = TUNING.ai
   const goal = goalTarget(me.team, NO_INPUT)
   const ball = state.ball.position
   const forward = unit(sub(goal, ball))
-  const opponent = nearestKnown(state, me, memory).position
-  const spot = (side: number): Vec => ({
-    x: clamp(ball.x + forward.x * 3 - forward.y * side * 2.5, 1, TUNING.pitch.length - 1),
-    y: clamp(ball.y + forward.y * 3 + forward.x * side * 2.5, 1, TUNING.pitch.width - 1),
-  })
-  const preferred = me.slot === 0 ? 1 : -1
-  const a = spot(preferred)
-  const b = spot(-preferred)
-  // pilih sisi yang memberi ruang lebih dari lawan
-  const target = length(sub(a, opponent)) >= length(sub(b, opponent)) ? a : b
-  const toTarget = sub(target, me.position)
-  return { ...steer(toTarget), sprint: length(toTarget) > 2 }
+  const rivals = knownOpponents(state, me, memory)
+
+  let best: { spot: Vec; score: number } | null = null
+  for (const ahead of cfg.supportAhead) {
+    for (const side of cfg.supportSide) {
+      const spot = {
+        x: clamp(ball.x + forward.x * ahead - forward.y * side, 1, TUNING.pitch.length - 1),
+        y: clamp(ball.y + forward.y * ahead + forward.x * side, 1, TUNING.pitch.width - 1),
+      }
+      if (length(sub(spot, ball)) < cfg.supportMinGap) continue
+      const score = spotScore(spot, me, ball, forward, rivals)
+      if (!best || score > best.score) best = { spot, score }
+    }
+  }
+  if (!best) return { ...NO_INPUT }
+  const toSpot = sub(best.spot, me.position)
+  if (length(toSpot) < 0.35) return { ...NO_INPUT }
+  return { ...steer(toSpot), sprint: length(toSpot) > 2 }
 }
 
 const chaseBall = (state: MatchState, me: Player): Input => {
@@ -323,6 +349,7 @@ export const think = (state: MatchState, playerIndex: number, previous: AiMemory
 
   const me = state.players[playerIndex]
   if (!me) return { input: { ...NO_INPUT }, memory }
+  memory.held = state.controller === playerIndex ? previous.held + dt : 0
 
   if (memory.charge > 0) {
     memory.charge = Math.max(0, memory.charge - dt)

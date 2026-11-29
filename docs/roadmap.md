@@ -2,46 +2,50 @@
 
 ## Hasil simulasi saat ini
 
-`pnpm sim`: AI lawan AI 2v2, 300 pertandingan 1 menit per baris. Atribut dasar acak (45 sampai 85)
-dan sama untuk kedua tim, lalu satu atribut dibuat 90 melawan 40 pada kedua pemain tim itu.
-Baris `sama` adalah pembanding tanpa selisih, dan menunjukkan kebisingan hasil sekitar beberapa persen.
+`pnpm sim`: AI lawan AI 2v2, 1.000 pertandingan 1 menit per baris, dijalankan paralel (sekitar
+setengah jam pada 2 core). Atribut dasar acak (45 sampai 85) dan sama untuk kedua tim, lalu satu
+atribut dibuat 90 melawan 40 pada kedua pemain tim itu. Baris `sama` adalah pembanding tanpa
+selisih. Selisih sampai sekitar 4 poin persen masih bisa berupa kebisingan.
 
 | Atribut (90 vs 40) | Menang | Kalah | Seri | Gol       |
 | ------------------ | ------ | ----- | ---- | --------- |
-| sama               | 38%    | 47%   | 15%  | 1029-1110 |
-| dribbling          | 56%    | 31%   | 14%  | 1211-941  |
-| firstTouch         | 51%    | 34%   | 15%  | 1227-913  |
-| shooting           | 78%    | 12%   | 10%  | 1446-570  |
-| tackling           | 48%    | 35%   | 17%  | 1166-987  |
-| speed              | 61%    | 28%   | 11%  | 1419-800  |
-| acceleration       | 50%    | 37%   | 13%  | 1136-1000 |
-| agility            | 59%    | 30%   | 11%  | 1272-887  |
-| strength           | 50%    | 34%   | 16%  | 1156-957  |
-| stamina            | 55%    | 29%   | 15%  | 1268-880  |
-| anticipation       | 58%    | 30%   | 11%  | 1286-894  |
-| vision             | 39%    | 44%   | 17%  | 1045-1118 |
-| composure          | 55%    | 33%   | 12%  | 1187-950  |
-| decision           | 60%    | 27%   | 13%  | 1241-951  |
+| sama               | 42%    | 44%   | 14%  | 3498-3537 |
+| anticipation       | 68%    | 22%   | 11%  | 5127-2338 |
+| dribbling          | 64%    | 26%   | 11%  | 4496-2640 |
+| stamina            | 63%    | 24%   | 13%  | 4367-2708 |
+| firstTouch         | 61%    | 27%   | 13%  | 4246-2674 |
+| shooting           | 59%    | 27%   | 14%  | 4046-2736 |
+| speed              | 59%    | 30%   | 11%  | 4201-2873 |
+| agility            | 55%    | 32%   | 13%  | 4005-3008 |
+| acceleration       | 53%    | 35%   | 12%  | 3651-3300 |
+| composure          | 53%    | 32%   | 15%  | 3914-3049 |
+| tackling           | 52%    | 33%   | 14%  | 3943-3009 |
+| strength           | 50%    | 38%   | 13%  | 3791-3124 |
+| decision           | 49%    | 35%   | 16%  | 3724-3241 |
+| vision             | 44%    | 43%   | 14%  | 3667-3336 |
 
 Cara membacanya:
 
-- Selisih beberapa persen masih bisa berupa kebisingan. Pembanding `sama` pun tidak seimbang
-  (38% lawan 47%) walau kedua tim identik.
-- Paling berpengaruh: **Shooting (78%)**, terlalu dominan dan perlu dihaluskan.
-- Jelas di atas pembanding: Speed, Decision, Agility, Anticipation, Dribbling, Stamina,
-  Composure, First touch.
-- Lebih kecil: Acceleration, Strength, Tackling.
-- **Vision belum terasa** (39% lawan 38%).
+- Shooting tidak lagi dominan.
+- Paling berpengaruh: Anticipation, Dribbling, Stamina, First touch.
+- **Vision masih hampir tidak terasa.** Diukur terpisah pada 400 pertandingan, operan Vision 90
+  sampai 82% dan Vision 40 sampai 81%, dengan jumlah operan hampir sama (8,7 dan 8,9 per menit).
+- Pembanding yang tidak persis 50:50 adalah kebisingan; uji 2.000 pertandingan tim identik
+  sebelumnya tidak menunjukkan bias sisi yang berarti.
 - Simulasi ini mengukur AI, bukan pemain manusia.
 - AI sangat deterministik, sehingga atribut dasar dan posisi awal diacak.
 
 ## Operan AI
 
-Diukur pada 200 pertandingan 1 menit dengan atribut 65: sekitar 1 operan per menit, 63% sampai ke
-rekan dan 27% direbut lawan. AI jarang mengoper karena jalur dianggap tidak aman saat lawan
-menempel. Jika ambang `passOptionGap` pada atribut 65 diturunkan sampai sekitar 0,70 m, operan
-naik ke sekitar 16 per menit tetapi hanya sekitar sepertiganya sampai. Perbaikan berikutnya ada
-pada posisi rekan tanpa bola dan cara AI melepaskan diri dari tekanan, bukan pada angka ambang saja.
+Pada simulasi di atas terjadi sekitar 17 operan per menit, 81% sampai ke rekan (sebelum perbaikan
+ini sekitar 1 per menit). Yang membuatnya berjalan:
+
+- rekan tanpa bola mencari titik dengan jalur paling terbuka;
+- lawan dianggap menutup jalur jika diperkirakan lewat dalam 0,75 m dari jalur;
+- pembawa mengoper saat ditekan, atau setelah 0,5 detik bila rekan lebih maju.
+
+Kemungkinan penyebab Vision belum terasa: operan pendek mudah berhasil bagi siapa pun, karena
+lawan jarang sengaja menutup jalur dan penerima menjemput bola yang melenceng.
 
 ## Roadmap
 

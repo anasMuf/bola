@@ -18,8 +18,9 @@
 
 ## Temuan simulasi
 
-Lihat `docs/roadmap.md`. Ringkasnya: Shooting terlalu dominan, Vision belum terasa, dan AI masih
-jarang mengoper.
+Lihat `docs/roadmap.md`. Ringkasnya: AI sudah mengoper (sekitar 17 per menit, 81% sampai),
+Shooting tidak lagi dominan, Vision masih hampir tidak terasa, dan Anticipation kini paling
+berpengaruh.
 
 ## Roadmap
 
