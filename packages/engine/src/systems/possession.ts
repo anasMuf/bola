@@ -15,6 +15,7 @@ export const releaseBall = (match: MatchState) => {
   match.controller = null
   match.possession = null
   match.looseTime = 0
+  match.passTeam = null
 }
 
 /** Penguasaan bertahan sebentar walau bola sedikit di luar jangkauan, misalnya saat sprint. */

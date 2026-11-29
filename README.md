@@ -5,7 +5,7 @@ Sulit atau mudahnya pertandingan datang dari atribut pemain dan lawan yang dipil
 
 Isi saat ini: 2 lawan 2 di lapangan kecil (20 x 12 m, gawang 1,5 m, tanpa kiper), dribble,
 tembakan, operan, tekel, press, lindungi bola, awareness, stamina, 13 atribut, dan AI per pemain.
-Ganti pemain otomatis dan koordinasi AI rekan menyusul.
+Ganti pemain untuk manusia menyusul.
 
 ## Menjalankan
 

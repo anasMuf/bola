@@ -2,7 +2,7 @@
 
 Nilai 1 sampai 99, bawaan 65. Pemetaan ke fisika ada di
 `packages/engine/src/config/stats.ts`, angka dasar di `config/tuning.ts`.
-Duel tidak memakai dadu tersembunyi. Satu-satunya acak adalah sebaran tembakan,
+Duel tidak memakai dadu tersembunyi. Satu-satunya acak adalah sebaran tembakan dan galat operan,
 memakai seed yang bisa diulang.
 
 | Kelompok | Atribut      | Pengaruh jika tinggi                                                               |

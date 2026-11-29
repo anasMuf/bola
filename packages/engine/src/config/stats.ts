@@ -48,7 +48,7 @@ export const statsOf = (a: Attributes) => {
     // mental
     fieldOfView: map(a.vision, 120, 230), // derajat sudut pandang
     passRange: map(a.vision, 8, 12), // jarak operan yang masih terlihat
-    passOptionGap: map(a.vision, 0.4, 0.8), // celah jalur minimal; vision tinggi menuntut lebih aman
+    passOptionGap: map(a.vision, 0.5, 1.1), // celah jalur minimal; vision tinggi menuntut lebih aman
     passError: map(a.vision, degrees(28), 0), // galat arah operan
     awarenessRadius: map(a.anticipation, 3, 9),
     reaction: map(a.anticipation, 0.32, 0.1),

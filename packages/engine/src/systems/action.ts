@@ -2,7 +2,7 @@ import { statsOf } from '../config/stats'
 import { TUNING } from '../config/tuning'
 import type { Ball } from '../entities/ball'
 import type { MatchState } from '../entities/match'
-import type { PendingShot, Player, Team } from '../entities/player'
+import type { PendingShot, Player } from '../entities/player'
 import type { Input } from '../input'
 import { fromAngle, length, lerp, rotateTowards } from '../math'
 import { aimOffset, goalTarget, shotCost } from './aim'
@@ -79,34 +79,37 @@ const controlConfig = (state: Player['state']) => {
 /**
  * Dari pemain yang menjangkau bola, yang paling dekat (setelah bonus) menguasainya.
  * Jika imbang, bola dianggap lepas agar tidak ada tim yang diuntungkan urutan.
+ * Rekan satu tim tidak merebut bola dari pembawa yang masih menjangkaunya.
  */
-export const chooseController = (
-  players: readonly Player[],
-  ball: Ball,
-  previous: number | null,
-  holder: Team | null,
-  allowedTeam: Team | null = null,
-): Player | null => {
+export const chooseController = (match: MatchState): Player | null => {
+  const { players, ball, controller, possession, restartTeam, passTeam } = match
   const ranked = players
     .flatMap((player, index) => {
       // saat restart, hanya tim yang berhak yang boleh memegang bola
-      if (allowedTeam && player.team !== allowedTeam) return []
+      if (restartTeam && player.team !== restartTeam) return []
       const cfg = controlConfig(player.state)
       if (!cfg || player.lock > 0 || player.touchCooldown > 0) return []
       // saat bertahan, bola lawan hanya bisa diambil lewat press
       const defending = player.state === 'shadow' || player.state === 'press'
-      if (defending && holder && holder !== player.team) return []
+      if (defending && possession && possession !== player.team) return []
+      // operan yang meluncur hanya bisa dipotong lawan yang benar-benar di jalurnya
+      const intercepting = passTeam !== null && player.team !== passTeam
+      const reach = intercepting ? Math.min(cfg.reach, TUNING.pass.interceptReach) : cfg.reach
       const gap = distance(player, ball)
-      if (gap > cfg.reach) return []
+      if (gap > reach) return []
       const score =
         gap -
         (player.state === 'shield' ? TUNING.shield.controlBonus : 0) -
-        (index === previous ? TUNING.controlBonus : 0)
-      return [{ player, score }]
+        (index === controller ? TUNING.controlBonus : 0)
+      return [{ player, index, score }]
     })
     .sort((a, b) => a.score - b.score)
 
-  const [first, second] = ranked
+  const carrier = ranked.find((entry) => entry.index === controller)
+  const contenders = carrier
+    ? ranked.filter((entry) => entry === carrier || entry.player.team !== carrier.player.team)
+    : ranked
+  const [first, second] = contenders
   if (!first || (second && second.score - first.score < 0.01)) return null
   return first.player
 }

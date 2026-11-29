@@ -106,5 +106,6 @@ export const tryPass = (match: MatchState, player: Player, input: Input): boolea
   player.pending = null
   match.lastTouch = player.team
   releaseBall(match)
+  match.passTeam = player.team
   return true
 }

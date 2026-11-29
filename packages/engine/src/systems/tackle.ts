@@ -74,8 +74,8 @@ export const moveBusy = (player: Player, ball: Ball, dt: number) => {
   }
 }
 
-/** Tekel berhasil jika kaki mencapai bola tanpa terhalang badan lawan. */
-const reachesBall = (player: Player, opponent: Player, ball: Ball) => {
+/** Tekel berhasil jika kaki mencapai bola tanpa terhalang badan lawan mana pun. */
+const reachesBall = (player: Player, players: readonly Player[], ball: Ball) => {
   if (player.state !== 'tackle') return false
   const cfg = TUNING.tackle
   const aim = fromAngle(player.facing)
@@ -86,46 +86,63 @@ const reachesBall = (player: Player, opponent: Player, ball: Ball) => {
   const reach = statsOf(player.attributes).footRadius + TUNING.ball.radius
   if (length({ x: ball.position.x - foot.x, y: ball.position.y - foot.y }) > reach) return false
 
-  return (
-    distanceToSegment(opponent.position, player.position, ball.position) >=
-    TUNING.player.radius * 0.85
+  return players.every(
+    (rival) =>
+      rival.team === player.team ||
+      distanceToSegment(rival.position, player.position, ball.position) >=
+        TUNING.player.radius * 0.85,
   )
 }
 
-const win = (player: Player, opponent: Player, ball: Ball) => {
-  const cfg = TUNING.tackle
-  const aim = fromAngle(player.facing)
-  ball.velocity = { x: aim.x * cfg.knockSpeed, y: aim.y * cfg.knockSpeed }
+const gapTo = (player: Player, ball: Ball) =>
+  length({ x: ball.position.x - player.position.x, y: ball.position.y - player.position.y })
+
+const recover = (player: Player) => {
   player.state = 'stunned'
-  player.timer = cfg.recovery
-  opponent.lock = cfg.loseLock
-  opponent.charging = false
-  opponent.charge = 0
-  opponent.pending = null
+  player.timer = TUNING.tackle.recovery
+}
+
+/** Pemenang menyapu bola. Pembawa dan lawan di sekitar bola kehilangan kontrol sesaat. */
+const win = (winner: Player, players: readonly Player[], ball: Ball, carrier: Player | null) => {
+  const cfg = TUNING.tackle
+  // korban ditentukan sebelum kecepatan bola diubah
+  const victims = players.filter(
+    (rival) =>
+      rival.team !== winner.team &&
+      (rival === carrier || gapTo(rival, ball) <= TUNING.dribble.run.reach),
+  )
+  const aim = fromAngle(winner.facing)
+  ball.velocity = { x: aim.x * cfg.knockSpeed, y: aim.y * cfg.knockSpeed }
+  recover(winner)
+  for (const victim of victims) {
+    victim.lock = cfg.loseLock
+    victim.charging = false
+    victim.charge = 0
+    victim.pending = null
+  }
 }
 
 /**
- * Kedua tekel dinilai bersamaan. Kembalikan tim yang menyentuh bola,
- * atau null jika tidak ada yang tersentuh.
+ * Semua tekel dinilai bersamaan agar urutan pemain tidak berpengaruh.
+ * `team` null berarti kedua tim menyentuh bola sekaligus.
+ * Kembalikan null jika bola tidak tersentuh.
  */
-export const resolveTackles = (a: Player, b: Player, ball: Ball): Team | null => {
-  const hitA = reachesBall(a, b, ball)
-  const hitB = reachesBall(b, a, ball)
-  if (hitA && hitB) {
+export const resolveTackles = (
+  players: readonly Player[],
+  ball: Ball,
+  carrier: Player | null,
+  allowedTeam: Team | null = null,
+): { team: Team | null } | null => {
+  const hits = players.filter(
+    (player) => (!allowedTeam || player.team === allowedTeam) && reachesBall(player, players, ball),
+  )
+  const [first, ...rest] = hits.sort((a, b) => gapTo(a, ball) - gapTo(b, ball))
+  if (!first) return null
+  if (rest.some((player) => player.team !== first.team)) {
     ball.velocity = { x: 0, y: 0 }
-    for (const player of [a, b]) {
-      player.state = 'stunned'
-      player.timer = TUNING.tackle.recovery
-    }
-    return null
+    for (const player of hits) recover(player)
+    return { team: null }
   }
-  if (hitA) {
-    win(a, b, ball)
-    return a.team
-  }
-  if (hitB) {
-    win(b, a, ball)
-    return b.team
-  }
-  return null
+  win(first, players, ball, carrier)
+  return { team: first.team }
 }

@@ -169,6 +169,38 @@ const chaseBall = (state: MatchState, me: Player): Input => {
   return { ...steer(sub(spot, me.position)), sprint: gap > 1.5 }
 }
 
+/** Pemain satu tim yang bisa menyentuh bola dan paling dekat menurut `measure`. */
+const closestMate = (state: MatchState, me: Player, measure: (player: Player) => number) => {
+  let best: Player | null = null
+  for (const mate of state.players) {
+    // yang baru saja menendang belum bisa mengambil bola
+    if (mate.team !== me.team || mate.touchCooldown > 0) continue
+    if (!best || measure(mate) < measure(best)) best = mate
+  }
+  return best
+}
+
+/** Titik di depan lintasan bola yang paling dekat dengan pemain. */
+const meetingPoint = (state: MatchState, player: Player): Vec => {
+  const { position, velocity } = state.ball
+  const heading = unit(velocity)
+  const along = Math.max(
+    0,
+    (player.position.x - position.x) * heading.x + (player.position.y - position.y) * heading.y,
+  )
+  return { x: position.x + heading.x * along, y: position.y + heading.y * along }
+}
+
+/** Operan tim sendiri: yang paling dekat ke lintasan menjemput, sisanya membuka ruang. */
+const receive = (state: MatchState, me: Player, memory: AiMemory): Input => {
+  const offLine = (player: Player) => length(sub(meetingPoint(state, player), player.position))
+  if (closestMate(state, me, offLine) !== me) return support(state, me, memory)
+  const toSpot = sub(meetingPoint(state, me), me.position)
+  // sudah di jalur: diam menunggu bola
+  if (length(toSpot) < 0.35) return { ...NO_INPUT }
+  return { ...steer(toSpot), sprint: length(toSpot) > 1.2 }
+}
+
 /** Rekan yang tidak terdekat ke bola: jaga lawan kedua yang paling dekat ke gawang sendiri. */
 const cover = (state: MatchState, me: Player, memory: AiMemory): Input => {
   const ownGoal = goalTarget(otherTeam(me.team), NO_INPUT)
@@ -199,17 +231,20 @@ const defend = (state: MatchState, me: Player, memory: AiMemory): Input => {
   const ball = state.ball.position
 
   // hanya pemain terdekat yang menempel; rekannya menjaga
-  const mates = state.players.filter((player) => player.team === me.team)
-  const nearestMate = mates.reduce(
-    (best, mate) => (distanceToBall(state, mate) < distanceToBall(state, best) ? mate : best),
-    me,
-  )
+  const nearest = closestMate(state, me, (player) => distanceToBall(state, player))
+
+  // menunggu restart: tim yang berhak mengambil bola, lawannya menjaga
+  if (state.restartTeam) {
+    if (state.restartTeam !== me.team) return cover(state, me, memory)
+    return nearest === me ? chaseBall(state, me) : support(state, me, memory)
+  }
+  if (state.passTeam === me.team) return receive(state, me, memory)
 
   // bola lepas: yang terdekat mengejar, rekannya menjaga
   if (!state.possession) {
-    return nearestMate === me ? chaseBall(state, me) : cover(state, me, memory)
+    return nearest === me ? chaseBall(state, me) : cover(state, me, memory)
   }
-  if (nearestMate !== me) return cover(state, me, memory)
+  if (nearest !== me) return cover(state, me, memory)
 
   const rival = nearestKnown(state, me, memory)
   const opponent = { team: rival.player.team, position: rival.position }

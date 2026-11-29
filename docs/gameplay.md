@@ -3,7 +3,8 @@
 Biru menyerang ke kanan, merah ke kiri. Klik lapangan dulu agar keyboard aktif.
 Pertandingan tidak punya batas waktu. Tim yang memulai dengan bola dipilih di panel;
 setelah gol, tim yang kebobolan yang memulai dengan bola. Setiap tim punya dua pemain;
-rekan satu tim untuk sekarang dikendalikan AI, dan operan belum tersedia.
+rekan satu tim untuk sekarang dikendalikan AI. Tombol manusia selalu menggerakkan pemain pertama
+tim; ganti pemain belum tersedia.
 
 ## Tombol
 
@@ -38,10 +39,16 @@ Tombol yang tidak berlaku diredupkan di layar.
 - **Tembakan**: otomatis mengarah ke gawang. Arah tombol dibaca saat tombol tembak dilepas.
   Makin membelakangi gawang, makin lama berbalik dan makin lemah tembakannya.
 - **Operan**: melepas bola ke rekan terbaik. Arah tombol membiaskan pilihan. Vision menentukan
-  jangkauan, keamanan jalur, dan akurasi operan.
+  jangkauan, keamanan jalur, dan akurasi operan. Tombol yang sudah
+  ditahan sebelum menguasai bola tidak dihitung; tekan ulang untuk mengoper.
+- **Memotong operan**: bola operan yang meluncur hanya bisa diambil lawan yang berada sangat dekat
+  dengan lintasannya (0,7 m). Operan berakhir saat dikuasai, membentur badan, atau melambat.
+- **Bola keluar**: bola kembali ke tengah untuk tim yang tidak terakhir menyentuh, termasuk lewat
+  pantulan badan. Selama menunggu, lawan ditahan 1,5 m dari bola.
+- **Rekan satu tim** tidak merebut bola dari pembawa yang masih menjangkaunya.
 - **Lindungi bola**: lambat, tetapi badan lebih berat dan membelakangi lawan yang disadari.
 - **Tekel**: badan diputar ke bola dulu jika perlu, lalu menerjang. Gagal berarti ada jeda.
-  Tidak berhasil jika badan lawan menghalangi bola.
+  Tidak berhasil jika badan lawan mana pun menghalangi bola.
 - **Bayangi**: otomatis menjaga jarak di antara bola dan gawang sendiri, badan menghadap bola.
 - **Press**: otomatis menempel ke bola. Bola direbut setelah jalur ke bola terbuka cukup lama,
   tanpa jeda hukuman.

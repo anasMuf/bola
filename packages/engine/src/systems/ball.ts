@@ -39,13 +39,13 @@ export const moveBall = (ball: Ball, dt: number): BallEvent => {
   return { goal: null, out: false }
 }
 
-/** Cegah bola menembus badan pemain. */
+/** Cegah bola menembus badan pemain. Kembalikan true jika bola membentur badan. */
 export const collide = (player: Player, ball: Ball) => {
   const min = TUNING.player.radius + TUNING.ball.radius
   const dx = ball.position.x - player.position.x
   const dy = ball.position.y - player.position.y
   const gap = length({ x: dx, y: dy })
-  if (gap >= min || gap === 0) return
+  if (gap >= min || gap === 0) return false
 
   const nx = dx / gap
   const ny = dy / gap
@@ -60,6 +60,7 @@ export const collide = (player: Player, ball: Ball) => {
     ball.velocity.x -= bounce * nx
     ball.velocity.y -= bounce * ny
   }
+  return true
 }
 
 /** Bola terjepit di antara dua badan terlontar ke samping. */

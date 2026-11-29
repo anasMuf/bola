@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Panduan untuk agent yang bekerja di repo **Bola** — game sepak bola 1v1 arena latihan.
+Panduan untuk agent yang bekerja di repo **Bola** — game sepak bola 2v2 arena latihan.
 Dokumentasi produk ada di `docs/` (bahasa Indonesia). Berkas ini fokus pada hal yang
 dibutuhkan agent agar tidak menebak.
 
@@ -39,8 +39,8 @@ packages/engine/src
   config/tuning.ts   # semua angka "rasa main"
   config/stats.ts    # statsOf(): atribut 1-99 -> angka fisika
   entities/          # attributes, ball, player, match (cloneMatch)
-  systems/           # movement, stamina, action, aim, touch, tackle,
-                     # defend, contact, ball, possession, awareness
+  systems/           # movement, stamina, action, aim, touch, pass, tackle, defend,
+                     # contact, ball, possession, restart, awareness, rng
   ai/brain.ts        # think(): AI hanya menghasilkan Input
   *.test.ts          # tes di samping sumber
 packages/engine/sim  # balance.sim.ts (di luar src)
@@ -58,7 +58,7 @@ apps/web/src
 - AI hanya menghasilkan `Input` dan hanya tahu posisi lawan yang terakhir disadarinya
   (`AiMemory.seen`). Jangan beri AI akses state tersembunyi.
 - Angka pengatur rasa main masuk `config/`, bukan ditanam di sistem.
-- Satu-satunya acak adalah sebaran tembakan, memakai `state.seed` (Park-Miller,
+- Satu-satunya acak adalah sebaran tembakan dan galat operan, memakai `state.seed` (Park-Miller,
   bisa diulang). Jangan pakai `Math.random`.
 - Deteksi gol memakai posisi `y` bola saat memotong garis gawang (`systems/ball.ts`).
 
@@ -95,4 +95,4 @@ apps/web/src
 
 Lihat `docs/roadmap.md` dan `docs/2v2.md`. Tahap 2v2 sedang berjalan: aturan dasar, data model
 4 pemain, operan + Vision, dan koordinasi AI rekan sudah masuk. Berikutnya: ganti pemain,
-HUD, lalu pass keseimbangan (Shooting 73% masih dominan, Vision paling lemah).
+HUD, lalu pass keseimbangan (AI jarang mengoper, Vision belum terasa, Shooting terlalu dominan).

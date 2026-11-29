@@ -10,6 +10,7 @@ export type MatchState = {
   possession: Team | null // tim yang sedang menyerang, null = bola lepas
   lastTouch: Team | null // tim yang terakhir menyentuh bola, untuk aturan out
   restartTeam: Team | null // tim yang berhak memulai lagi setelah out atau kickoff
+  passTeam: Team | null // tim yang operannya sedang meluncur, null jika tidak ada
   looseTime: number // lama bola di luar jangkauan pemegangnya
   score: Record<Team, number>
   time: number
@@ -32,7 +33,14 @@ export const kickoff = (
   startingTeam: Team | null = null,
 ): Pick<
   MatchState,
-  'players' | 'ball' | 'controller' | 'possession' | 'looseTime' | 'lastTouch' | 'restartTeam'
+  | 'players'
+  | 'ball'
+  | 'controller'
+  | 'possession'
+  | 'looseTime'
+  | 'lastTouch'
+  | 'restartTeam'
+  | 'passTeam'
 > => {
   const { length, width } = TUNING.pitch
   const homeFirst = createPlayer('home', 0, { x: length * 0.3, y: width / 2 }, home0)
@@ -54,6 +62,7 @@ export const kickoff = (
     possession: startingTeam,
     lastTouch: null,
     restartTeam: startingTeam,
+    passTeam: null,
     looseTime: 0,
   }
 }

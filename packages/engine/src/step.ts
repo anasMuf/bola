@@ -10,6 +10,7 @@ import { readBall, resolvePress } from './systems/defend'
 import { movePlayer } from './systems/movement'
 import { tryPass } from './systems/pass'
 import { phaseOf, releaseBall, updatePossession } from './systems/possession'
+import { keepDistance } from './systems/restart'
 import { updateStamina } from './systems/stamina'
 import { moveBusy, resolveTackles, startTackle } from './systems/tackle'
 import { heavyTouch } from './systems/touch'
@@ -96,6 +97,7 @@ export const step = (
       if (a && b) separate(a, b)
     }
   }
+  keepDistance(state)
 
   for (const { player, opponent, input } of turns) {
     if (isBusy(player)) continue
@@ -105,25 +107,19 @@ export const step = (
       player.passHeld = input.pass
       if (!passed) shoot(state, player, opponent, input, dt)
     } else {
-      player.passHeld = false
+      // tombol yang sudah ditahan sebelum menguasai bola tidak dihitung sebagai operan baru
+      player.passHeld = input.pass
       player.charging = false
       player.charge = 0
       player.pending = null
     }
   }
 
-  // tekel dinilai untuk setiap pasangan lawan
-  for (let i = 0; i < state.players.length; i++) {
-    for (let j = i + 1; j < state.players.length; j++) {
-      const a = state.players[i]
-      const b = state.players[j]
-      if (!a || !b || a.team === b.team) continue
-      const touched = resolveTackles(a, b, state.ball)
-      if (touched) {
-        state.lastTouch = touched
-        releaseBall(state)
-      }
-    }
+  const holder = state.controller !== null ? state.players[state.controller] : undefined
+  const tackled = resolveTackles(state.players, state.ball, holder ?? null, state.restartTeam)
+  if (tackled) {
+    if (tackled.team) state.lastTouch = tackled.team
+    releaseBall(state)
   }
 
   // press: pemain bertahan menempel pembawa bola
@@ -145,19 +141,14 @@ export const step = (
     for (const player of state.players) player.pressTime = 0
   }
 
-  const controller = chooseController(
-    state.players,
-    state.ball,
-    state.controller,
-    state.possession,
-    state.restartTeam,
-  )
+  const controller = chooseController(state)
   const received = controller !== null && controller.team !== state.possession
   state.controller = controller ? state.players.indexOf(controller) : null
   if (controller) {
     // tim yang memegang bola mencatat sentuhan terakhir dan memakai hak restart
     state.lastTouch = controller.team
     state.restartTeam = null
+    state.passTeam = null
     if (received && heavyTouch(controller, state.ball)) state.controller = null
     else dribble(controller, state.ball, dt)
   }
@@ -171,9 +162,13 @@ export const step = (
     const offset = Math.floor(state.time * 60) % state.players.length
     const order = [...state.players.slice(offset), ...state.players.slice(0, offset)]
     for (const player of order) {
-      if (player.touchCooldown === 0) collide(player, state.ball)
+      if (player.touchCooldown > 0 || !collide(player, state.ball)) continue
+      // pantulan badan juga sentuhan: menentukan hak restart dan mengakhiri operan
+      state.lastTouch = player.team
+      state.passTeam = null
     }
-    if (!state.controller && !state.restartTeam) popLoose(state)
+    if (state.controller === null && !state.restartTeam) popLoose(state)
+    if (length(state.ball.velocity) < TUNING.pass.flightEndSpeed) state.passTeam = null
   }
 
   if (ballEvent.goal) {
@@ -189,6 +184,7 @@ export const step = (
     state.controller = null
     state.possession = null
     state.looseTime = 0
+    state.passTeam = null
     state.restartTeam = state.lastTouch ? otherTeam(state.lastTouch) : null
   }
   return state

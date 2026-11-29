@@ -53,6 +53,8 @@ export const TUNING = {
     speedFactor: 1.4, // kecepatan operan per meter jarak
     lead: 0.25, // detik perkiraan gerak penerima
     cooldown: 0.3, // jeda sebelum bisa mengontrol bola lagi
+    interceptReach: 0.7, // jangkauan lawan untuk memotong operan yang meluncur
+    flightEndSpeed: 2.5, // di bawah kecepatan ini operan menjadi bola lepas biasa
   },
   controlBonus: 0.15, // pemegang bola sebelumnya sedikit diutamakan
   possession: {
@@ -64,6 +66,9 @@ export const TUNING = {
     pressStop: 0.65, // jarak ke bola tempat press berhenti maju
     pressReach: 1.2, // jarak pusat pemain ke bola agar press bekerja
     winSpeed: 3, // kecepatan bola saat berpindah
+  },
+  restart: {
+    distance: 1.5, // jarak minimal lawan dari bola saat tim lain berhak memulai lagi
   },
   stamina: {
     restRecovery: 0.11, // bagian tenaga per detik saat diam
