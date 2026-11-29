@@ -227,8 +227,26 @@ const receive = (state: MatchState, me: Player, memory: AiMemory): Input => {
   return { ...steer(toSpot), sprint: length(toSpot) > 1.2 }
 }
 
-/** Rekan yang tidak terdekat ke bola: jaga lawan kedua yang paling dekat ke gawang sendiri. */
+/**
+ * Titik ideal untuk menutup operan ke lawan yang dijaga: di jalur antara bola dan dia,
+ * cukup jauh darinya, tanpa menumpuk di pembawa bola.
+ */
+const lanePoint = (ball: Vec, mark: Vec): Vec => {
+  const cfg = TUNING.ai.cover
+  const toBall = sub(ball, mark)
+  const distance = length(toBall)
+  const wanted = clamp(distance * cfg.laneShare, cfg.minFromMark, cfg.maxFromMark)
+  const depth = clamp(wanted, 0, Math.max(0, distance - cfg.minFromBall))
+  const heading = unit(toBall)
+  return { x: mark.x + heading.x * depth, y: mark.y + heading.y * depth }
+}
+
+/**
+ * Rekan yang tidak terdekat ke bola: awasi lawan tanpa bola yang paling dekat ke gawang
+ * sendiri. Positioning menentukan seberapa tepat ia berdiri di jalur operan.
+ */
 const cover = (state: MatchState, me: Player, memory: AiMemory): Input => {
+  const cfg = TUNING.ai.cover
   const ownGoal = goalTarget(otherTeam(me.team), NO_INPUT)
   const carrier = state.controller !== null ? state.players[state.controller] : undefined
   const known = knownOpponents(state, me, memory)
@@ -247,8 +265,18 @@ const cover = (state: MatchState, me: Player, memory: AiMemory): Input => {
   if (!mark) return chaseBall(state, me)
 
   const back = unit(sub(ownGoal, mark.position))
-  const spot = { x: mark.position.x + back.x * 1.2, y: mark.position.y + back.y * 1.2 }
+  const loose = {
+    x: mark.position.x + back.x * cfg.looseGap,
+    y: mark.position.y + back.y * cfg.looseGap,
+  }
+  const lane = lanePoint(state.ball.position, mark.position)
+  const skill = statsOf(me.attributes).coverSkill
+  const spot = {
+    x: loose.x + (lane.x - loose.x) * skill,
+    y: loose.y + (lane.y - loose.y) * skill,
+  }
   const toSpot = sub(spot, me.position)
+  if (length(toSpot) < cfg.arrive) return { ...NO_INPUT }
   return { ...steer(toSpot), sprint: length(toSpot) > 1.5 }
 }
 

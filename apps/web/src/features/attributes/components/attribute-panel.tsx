@@ -18,6 +18,7 @@ const LABEL: Record<AttributeKey, string> = {
   strength: 'Strength',
   stamina: 'Stamina',
   anticipation: 'Anticipation',
+  positioning: 'Positioning (AI)',
   vision: 'Vision',
   composure: 'Composure',
   decision: 'Decision (AI)',

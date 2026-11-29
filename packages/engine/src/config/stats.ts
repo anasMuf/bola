@@ -48,6 +48,7 @@ export const statsOf = (a: Attributes) => {
     // mental
     fieldOfView: map(a.vision, 120, 230), // derajat sudut pandang
     passRange: map(a.vision, 8, 12), // jarak operan yang masih terlihat
+    coverSkill: map(a.positioning, 0, 1), // AI: 0 menempel lawan, 1 tepat di jalur operan
     passForesight: map(a.vision, 0, 1), // seberapa gerak lawan diperhitungkan saat menilai jalur
     passError: map(a.vision, degrees(28), 0), // galat arah operan
     awarenessRadius: map(a.anticipation, 3, 9),

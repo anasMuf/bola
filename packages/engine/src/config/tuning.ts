@@ -92,6 +92,15 @@ export const TUNING = {
     tackleCooldown: 1.1,
     // bola yang menjauh lebih cepat dari ini sulit dijangkau: tunggu terbuka
     tackleBallSpeed: 3,
+    // penjaga tanpa bola: titik di jalur antara bola dan lawan yang dijaga
+    cover: {
+      looseGap: 1.2, // penjaga buruk berdiri sedekat ini di sisi gawang lawan
+      laneShare: 0.45, // bagian jalur diukur dari lawan yang dijaga
+      minFromMark: 1.5,
+      maxFromMark: 3,
+      minFromBall: 1.5, // tidak ikut menumpuk di pembawa bola
+      arrive: 0.3, // sudah di posisi jika sedekat ini
+    },
     passCooldown: 1.2,
     passSettle: 0.5, // detik membawa bola sebelum mengoper tanpa tekanan
     passAdvance: 2, // rekan semaju ini (meter) layak dioper walau tidak ditekan

@@ -7,19 +7,19 @@
 - Pelatih punya atribut taktik dan mental yang bisa mengangkat atau menurunkan pemain sesuai kecocokan.
 - Pemain punya atribut teknik (GK / outfield), mental, dan fisik.
 
-## Status (29 November 2026)
+## Status (30 November 2026)
 
 - Prototipe 2v2 arena latihan (dalam pengembangan): gerak, dribble, tembak, operan, tekel,
   bayangi, press, lindungi bola, awareness, stamina, out, kickoff, pause, dan AI per pemain.
-- 13 atribut: Dribbling, First touch, Shooting, Tackling, Speed, Acceleration, Agility,
-  Strength, Stamina, Anticipation, Vision, Composure, Decision (hanya AI).
+- 14 atribut: Dribbling, First touch, Shooting, Tackling, Speed, Acceleration, Agility,
+  Strength, Stamina, Anticipation, Positioning (hanya AI), Vision, Composure, Decision (hanya AI).
 - Demo lama (masih 1v1): https://claude.ai/artifact/HHqzrkYzGKaZ5ZX4oWynAt
 - Repo: https://github.com/anasMuf/bola
 
 ## Temuan simulasi
 
-Lihat `docs/roadmap.md`. Ringkasnya: AI sudah mengoper (sekitar 17 per menit, 81% sampai),
-Shooting tidak lagi dominan, Vision masih hampir tidak terasa, dan Anticipation kini paling
+Lihat `docs/roadmap.md`. Ringkasnya: sekitar 13 operan per menit (76% sampai), Vision mulai terasa,
+Positioning belum terasa pada selisih 90 vs 40, serta Anticipation dan Dribbling paling
 berpengaruh.
 
 ## Roadmap

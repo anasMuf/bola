@@ -46,6 +46,9 @@ Tombol yang tidak berlaku diredupkan di layar.
 - **Bola keluar**: bola kembali ke tengah untuk tim yang tidak terakhir menyentuh, termasuk lewat
   pantulan badan. Selama menunggu, lawan ditahan 1,5 m dari bola.
 - **Rekan satu tim** tidak merebut bola dari pembawa yang masih menjangkaunya.
+- **Penjagaan AI**: rekan yang tidak menekan bola mengawasi lawan tanpa bola. Positioning tinggi:
+  berdiri di jalur operan, 1,5 sampai 3 m dari lawan itu. Positioning rendah: menempel di sisi
+  gawang.
 - **Lindungi bola**: lambat, tetapi badan lebih berat dan membelakangi lawan yang disadari.
 - **Tekel**: badan diputar ke bola dulu jika perlu, lalu menerjang. Gagal berarti ada jeda.
   Tidak berhasil jika badan lawan mana pun menghalangi bola.

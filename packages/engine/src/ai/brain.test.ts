@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createMatch, type MatchState, NO_INPUT, step } from '../index'
+import { distanceToSegment } from '../math'
 import { createAiMemory, think } from './brain'
 
 const DT = 1 / 60
@@ -155,5 +156,38 @@ describe('AI', () => {
     state.players[3].position = { x: 18, y: 1 }
     expect(think(state, 0, createAiMemory(), DT).input.pass).toBe(false)
     expect(think(state, 0, { ...createAiMemory(), held: 1 }, DT).input.pass).toBe(true)
+  })
+
+  /** Away menyerang: pembawa di kanan, rekannya di depan. Home 1 bertugas menjaga. */
+  const covering = (positioning: number, seconds: number) => {
+    let state = createMatch()
+    state.possession = 'away'
+    state.controller = 2
+    state.players[2].position = { x: 14, y: 6 }
+    state.ball.position = { x: 13.3, y: 6 }
+    state.players[0].position = { x: 12.4, y: 6 }
+    state.players[1].position = { x: 6, y: 9 }
+    state.players[1].attributes.positioning = positioning
+    state.players[3].position = { x: 7, y: 3 }
+    let memory = createAiMemory()
+    for (let i = 0; i < seconds * 60; i++) {
+      const result = think(state, 1, memory, DT)
+      memory = result.memory
+      state = step(state, [NO_INPUT, result.input, NO_INPUT, NO_INPUT], DT)
+    }
+    const [, me, carrier, mark] = state.players
+    return {
+      toMark: Math.hypot(me.position.x - mark.position.x, me.position.y - mark.position.y),
+      offLane: distanceToSegment(me.position, carrier.position, mark.position),
+    }
+  }
+
+  it('Positioning tinggi menutup jalur operan, rendah menempel lawan', () => {
+    const good = covering(99, 3)
+    const poor = covering(1, 3)
+    expect(good.offLane).toBeLessThan(0.6)
+    expect(good.toMark).toBeGreaterThan(1.5)
+    expect(poor.toMark).toBeLessThan(good.toMark - 0.5)
+    expect(poor.offLane).toBeGreaterThan(good.offLane)
   })
 })
