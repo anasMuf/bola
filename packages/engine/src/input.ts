@@ -8,6 +8,7 @@ export type Input = {
   tackle: boolean
   shield: boolean
   defend: boolean
+  pass: boolean
 }
 
 export const NO_INPUT: Readonly<Input> = {
@@ -20,4 +21,5 @@ export const NO_INPUT: Readonly<Input> = {
   tackle: false,
   shield: false,
   defend: false,
+  pass: false,
 }

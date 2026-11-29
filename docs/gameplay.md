@@ -1,7 +1,9 @@
 # Cara bermain
 
 Biru menyerang ke kanan, merah ke kiri. Klik lapangan dulu agar keyboard aktif.
-Pertandingan tidak punya batas waktu.
+Pertandingan tidak punya batas waktu. Tim yang memulai dengan bola dipilih di panel;
+setelah gol, tim yang kebobolan yang memulai dengan bola. Setiap tim punya dua pemain;
+rekan satu tim untuk sekarang dikendalikan AI, dan operan belum tersedia.
 
 ## Tombol
 
@@ -13,8 +15,11 @@ Pertandingan tidak punya batas waktu.
 | Bidik tiang atas / bawah | D + atas / bawah | O + I / K | menyerang                                                          |
 | Lindungi bola            | Tab              | [         | menyerang                                                          |
 | Tekel                    | A                | P         | bertahan atau bola lepas                                           |
+| Operan                   | S                | ;         | menyerang                                                          |
+| Bidik operan             | S + arah         | ; + arah  | menyerang                                                          |
 | Bayangi                  | S                | ;         | bertahan atau bola lepas                                           |
 | Press                    | S + E            | ; + U     | bertahan atau bola lepas (merebut hanya dari lawan yang menguasai) |
+| Pause                    | Esc              | Esc       | selalu                                                             |
 
 Lainnya: **M** ganti mode (lawan AI, tonton AI, dua manusia), **Q** ganti pemain yang dikendalikan
 tombol utama (mode dua manusia), **R** ulang, **V** lihat area awareness.
@@ -32,6 +37,8 @@ Tombol yang tidak berlaku diredupkan di layar.
 - **Sentuhan pertama**: bola yang datang terlalu kencang bisa memantul lepas.
 - **Tembakan**: otomatis mengarah ke gawang. Arah tombol dibaca saat tombol tembak dilepas.
   Makin membelakangi gawang, makin lama berbalik dan makin lemah tembakannya.
+- **Operan**: melepas bola ke rekan terbaik. Arah tombol membiaskan pilihan. Vision menentukan
+  jangkauan, keamanan jalur, dan akurasi operan.
 - **Lindungi bola**: lambat, tetapi badan lebih berat dan membelakangi lawan yang disadari.
 - **Tekel**: badan diputar ke bola dulu jika perlu, lalu menerjang. Gagal berarti ada jeda.
   Tidak berhasil jika badan lawan menghalangi bola.
@@ -40,6 +47,10 @@ Tombol yang tidak berlaku diredupkan di layar.
   tanpa jeda hukuman.
 - **Awareness**: pemain hanya menyadari lawan di dalam jangkauan dan sudut pandangnya
   (kontak badan selalu terasa). Keduanya menyempit saat ditekan.
+- **Out**: bola yang melewati garis samping, atau garis gawang di luar mulut gawang,
+  dikembalikan ke tengah lapangan dan dimulai oleh tim yang tidak terakhir menyentuhnya.
+- **Kickoff**: tim yang kebobolan memulai dengan bola. Tim pertama juga bisa dipilih
+  sebelum pertandingan dimulai.
 
 ## Indikator di layar
 

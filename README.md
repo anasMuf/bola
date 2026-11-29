@@ -1,10 +1,11 @@
-# Bola: arena latihan 1v1
+# Bola: arena latihan 2v2
 
 Prototipe game bola yang pemainnya dikendalikan langsung. Prinsipnya: **tidak ada level kesulitan**.
 Sulit atau mudahnya pertandingan datang dari atribut pemain dan lawan yang dipilih.
 
-Isi saat ini: 1 lawan 1 di lapangan kecil (20 x 12 m, gawang 1,5 m, tanpa kiper), dribble,
-tembakan, tekel, press, lindungi bola, awareness, stamina, 12 atribut, dan lawan AI.
+Isi saat ini: 2 lawan 2 di lapangan kecil (20 x 12 m, gawang 1,5 m, tanpa kiper), dribble,
+tembakan, operan, tekel, press, lindungi bola, awareness, stamina, 13 atribut, dan AI per pemain.
+Ganti pemain otomatis dan koordinasi AI rekan menyusul.
 
 ## Menjalankan
 
@@ -37,3 +38,4 @@ Pre-commit (Husky) menjalankan Biome pada berkas yang di-stage, lalu typecheck.
 - [Atribut dan stamina](docs/atribut.md)
 - [Arsitektur](docs/arsitektur.md)
 - [Keseimbangan dan roadmap](docs/roadmap.md)
+- [Rencana 2v2](docs/2v2.md)

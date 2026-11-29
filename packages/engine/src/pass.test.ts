@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest'
+import { createAttributes, createMatch, NO_INPUT, step } from './index'
+import { passTarget, tryPass } from './systems/pass'
+
+/** Home 0 memegang bola, rekan di depan, lawan jauh. */
+const setup = () => {
+  const state = createMatch()
+  state.players[0].position = { x: 8, y: 6 }
+  state.players[1].position = { x: 12, y: 7 }
+  state.players[2].position = { x: 18, y: 1 }
+  state.players[3].position = { x: 18, y: 11 }
+  state.ball.position = { x: 8.7, y: 6 }
+  state.possession = 'home'
+  state.controller = 0
+  return state
+}
+
+describe('operan', () => {
+  it('melepas bola ke rekan lalu diterima', () => {
+    let state = setup()
+    state = step(state, [{ ...NO_INPUT, pass: true }, NO_INPUT, NO_INPUT, NO_INPUT], 1 / 60)
+    expect(state.possession).toBeNull()
+    expect(state.controller).toBeNull()
+    expect(state.lastTouch).toBe('home')
+    expect(state.ball.velocity.x).toBeGreaterThan(0)
+
+    for (let i = 0; i < 120; i++)
+      state = step(state, [NO_INPUT, NO_INPUT, NO_INPUT, NO_INPUT], 1 / 60)
+    expect(state.controller).not.toBeNull()
+    expect(state.controller !== null ? (state.players[state.controller]?.slot ?? -1) : -1).toBe(1)
+  })
+
+  it('arah tombol membiaskan pilihan rekan', () => {
+    const state = setup()
+    state.players[1].position = { x: 12, y: 3 }
+    state.players[2] = { ...state.players[2], team: 'home', position: { x: 12, y: 9 } }
+    const up = passTarget(state, state.players[0], { ...NO_INPUT, up: true })
+    const down = passTarget(state, state.players[0], { ...NO_INPUT, down: true })
+    expect(up).toBe(state.players[1])
+    expect(down).toBe(state.players[2])
+  })
+
+  it('Vision rendah membuat operan lebih melenceng', () => {
+    const error = (vision: number) => {
+      let total = 0
+      for (let seed = 1; seed <= 40; seed++) {
+        const state = setup()
+        state.seed = seed * 7919
+        state.players[0].attributes = createAttributes(vision)
+        const target = state.players[1].position
+        const ball = state.ball.position
+        const expected = Math.atan2(target.y - ball.y, target.x - ball.x)
+        tryPass(state, state.players[0], { ...NO_INPUT, up: true })
+        const got = Math.atan2(state.ball.velocity.y, state.ball.velocity.x)
+        total += Math.abs(Math.atan2(Math.sin(got - expected), Math.cos(got - expected)))
+      }
+      return total / 40
+    }
+    expect(error(40)).toBeGreaterThan(error(90) * 1.5)
+  })
+
+  it('tidak mengoper saat tidak menguasai bola', () => {
+    const state = setup()
+    state.controller = 2
+    expect(tryPass(state, state.players[0], { ...NO_INPUT, pass: true })).toBe(false)
+  })
+})

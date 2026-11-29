@@ -1,11 +1,12 @@
 import { statsOf } from '../config/stats'
 import { TUNING } from '../config/tuning'
 import type { MatchState } from '../entities/match'
-import type { Team } from '../entities/player'
+import { otherTeam, type Player, type Team } from '../entities/player'
 import { type Input, NO_INPUT } from '../input'
 import { clamp, distanceToSegment, length, type Vec } from '../math'
 import { goalTarget } from '../systems/aim'
 import { isAware } from '../systems/awareness'
+import { passTarget } from '../systems/pass'
 
 export type AiMemory = {
   input: Input // keputusan terakhir, dipakai sampai keputusan berikutnya
@@ -13,9 +14,10 @@ export type AiMemory = {
   charge: number // sisa waktu menahan tombol tembak, 0 = tidak menembak
   aim: { up: boolean; down: boolean }
   tackleCooldown: number
+  passCooldown: number
   shield: number
   shieldCooldown: number
-  seen: Vec | null // posisi lawan yang terakhir disadari
+  seen: (Vec | null)[] // posisi tiap lawan yang terakhir disadari, diindeks seperti `players`
 }
 
 export const createAiMemory = (): AiMemory => ({
@@ -24,9 +26,10 @@ export const createAiMemory = (): AiMemory => ({
   charge: 0,
   aim: { up: false, down: false },
   tackleCooldown: 0,
+  passCooldown: 0,
   shield: 0,
   shieldCooldown: 0,
-  seen: null,
+  seen: [null, null, null, null],
 })
 
 const sub = (a: Vec, b: Vec): Vec => ({ x: a.x - b.x, y: a.y - b.y })
@@ -40,6 +43,31 @@ const steer = (direction: Vec): Input => {
   const { x, y } = unit(direction)
   return { ...NO_INPUT, left: x < -0.38, right: x > 0.38, up: y < -0.38, down: y > 0.38 }
 }
+
+type Known = { player: Player; position: Vec }
+
+/** Posisi lawan yang boleh dipakai AI: yang terakhir disadari, atau posisi awal jika belum. */
+const knownOpponents = (state: MatchState, me: Player, memory: AiMemory): Known[] =>
+  state.players.flatMap((player, index) =>
+    player.team === me.team ? [] : [{ player, position: memory.seen[index] ?? player.position }],
+  )
+
+const nearestKnown = (state: MatchState, me: Player, memory: AiMemory): Known => {
+  const known = knownOpponents(state, me, memory)
+  let best: Known = { player: me, position: me.position }
+  let bestGap = Number.POSITIVE_INFINITY
+  for (const entry of known) {
+    const gap = length(sub(entry.position, me.position))
+    if (gap < bestGap) {
+      best = entry
+      bestGap = gap
+    }
+  }
+  return best
+}
+
+const distanceToBall = (state: MatchState, player: Player) =>
+  length(sub(state.ball.position, player.position))
 
 /** Sisi gawang yang jalurnya paling bebas, atau null jika semua tertutup. */
 const openLane = (state: MatchState, team: Team, opponent: Vec, laneGap: number) => {
@@ -57,25 +85,40 @@ const openLane = (state: MatchState, team: Team, opponent: Vec, laneGap: number)
   return best?.aim ?? null
 }
 
-const attack = (state: MatchState, team: Team, memory: AiMemory): Input => {
+/** Pemain yang membawa bola: tembak jika jalurnya terbuka, jika tidak lewati lawan. */
+const attack = (state: MatchState, me: Player, memory: AiMemory): Input => {
   const cfg = TUNING.ai
-  const index = team === 'home' ? 0 : 1
-  const me = state.players[index].position
-  const stats = statsOf(state.players[index].attributes)
-  const opponent = memory.seen ?? me
+  const stats = statsOf(me.attributes)
+  const team = me.team
+  const opponent = nearestKnown(state, me, memory).position
   const goal = goalTarget(team, NO_INPUT)
-  const forward = unit(sub(goal, me))
-  const toOpponent = sub(opponent, me)
+  const forward = unit(sub(goal, me.position))
+  const toOpponent = sub(opponent, me.position)
   const gap = length(toOpponent)
   // positif jika lawan berada di antara saya dan gawang
   const ahead = forward.x * toOpponent.x + forward.y * toOpponent.y
 
-  if (length(sub(goal, me)) < stats.shootRange) {
+  if (length(sub(goal, me.position)) < stats.shootRange) {
     const aim = openLane(state, team, opponent, stats.laneGap)
     if (aim) {
       memory.aim = aim
       memory.charge = cfg.shootCharge
       return { ...steer(forward), shoot: true }
+    }
+  }
+
+  // oper ke rekan yang lebih terbuka: saat ditekan, atau saat rekan jauh lebih maju
+  if (memory.passCooldown === 0) {
+    const target = passTarget(state, me, NO_INPUT)
+    if (target) {
+      const toTarget = sub(target.position, me.position)
+      const advance = toTarget.x * forward.x + toTarget.y * forward.y
+      const pressured = gap < cfg.pressure && ahead > 0
+      const better = length(sub(goal, me.position)) > stats.shootRange + 1 && advance > 2
+      if (pressured || better) {
+        memory.passCooldown = cfg.passCooldown
+        return { ...steer(toTarget), pass: true }
+      }
     }
   }
 
@@ -86,7 +129,7 @@ const attack = (state: MatchState, team: Team, memory: AiMemory): Input => {
     }
     // lewati di sisi yang berlawanan dengan lawan, pilih sisi yang lebih lapang jika lurus
     const cross = forward.x * toOpponent.y - forward.y * toOpponent.x
-    const roomier = (TUNING.pitch.width / 2 - me.y) * forward.x
+    const roomier = (TUNING.pitch.width / 2 - me.position.y) * forward.x
     const side = Math.abs(cross) > 0.2 ? -Math.sign(cross) : Math.sign(roomier) || 1
     const around = { x: forward.x * 0.5 - forward.y * side, y: forward.y * 0.5 + forward.x * side }
     return { ...steer(around), sprint: true, shield: memory.shield > 0 }
@@ -95,15 +138,82 @@ const attack = (state: MatchState, team: Team, memory: AiMemory): Input => {
   return { ...steer(forward), sprint: gap > 3 || ahead < 0 }
 }
 
-const defend = (state: MatchState, team: Team, memory: AiMemory): Input => {
-  const cfg = TUNING.ai
-  const index = team === 'home' ? 0 : 1
-  const me = state.players[index]
-  const rival = state.players[1 - index] ?? me
-  // AI hanya tahu posisi lawan yang terakhir disadarinya
-  const opponent = { team: rival.team, position: memory.seen ?? rival.position }
-  const stats = statsOf(me.attributes)
+/** Rekan tanpa bola: buka ruang di depan, pilih sisi yang lebih jauh dari lawan terdekat. */
+const support = (state: MatchState, me: Player, memory: AiMemory): Input => {
+  const goal = goalTarget(me.team, NO_INPUT)
   const ball = state.ball.position
+  const forward = unit(sub(goal, ball))
+  const opponent = nearestKnown(state, me, memory).position
+  const spot = (side: number): Vec => ({
+    x: clamp(ball.x + forward.x * 3 - forward.y * side * 2.5, 1, TUNING.pitch.length - 1),
+    y: clamp(ball.y + forward.y * 3 + forward.x * side * 2.5, 1, TUNING.pitch.width - 1),
+  })
+  const preferred = me.slot === 0 ? 1 : -1
+  const a = spot(preferred)
+  const b = spot(-preferred)
+  // pilih sisi yang memberi ruang lebih dari lawan
+  const target = length(sub(a, opponent)) >= length(sub(b, opponent)) ? a : b
+  const toTarget = sub(target, me.position)
+  return { ...steer(toTarget), sprint: length(toTarget) > 2 }
+}
+
+const chaseBall = (state: MatchState, me: Player): Input => {
+  const { ball } = state
+  const gap = distanceToBall(state, me)
+  // kejar bola ke perkiraan posisinya sebentar lagi
+  const lead = clamp(gap / 8, 0, 0.5)
+  const spot = {
+    x: ball.position.x + ball.velocity.x * lead,
+    y: ball.position.y + ball.velocity.y * lead,
+  }
+  return { ...steer(sub(spot, me.position)), sprint: gap > 1.5 }
+}
+
+/** Rekan yang tidak terdekat ke bola: jaga lawan kedua yang paling dekat ke gawang sendiri. */
+const cover = (state: MatchState, me: Player, memory: AiMemory): Input => {
+  const ownGoal = goalTarget(otherTeam(me.team), NO_INPUT)
+  const carrier = state.controller !== null ? state.players[state.controller] : undefined
+  const known = knownOpponents(state, me, memory)
+  const candidates = known.filter(({ player }) => player !== carrier)
+  const pool = candidates.length > 0 ? candidates : known
+  let mark: Known | undefined
+  for (const entry of pool) {
+    if (!mark) {
+      mark = entry
+      continue
+    }
+    const a = length(sub(entry.position, ownGoal))
+    const b = length(sub(mark.position, ownGoal))
+    if (a < b) mark = entry
+  }
+  if (!mark) return chaseBall(state, me)
+
+  const back = unit(sub(ownGoal, mark.position))
+  const spot = { x: mark.position.x + back.x * 1.2, y: mark.position.y + back.y * 1.2 }
+  const toSpot = sub(spot, me.position)
+  return { ...steer(toSpot), sprint: length(toSpot) > 1.5 }
+}
+
+const defend = (state: MatchState, me: Player, memory: AiMemory): Input => {
+  const cfg = TUNING.ai
+  const ball = state.ball.position
+
+  // hanya pemain terdekat yang menempel; rekannya menjaga
+  const mates = state.players.filter((player) => player.team === me.team)
+  const nearestMate = mates.reduce(
+    (best, mate) => (distanceToBall(state, mate) < distanceToBall(state, best) ? mate : best),
+    me,
+  )
+
+  // bola lepas: yang terdekat mengejar, rekannya menjaga
+  if (!state.possession) {
+    return nearestMate === me ? chaseBall(state, me) : cover(state, me, memory)
+  }
+  if (nearestMate !== me) return cover(state, me, memory)
+
+  const rival = nearestKnown(state, me, memory)
+  const opponent = { team: rival.player.team, position: rival.position }
+  const stats = statsOf(me.attributes)
   const toBall = sub(ball, me.position)
   const gap = length(toBall)
   const owns = state.possession === opponent.team
@@ -113,7 +223,6 @@ const defend = (state: MatchState, team: Team, memory: AiMemory): Input => {
 
   const worthIt = !blocked || stats.tacklesBlindly
   // bola yang sedang kabur cepat sulit dijangkau: tunggu terbuka daripada menerjang.
-  // Tanpa ini AI yang bereaksi cepat justru lebih sering menekel sia-sia lalu terhukum.
   const ballSpeed = length(state.ball.velocity)
   const towardMe =
     (me.position.x - ball.x) * state.ball.velocity.x +
@@ -125,7 +234,7 @@ const defend = (state: MatchState, team: Team, memory: AiMemory): Input => {
     return { ...steer(toBall), tackle: true }
   }
 
-  const behind = (me.position.x - ball.x) * (goalTarget(rival.team, NO_INPUT).x - ball.x) > 0
+  const behind = (me.position.x - ball.x) * (goalTarget(rival.player.team, NO_INPUT).x - ball.x) > 0
   // dekat dan terbuka: press, agak jauh di posisi bagus: bayangi sambil menunggu
   if (owns && !blocked && gap < 1.5) return { ...NO_INPUT, defend: true, sprint: true }
   if (owns && !blocked && behind && gap < 2.6 && memory.tackleCooldown > 0) {
@@ -157,29 +266,28 @@ const defend = (state: MatchState, team: Team, memory: AiMemory): Input => {
     return { ...steer(toSpot), sprint: length(toSpot) > 0.8 }
   }
 
-  // kejar bola ke perkiraan posisinya sebentar lagi
-  const lead = clamp(gap / 8, 0, 0.5)
-  const spot = {
-    x: ball.x + state.ball.velocity.x * lead,
-    y: ball.y + state.ball.velocity.y * lead,
-  }
-  return { ...steer(sub(spot, me.position)), sprint: gap > 1.5 }
+  return chaseBall(state, me)
 }
 
 /**
  * AI hanya menghasilkan input tombol, jadi tunduk pada fisika yang sama dengan manusia.
  * Mengembalikan memori baru tanpa mengubah yang lama.
  */
-export const think = (state: MatchState, team: Team, previous: AiMemory, dt: number) => {
+export const think = (state: MatchState, playerIndex: number, previous: AiMemory, dt: number) => {
   if (state.pause > 0) return { input: { ...NO_INPUT }, memory: createAiMemory() }
 
   const memory: AiMemory = {
     ...previous,
+    seen: [...previous.seen],
     wait: previous.wait - dt,
     tackleCooldown: Math.max(0, previous.tackleCooldown - dt),
+    passCooldown: Math.max(0, previous.passCooldown - dt),
     shield: Math.max(0, previous.shield - dt),
     shieldCooldown: Math.max(0, previous.shieldCooldown - dt),
   }
+
+  const me = state.players[playerIndex]
+  if (!me) return { input: { ...NO_INPUT }, memory }
 
   if (memory.charge > 0) {
     memory.charge = Math.max(0, memory.charge - dt)
@@ -190,16 +298,34 @@ export const think = (state: MatchState, team: Team, previous: AiMemory, dt: num
   }
 
   if (memory.wait <= 0) {
-    const index = team === 'home' ? 0 : 1
-    const me = state.players[index]
-    const rival = state.players[1 - index] ?? me
     memory.wait = statsOf(me.attributes).reaction
-    if (!memory.seen || isAware(me, rival.position)) memory.seen = { ...rival.position }
-    memory.input =
-      state.possession === team ? attack(state, team, memory) : defend(state, team, memory)
+    // ingat posisi lawan yang sedang disadari; yang lain tetap di posisi terakhir
+    for (const [index, rival] of state.players.entries()) {
+      if (rival.team === me.team) continue
+      if (!memory.seen[index] || isAware(me, rival.position))
+        memory.seen[index] = { ...rival.position }
+    }
+
+    if (state.possession === me.team) {
+      const carrying = state.controller !== null && state.players[state.controller] === me
+      if (carrying) {
+        memory.input = attack(state, me, memory)
+      } else if (state.controller === null) {
+        // bola lepas dari pembawa: rekan terdekat mengambil, sisanya membuka ruang
+        const mates = state.players.filter((player) => player.team === me.team)
+        const nearestMate = mates.reduce(
+          (best, mate) => (distanceToBall(state, mate) < distanceToBall(state, best) ? mate : best),
+          me,
+        )
+        memory.input = nearestMate === me ? chaseBall(state, me) : support(state, me, memory)
+      } else {
+        memory.input = support(state, me, memory)
+      }
+    } else {
+      memory.input = defend(state, me, memory)
+    }
   }
   // AI yang cermat menyimpan sebagian tenaganya
-  const me = state.players[team === 'home' ? 0 : 1]
   const tired = me.energy < statsOf(me.attributes).staminaReserve
   return { input: tired ? { ...memory.input, sprint: false } : memory.input, memory }
 }

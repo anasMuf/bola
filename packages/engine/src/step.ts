@@ -1,21 +1,46 @@
 import { TUNING } from './config/tuning'
-import { cloneMatch, kickoff, type MatchState } from './entities/match'
-import { isBusy } from './entities/player'
+import { cloneMatch, kickoff, type Lineup, type MatchState } from './entities/match'
+import { isBusy, otherTeam, type Player } from './entities/player'
 import { type Input, NO_INPUT } from './input'
+import { length } from './math'
 import { chooseController, dribble, shoot } from './systems/action'
 import { collide, moveBall, popLoose } from './systems/ball'
 import { separate } from './systems/contact'
 import { readBall, resolvePress } from './systems/defend'
 import { movePlayer } from './systems/movement'
+import { tryPass } from './systems/pass'
 import { phaseOf, releaseBall, updatePossession } from './systems/possession'
 import { updateStamina } from './systems/stamina'
 import { moveBusy, resolveTackles, startTackle } from './systems/tackle'
 import { heavyTouch } from './systems/touch'
 
-/** Murni: state lama tidak diubah. Urutan input: [home, away]. */
+/** Lawan terdekat, dipakai untuk adu badan, tembakan, dan tekel. */
+const nearestOpponent = (state: MatchState, player: Player): Player => {
+  let best = player
+  let bestGap = Number.POSITIVE_INFINITY
+  for (const rival of state.players) {
+    if (rival.team === player.team) continue
+    const gap = length({
+      x: rival.position.x - player.position.x,
+      y: rival.position.y - player.position.y,
+    })
+    if (gap < bestGap) {
+      best = rival
+      bestGap = gap
+    }
+  }
+  return best
+}
+
+const lineupOf = (state: MatchState): Lineup => [
+  [state.players[0].attributes, state.players[1].attributes],
+  [state.players[2].attributes, state.players[3].attributes],
+]
+
+/** Murni: state lama tidak diubah. Urutan input: [home 0, home 1, away 0, away 1]. */
 export const step = (
   previous: MatchState,
-  inputs: readonly [Input, Input],
+  inputs: readonly [Input, Input, Input, Input],
   dt: number,
 ): MatchState => {
   const state = cloneMatch(previous)
@@ -24,26 +49,30 @@ export const step = (
   if (state.pause > 0) {
     state.pause -= dt
     if (state.pause <= 0) {
-      const [a, b] = state.players
-      Object.assign(state, kickoff([a.attributes, b.attributes]), { pause: 0 })
+      const before = state.players.map((player) => ({
+        energy: player.energy,
+        exhausted: player.exhausted,
+      }))
+      Object.assign(state, kickoff(lineupOf(state), state.restartTeam), { pause: 0 })
       // tenaga terbawa ke kickoff berikutnya, ditambah pemulihan selama jeda
-      for (const [i, before] of [a, b].entries()) {
+      for (const [i, old] of before.entries()) {
         const player = state.players[i]
-        if (!player) continue
-        player.energy = Math.min(1, before.energy + TUNING.stamina.goalRecovery)
-        player.exhausted = before.exhausted && player.energy < TUNING.stamina.recoverThreshold
+        if (!player || !old) continue
+        player.energy = Math.min(1, old.energy + TUNING.stamina.goalRecovery)
+        player.exhausted = old.exhausted && player.energy < TUNING.stamina.recoverThreshold
       }
     } else moveBall(state.ball, dt)
     return state
   }
 
-  const [home, away] = state.players
-  const turns = [
-    { player: home, opponent: away, input: inputs[0] },
-    { player: away, opponent: home, input: inputs[1] },
-  ]
+  const turns = state.players.map((player, index) => ({
+    player,
+    index,
+    opponent: nearestOpponent(state, player),
+    input: inputs[index] ?? NO_INPUT,
+  }))
 
-  for (const { player, opponent, input } of turns) {
+  for (const { player, index, opponent, input } of turns) {
     player.touchCooldown = Math.max(0, player.touchCooldown - dt)
     player.lock = Math.max(0, player.lock - dt)
     const phase = phaseOf(state, player.team)
@@ -54,52 +83,113 @@ export const step = (
     if (isBusy(player)) moveBusy(player, state.ball, dt)
     // saat berbalik untuk menembak, tombol gerak diabaikan
     else {
-      const carrying = state.controller === player.team
+      const carrying = state.controller === index
       const keys = player.pending ? NO_INPUT : input
       movePlayer(player, keys, opponent, phase, carrying, dt)
     }
   }
   for (const player of state.players) updateStamina(player, dt)
-  separate(home, away)
+  for (let i = 0; i < state.players.length; i++) {
+    for (let j = i + 1; j < state.players.length; j++) {
+      const a = state.players[i]
+      const b = state.players[j]
+      if (a && b) separate(a, b)
+    }
+  }
 
   for (const { player, opponent, input } of turns) {
     if (isBusy(player)) continue
-    if (phaseOf(state, player.team) === 'attack') shoot(state, player, opponent, input, dt)
-    else {
+    if (phaseOf(state, player.team) === 'attack') {
+      // operan hanya sekali per tekan; bola yang dilepas tidak ikut ditembak
+      const passed = input.pass && !player.passHeld && tryPass(state, player, input)
+      player.passHeld = input.pass
+      if (!passed) shoot(state, player, opponent, input, dt)
+    } else {
+      player.passHeld = false
       player.charging = false
       player.charge = 0
       player.pending = null
     }
   }
-  if (resolveTackles(home, away, state.ball)) releaseBall(state)
-  for (const { player, opponent } of turns) {
-    if (state.possession !== opponent.team) player.pressTime = 0
-    else if (resolvePress(player, opponent, state.ball, dt)) releaseBall(state)
+
+  // tekel dinilai untuk setiap pasangan lawan
+  for (let i = 0; i < state.players.length; i++) {
+    for (let j = i + 1; j < state.players.length; j++) {
+      const a = state.players[i]
+      const b = state.players[j]
+      if (!a || !b || a.team === b.team) continue
+      const touched = resolveTackles(a, b, state.ball)
+      if (touched) {
+        state.lastTouch = touched
+        releaseBall(state)
+      }
+    }
   }
 
-  const controller = chooseController(state.players, state.ball, state.controller, state.possession)
-  const received = controller && controller.team !== state.possession
-  state.controller = controller?.team ?? null
+  // press: pemain bertahan menempel pembawa bola
+  const carrier = state.controller !== null ? state.players[state.controller] : undefined
+  if (carrier) {
+    for (const { player } of turns) {
+      if (player === carrier) continue
+      if (player.team === carrier.team) {
+        player.pressTime = 0
+        continue
+      }
+      if (resolvePress(player, carrier, state.ball, dt)) {
+        state.lastTouch = player.team
+        releaseBall(state)
+        break
+      }
+    }
+  } else {
+    for (const player of state.players) player.pressTime = 0
+  }
+
+  const controller = chooseController(
+    state.players,
+    state.ball,
+    state.controller,
+    state.possession,
+    state.restartTeam,
+  )
+  const received = controller !== null && controller.team !== state.possession
+  state.controller = controller ? state.players.indexOf(controller) : null
   if (controller) {
+    // tim yang memegang bola mencatat sentuhan terakhir dan memakai hak restart
+    state.lastTouch = controller.team
+    state.restartTeam = null
     if (received && heavyTouch(controller, state.ball)) state.controller = null
     else dribble(controller, state.ball, dt)
   }
 
   updatePossession(state, dt)
 
-  const goal = moveBall(state.ball, dt)
+  const ballEvent = moveBall(state.ball, dt)
   // sesaat setelah menembak, bola tidak boleh terpantul badan penembaknya
   // urutan digilir agar saat bola terjepit tidak ada tim yang selalu diuntungkan
-  const order = Math.floor(state.time * 60) % 2 === 0 ? [home, away] : [away, home]
-  for (const player of order) {
-    if (player.touchCooldown === 0) collide(player, state.ball)
+  if (!ballEvent.out) {
+    const offset = Math.floor(state.time * 60) % state.players.length
+    const order = [...state.players.slice(offset), ...state.players.slice(0, offset)]
+    for (const player of order) {
+      if (player.touchCooldown === 0) collide(player, state.ball)
+    }
+    if (!state.controller && !state.restartTeam) popLoose(state)
   }
-  if (!state.controller) popLoose(state)
 
-  if (goal) {
-    state.score[goal] += 1
+  if (ballEvent.goal) {
+    state.score[ballEvent.goal] += 1
     state.pause = TUNING.goalPause
+    // tim yang kebobolan memulai lagi dengan bola
+    state.restartTeam = otherTeam(ballEvent.goal)
     state.ball.velocity = { x: 0, y: 0 }
+  } else if (ballEvent.out) {
+    // bola keluar: kembali ke tengah, dimulai oleh tim yang tidak terakhir menyentuh
+    state.ball.position = { x: TUNING.pitch.length / 2, y: TUNING.pitch.width / 2 }
+    state.ball.velocity = { x: 0, y: 0 }
+    state.controller = null
+    state.possession = null
+    state.looseTime = 0
+    state.restartTeam = state.lastTouch ? otherTeam(state.lastTouch) : null
   }
   return state
 }

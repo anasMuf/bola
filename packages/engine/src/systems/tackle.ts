@@ -1,7 +1,7 @@
 import { statsOf } from '../config/stats'
 import { TUNING } from '../config/tuning'
 import type { Ball } from '../entities/ball'
-import { isBusy, type Player } from '../entities/player'
+import { isBusy, type Player, type Team } from '../entities/player'
 import type { Input } from '../input'
 import { distanceToSegment, fromAngle, length, type Vec } from '../math'
 import { keepInside } from './movement'
@@ -104,8 +104,11 @@ const win = (player: Player, opponent: Player, ball: Ball) => {
   opponent.pending = null
 }
 
-/** Kedua tekel dinilai bersamaan. Kembalikan true jika bola tersentuh. */
-export const resolveTackles = (a: Player, b: Player, ball: Ball) => {
+/**
+ * Kedua tekel dinilai bersamaan. Kembalikan tim yang menyentuh bola,
+ * atau null jika tidak ada yang tersentuh.
+ */
+export const resolveTackles = (a: Player, b: Player, ball: Ball): Team | null => {
   const hitA = reachesBall(a, b, ball)
   const hitB = reachesBall(b, a, ball)
   if (hitA && hitB) {
@@ -114,7 +117,15 @@ export const resolveTackles = (a: Player, b: Player, ball: Ball) => {
       player.state = 'stunned'
       player.timer = TUNING.tackle.recovery
     }
-  } else if (hitA) win(a, b, ball)
-  else if (hitB) win(b, a, ball)
-  return hitA || hitB
+    return null
+  }
+  if (hitA) {
+    win(a, b, ball)
+    return a.team
+  }
+  if (hitB) {
+    win(b, a, ball)
+    return b.team
+  }
+  return null
 }

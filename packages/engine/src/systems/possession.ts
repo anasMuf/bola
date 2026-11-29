@@ -19,13 +19,34 @@ export const releaseBall = (match: MatchState) => {
 
 /** Penguasaan bertahan sebentar walau bola sedikit di luar jangkauan, misalnya saat sprint. */
 export const updatePossession = (match: MatchState, dt: number) => {
-  if (match.controller) {
-    match.possession = match.controller
-    match.looseTime = 0
+  if (match.controller !== null) {
+    const player = match.players[match.controller]
+    if (player) {
+      match.possession = player.team
+      match.looseTime = 0
+    }
     return
   }
-  const holder = match.players.find((p) => p.team === match.possession)
-  if (!holder) return
+  if (!match.possession) return
+  // pemain tim penguasa yang paling dekat dengan bola dianggap pemegang terakhir
+  const holders = match.players.filter((player) => player.team === match.possession)
+  let holder = holders[0]
+  for (const player of holders) {
+    if (!holder) {
+      holder = player
+      continue
+    }
+    const a = length({
+      x: match.ball.position.x - player.position.x,
+      y: match.ball.position.y - player.position.y,
+    })
+    const b = length({
+      x: match.ball.position.x - holder.position.x,
+      y: match.ball.position.y - holder.position.y,
+    })
+    if (a < b) holder = player
+  }
+  if (!holder) return releaseBall(match)
   match.looseTime += dt
   const gap = length({
     x: match.ball.position.x - holder.position.x,

@@ -2,7 +2,7 @@
 
 ```
 keyboard ─┐
-          ├─> Input ─> step(state, [home, away], dt) ─> MatchState ─> canvas + HUD
+          ├─> Input[4] ─> step(state, [h0, h1, a0, a1], dt) ─> MatchState ─> canvas + HUD
 AI think ─┘
 ```
 
@@ -16,14 +16,14 @@ AI think ─┘
 
 ## `packages/engine/src`
 
-| Folder / berkas        | Isi                                                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `step.ts`              | Urutan satu frame                                                                                             |
-| `config/`              | `tuning.ts` (angka dasar), `stats.ts` (atribut ke fisika)                                                     |
-| `entities/`            | Atribut, bola, pemain, pertandingan (`cloneMatch` harus menyalin field bersarang baru)                        |
-| `systems/`             | movement, stamina, action (dribble, tembak), aim, touch, tackle, defend, contact, ball, possession, awareness |
-| `ai/brain.ts`          | Keputusan AI                                                                                                  |
-| `sim/` (di luar `src`) | Simulasi keseimbangan                                                                                         |
+| Folder / berkas        | Isi                                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `step.ts`              | Urutan satu frame                                                                                                   |
+| `config/`              | `tuning.ts` (angka dasar), `stats.ts` (atribut ke fisika)                                                           |
+| `entities/`            | Atribut, bola, pemain, pertandingan (`cloneMatch` harus menyalin field bersarang baru)                              |
+| `systems/`             | movement, stamina, action (dribble, tembak), aim, touch, pass, tackle, defend, contact, ball, possession, awareness |
+| `ai/brain.ts`          | Keputusan AI per pemain                                                                                             |
+| `sim/` (di luar `src`) | Simulasi keseimbangan                                                                                               |
 
 Urutan frame: waktu dan bacaan bola, tekel atau gerak, stamina, adu badan, tembak,
 hasil tekel dan press, penguasaan bola, gerak bola, tumbukan, gol.

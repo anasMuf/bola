@@ -12,12 +12,13 @@ const none: Input = {
   tackle: false,
   shield: false,
   defend: false,
+  pass: false,
 }
 
 const run = (state: MatchState, input: Partial<Input>, seconds: number) => {
   let next = state
   for (let i = 0; i < Math.round(seconds * 60); i++)
-    next = step(next, [{ ...none, ...input }, none], 1 / 60)
+    next = step(next, [{ ...none, ...input }, none, none, none], 1 / 60)
   return next
 }
 
@@ -30,7 +31,7 @@ const gap = (s: MatchState) =>
 describe('step', () => {
   it('tidak mengubah state lama', () => {
     const state = createMatch()
-    step(state, [{ ...none, right: true }, none], 1 / 60)
+    step(state, [{ ...none, right: true }, none, none, none], 1 / 60)
     expect(state).toEqual(createMatch())
   })
 
@@ -48,7 +49,7 @@ describe('step', () => {
     state.ball.position.x = 2.8
     let worst = 0
     for (let i = 0; i < 120; i++) {
-      state = step(state, [{ ...none, right: true, sprint }, none], 1 / 60)
+      state = step(state, [{ ...none, right: true, sprint }, none, none, none], 1 / 60)
       worst = Math.max(worst, gap(state))
     }
     expect(state.ball.position.x).toBeGreaterThan(6)
@@ -68,14 +69,40 @@ describe('step', () => {
     state.ball.position.x = 14.7
     const scored = run(run(state, { shoot: true }, 0.7), {}, 0.8)
     expect(scored.score.home).toBe(1)
-    expect(run(scored, {}, 2).ball.position.x).toBe(TUNING.pitch.length / 2)
+    const after = run(scored, {}, 2)
+    expect(after.possession).toBe('away')
+    expect(after.ball.position.x).toBeGreaterThan(TUNING.pitch.length / 2)
+    expect(after.restartTeam).toBeNull()
   })
 
-  it('bola memantul jika meleset dari gawang', () => {
+  it('bola keluar diberikan ke tim yang tidak terakhir menyentuh', () => {
     const state = soloMatch()
+    state.lastTouch = 'home'
     state.ball = { position: { x: 19, y: 2 }, velocity: { x: 10, y: 0 } }
     const next = run(state, {}, 0.5)
     expect(next.score.home).toBe(0)
-    expect(next.ball.velocity.x).toBeLessThan(0)
+    expect(next.restartTeam).toBe('away')
+    expect(next.ball.velocity).toEqual({ x: 0, y: 0 })
+    expect(next.ball.position).toEqual({
+      x: TUNING.pitch.length / 2,
+      y: TUNING.pitch.width / 2,
+    })
+  })
+
+  it('setelah gol, tim yang kebobolan memulai dengan bola', () => {
+    const state = soloMatch()
+    state.players[0].position.x = 14
+    state.ball.position.x = 14.7
+    const scored = run(run(state, { shoot: true }, 0.7), {}, 0.8)
+    expect(scored.score.home).toBe(1)
+    expect(scored.restartTeam).toBe('away')
+  })
+
+  it('kickoff memakai tim yang dipilih', () => {
+    const away = createMatch(undefined, 1, 'away')
+    expect(away.restartTeam).toBe('away')
+    expect(away.possession).toBe('away')
+    expect(away.ball.position.x).toBeGreaterThan(TUNING.pitch.length / 2)
+    expect(createMatch().restartTeam).toBeNull()
   })
 })

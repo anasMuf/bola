@@ -8,15 +8,10 @@ import { fromAngle, length, lerp, rotateTowards } from '../math'
 import { aimOffset, goalTarget, shotCost } from './aim'
 import { pressureOn } from './awareness'
 import { releaseBall } from './possession'
+import { nextNoise } from './rng'
 
 const distance = (player: Player, ball: Ball) =>
   length({ x: ball.position.x - player.position.x, y: ball.position.y - player.position.y })
-
-/** Angka acak -1..1 yang bisa diulang (Park-Miller). */
-const noise = (match: MatchState) => {
-  match.seed = (match.seed * 48271) % 2147483647
-  return (match.seed / 2147483647) * 2 - 1
-}
 
 const kick = (match: MatchState, player: Player, opponent: Player, shot: PendingShot) => {
   const { ball } = match
@@ -26,10 +21,11 @@ const kick = (match: MatchState, player: Player, opponent: Player, shot: Pending
   const spread = stats.shotError + stats.pressureError * pressureOn(player, opponent.position)
   const angle =
     Math.atan2(shot.target.y - ball.position.y, shot.target.x - ball.position.x) +
-    noise(match) * spread
+    nextNoise(match) * spread
   const aim = fromAngle(angle)
   ball.velocity = { x: aim.x * shot.speed, y: aim.y * shot.speed }
   player.touchCooldown = 0.35
+  match.lastTouch = player.team
   releaseBall(match)
 }
 
@@ -87,11 +83,14 @@ const controlConfig = (state: Player['state']) => {
 export const chooseController = (
   players: readonly Player[],
   ball: Ball,
-  previous: Team | null,
+  previous: number | null,
   holder: Team | null,
+  allowedTeam: Team | null = null,
 ): Player | null => {
   const ranked = players
-    .flatMap((player) => {
+    .flatMap((player, index) => {
+      // saat restart, hanya tim yang berhak yang boleh memegang bola
+      if (allowedTeam && player.team !== allowedTeam) return []
       const cfg = controlConfig(player.state)
       if (!cfg || player.lock > 0 || player.touchCooldown > 0) return []
       // saat bertahan, bola lawan hanya bisa diambil lewat press
@@ -102,7 +101,7 @@ export const chooseController = (
       const score =
         gap -
         (player.state === 'shield' ? TUNING.shield.controlBonus : 0) -
-        (player.team === previous ? TUNING.controlBonus : 0)
+        (index === previous ? TUNING.controlBonus : 0)
       return [{ player, score }]
     })
     .sort((a, b) => a.score - b.score)

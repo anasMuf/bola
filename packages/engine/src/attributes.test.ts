@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   type AttributeKey,
+  type Attributes,
   createAiMemory,
   createAttributes,
   createMatch,
@@ -14,12 +15,22 @@ import {
 
 const DT = 1 / 60
 
-const withHome = (key: AttributeKey, value: number) =>
-  createMatch([{ ...createAttributes(), [key]: value }, createAttributes()])
+const withHome = (key: AttributeKey, value: number) => {
+  const state = createMatch([
+    [{ ...createAttributes(), [key]: value }, createAttributes()],
+    [createAttributes(), createAttributes()],
+  ])
+  state.players[1].position = { x: 0.5, y: 11 }
+  state.players[2].position = { x: 0.5, y: 1 }
+  state.players[3].position = { x: 1, y: 11 }
+  return state
+}
 
 const run = (state: MatchState, home: Partial<Input>, frames: number) => {
   let next = state
-  for (let i = 0; i < frames; i++) next = step(next, [{ ...NO_INPUT, ...home }, NO_INPUT], DT)
+  for (let i = 0; i < frames; i++) {
+    next = step(next, [{ ...NO_INPUT, ...home }, NO_INPUT, NO_INPUT, NO_INPUT], DT)
+  }
   return next
 }
 
@@ -43,10 +54,10 @@ describe('atribut', () => {
   it('Strength: mendorong lawan lebih jauh', () => {
     const pushed = (v: number) => {
       const start = withHome('strength', v)
-      start.players[0].position.x = 9
-      start.players[1].position.x = 10
+      start.players[0].position = { x: 9, y: 6 }
+      start.players[2].position = { x: 10, y: 6 }
       start.ball.position = { x: 1, y: 1 }
-      return run(start, { right: true }, 60).players[1].position.x
+      return run(start, { right: true }, 60).players[2].position.x
     }
     expect(pushed(80) - pushed(50)).toBeGreaterThan(0.2)
   })
@@ -58,7 +69,7 @@ describe('atribut', () => {
         const start = withHome('shooting', v)
         start.seed = seed * 7919
         start.players[0].position = { x: 12, y: 6 }
-        start.players[1].position = { x: 1, y: 1 }
+        start.players[2].position = { x: 1, y: 1 }
         start.ball.position = { x: 12.7, y: 6 }
         start.players[0].charging = true
         start.possession = 'home'
@@ -74,7 +85,8 @@ describe('atribut', () => {
     const receive = (v: number) => {
       const start = withHome('firstTouch', v)
       start.ball = { position: { x: 7.1, y: 6 }, velocity: { x: -8, y: 0 } }
-      return run(start, {}, 1).controller
+      const next = run(start, {}, 1)
+      return next.controller !== null ? (next.players[next.controller]?.team ?? null) : null
     }
     expect(receive(40)).toBeNull()
     expect(receive(90)).toBe('home')
@@ -102,16 +114,22 @@ describe('atribut', () => {
       const strongHome = seed % 2 === 0
       const strong = createAttributes(80)
       const weak = createAttributes(50)
-      let state = createMatch(strongHome ? [strong, weak] : [weak, strong], seed * 7919)
+      const strongLine: [Attributes, Attributes] = [strong, strong]
+      const weakLine: [Attributes, Attributes] = [weak, weak]
+      let state = createMatch(
+        strongHome ? [strongLine, weakLine] : [weakLine, strongLine],
+        seed * 7919,
+      )
       state.ball.position.y = 3 + (seed % 7)
-      let a = createAiMemory()
-      let b = createAiMemory()
+      let memories = [createAiMemory(), createAiMemory(), createAiMemory(), createAiMemory()]
       for (let i = 0; i < 60 * 60; i++) {
-        const home = think(state, 'home', a, DT)
-        const away = think(state, 'away', b, DT)
-        a = home.memory
-        b = away.memory
-        state = step(state, [home.input, away.input], DT)
+        const results = state.players.map((_, index) =>
+          think(state, index, memories[index] ?? createAiMemory(), DT),
+        )
+        const [r0, r1, r2, r3] = results
+        if (!r0 || !r1 || !r2 || !r3) break
+        memories = [r0.memory, r1.memory, r2.memory, r3.memory]
+        state = step(state, [r0.input, r1.input, r2.input, r3.input], DT)
       }
       goals.strong += strongHome ? state.score.home : state.score.away
       goals.weak += strongHome ? state.score.away : state.score.home

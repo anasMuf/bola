@@ -3,6 +3,8 @@ import type { Vec } from '../math'
 import { type Attributes, createAttributes } from './attributes'
 
 export type Team = 'home' | 'away'
+export const otherTeam = (team: Team): Team => (team === 'home' ? 'away' : 'home')
+export type Slot = 0 | 1
 export type ControlState = 'idle' | 'run' | 'sprint' | 'shield' | 'turn' | 'shadow' | 'press'
 export type PlayerState = ControlState | 'aim' | 'tackle' | 'stunned'
 
@@ -11,6 +13,7 @@ export type PendingShot = { timeLeft: number; speed: number; target: Vec }
 
 export type Player = {
   team: Team
+  slot: Slot
   attributes: Attributes
   tracking: boolean // sedang mengikuti lawan saat melindungi bola
   position: Vec
@@ -28,14 +31,17 @@ export type Player = {
   energy: number // 0..1
   exhausted: boolean // tenaga habis, belum bisa sprint
   tackleHeld: boolean // agar tekel hanya sekali per tekan
+  passHeld: boolean // agar operan hanya sekali per tekan
 }
 
 export const createPlayer = (
   team: Team,
+  slot: Slot,
   position: Vec,
   attributes: Attributes = createAttributes(),
 ): Player => ({
   team,
+  slot,
   attributes: { ...attributes },
   tracking: false,
   position: { ...position },
@@ -53,6 +59,7 @@ export const createPlayer = (
   energy: 1,
   exhausted: false,
   tackleHeld: false,
+  passHeld: false,
 })
 
 export const isBusy = ({ state }: Player) =>

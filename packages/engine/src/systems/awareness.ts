@@ -16,7 +16,7 @@ export const awarenessOf = (player: Player, opponent: Vec) => {
   const keep = 1 - pressureOn(player, opponent) * stats.pressureShrink
   return {
     radius: stats.awarenessRadius * keep,
-    angle: ((TUNING.awareness.fieldOfView * Math.PI) / 180) * keep,
+    angle: ((stats.fieldOfView * Math.PI) / 180) * keep,
   }
 }
 

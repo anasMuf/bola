@@ -102,6 +102,23 @@ const drawPress = (ctx: CanvasRenderingContext2D, player: Player, carrier: Playe
   ctx.stroke()
 }
 
+const nearestOpponent = (players: readonly Player[], player: Player): Player | null => {
+  let best: Player | null = null
+  let bestGap = Number.POSITIVE_INFINITY
+  for (const rival of players) {
+    if (rival.team === player.team) continue
+    const gap = Math.hypot(
+      rival.position.x - player.position.x,
+      rival.position.y - player.position.y,
+    )
+    if (gap < bestGap) {
+      best = rival
+      bestGap = gap
+    }
+  }
+  return best
+}
+
 export const draw = (
   ctx: CanvasRenderingContext2D,
   state: MatchState,
@@ -135,15 +152,20 @@ export const draw = (
   }
 
   if (options.showAwareness) {
-    const [home, away] = state.players
-    drawAwareness(ctx, home, away)
-    drawAwareness(ctx, away, home)
+    for (const player of state.players) {
+      const opponent = nearestOpponent(state.players, player)
+      if (opponent) drawAwareness(ctx, player, opponent)
+    }
   }
   for (const player of state.players) {
-    drawPlayer(ctx, player, player.team === options.controlled)
+    drawPlayer(ctx, player, player.team === options.controlled && player.slot === 0)
   }
-  drawPress(ctx, state.players[0], state.players[1])
-  drawPress(ctx, state.players[1], state.players[0])
+  const carrier = state.controller !== null ? state.players[state.controller] : undefined
+  if (carrier) {
+    for (const player of state.players) {
+      if (player !== carrier && player.team !== carrier.team) drawPress(ctx, player, carrier)
+    }
+  }
 
   ctx.fillStyle = '#fbbf24'
   circle(ctx, ball.position.x, ball.position.y, TUNING.ball.radius)

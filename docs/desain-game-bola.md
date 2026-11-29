@@ -9,25 +9,29 @@
 
 ## Status (28 November 2026)
 
-- Prototipe 1v1 arena latihan: gerak, dribble, tembak, tekel, bayangi, press, lindungi bola, awareness, stamina, AI.
-- 12 atribut: Dribbling, First touch, Shooting, Tackling, Speed, Acceleration, Agility, Strength, Stamina, Anticipation, Composure, Decision (hanya AI).
+- Prototipe 2v2 arena latihan (dalam pengembangan): gerak, dribble, tembak, operan, tekel,
+  bayangi, press, lindungi bola, awareness, stamina, out, kickoff, pause, dan AI per pemain.
+- 13 atribut: Dribbling, First touch, Shooting, Tackling, Speed, Acceleration, Agility,
+  Strength, Stamina, Anticipation, Vision, Composure, Decision (hanya AI).
 - Demo: https://claude.ai/artifact/HHqzrkYzGKaZ5ZX4oWynAt
-- Repo: branch main (commit 432d7be) dan feat/stamina-top-speed (commit b4a4e0c), belum di-merge.
+- Repo: branch `main`.
 
 ## Temuan simulasi AI lawan AI (satu atribut 90 vs 40, 300 pertandingan)
 
-- Pembanding tanpa selisih: menang 43%, kalah 45%.
-- Paling berpengaruh: Shooting (65%), Dribbling (64%), Speed (63%), First touch (62%),
-  Decision (62%), Acceleration (60%), Strength (57%).
-- Berpengaruh sedang: Stamina (55%), Agility (51%), Composure (50%), Tackling (50%),
-  Anticipation (48%).
-- Semua atribut kini memberi keunggulan. Anticipation tidak lagi terbalik, Shooting berpengaruh,
-  Composure bekerja saat menembak dalam tekanan, dan Strength ikut menentukan adu badan saat press.
+- Pembanding tanpa selisih: menang 47%, kalah 42%, seri 11%.
+- Paling berpengaruh: Shooting (73%), First touch (62%), Anticipation (61%), Stamina (59%),
+  Dribbling (58%), Agility (56%).
+- Berpengaruh sedang: Acceleration (54%), Strength (54%), Composure (54%), Decision (53%),
+  Tackling (52%), Speed (52%), Vision (51%).
+- Shooting masih dominan (73%), tetapi turun dari 80% setelah AI rekan menjaga jalur.
+- Vision paling lemah (+4); AI baru mengoper pada situasi tertentu.
+- Simulasi kini 2v2: satu atribut dibuat 90 vs 40 pada kedua pemain tim itu.
 
 ## Roadmap
 
 1. A lanjutan: rasa main dari uji coba. Ketidakseimbangan atribut pada AI sudah diperbaiki
    (Anticipation, Shooting, Composure, Strength).
-2. B: 2v2, operan, Vision.
+2. B: 2v2, operan, Vision. Aturan dasar (out, kickoff, pilihan tim, pause) sudah masuk;
+   data model 4 pemain dan operan berikutnya.
 3. C: pelatih dan kecocokan pemain, pilih tim lawan.
 4. D: backend Hono, Prisma, PostgreSQL, Zod, Hono RPC client.

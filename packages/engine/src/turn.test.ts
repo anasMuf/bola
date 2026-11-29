@@ -12,6 +12,7 @@ const none: Input = {
   tackle: false,
   shield: false,
   defend: false,
+  pass: false,
 }
 type Keys = Partial<Input>
 
@@ -30,7 +31,7 @@ describe.each([false, true])('belok sambil membawa bola (sprint=%s)', (sprint) =
     let worst = 0
     const run = (keys: Keys, frames: number) => {
       for (let i = 0; i < frames; i++) {
-        state = step(state, [{ ...none, ...keys, sprint }, none], 1 / 60)
+        state = step(state, [{ ...none, ...keys, sprint }, none, none, none], 1 / 60)
         const {
           players: [player],
           ball,

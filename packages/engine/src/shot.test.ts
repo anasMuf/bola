@@ -12,6 +12,7 @@ const none: Input = {
   tackle: false,
   shield: false,
   defend: false,
+  pass: false,
 }
 
 /** Tembak dari posisi tertentu, kembalikan posisi y bola saat gol (null jika tidak gol). */
@@ -22,9 +23,9 @@ const shootFrom = (y: number, facing: number, keys: Partial<Input>) => {
   state.players[0].charge = 0.8
   state.players[0].charging = true
   state.ball.position = { x: 15 + Math.cos(facing) * 0.7, y: y + Math.sin(facing) * 0.7 }
-  state = step(state, [{ ...none, ...keys }, none], 1 / 60)
+  state = step(state, [{ ...none, ...keys }, none, none, none], 1 / 60)
   for (let i = 0; i < 90; i++) {
-    state = step(state, [none, none], 1 / 60)
+    state = step(state, [none, none, none, none], 1 / 60)
     if (state.score.home === 1) return state.ball.position.y
   }
   return null
@@ -63,7 +64,7 @@ describe('membelakangi gawang', () => {
     state.players[0].charging = true
     state.possession = 'home'
     state.ball.position = { x: 15 + Math.cos(facing) * 0.7, y: mid }
-    return step(state, [none, none], 1 / 60)
+    return step(state, [none, none, none, none], 1 / 60)
   }
 
   it('berbalik dulu sebelum bola ditendang', () => {

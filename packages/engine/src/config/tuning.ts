@@ -46,6 +46,14 @@ export const TUNING = {
     mass: 2.5, // pengali bobot saat adu badan
     controlBonus: 0.35, // prioritas perebutan bola
   },
+  pass: {
+    reach: 1.5, // jarak bola agar bisa mengoper
+    minSpeed: 6,
+    maxSpeed: 14,
+    speedFactor: 1.4, // kecepatan operan per meter jarak
+    lead: 0.25, // detik perkiraan gerak penerima
+    cooldown: 0.3, // jeda sebelum bisa mengontrol bola lagi
+  },
   controlBonus: 0.15, // pemegang bola sebelumnya sedikit diutamakan
   possession: {
     grace: 0.5, // detik penguasaan bertahan setelah bola di luar jangkauan
@@ -67,7 +75,6 @@ export const TUNING = {
     goalRecovery: 0.25, // tambahan tenaga saat jeda gol
   },
   awareness: {
-    fieldOfView: 200, // derajat, nantinya mengikuti Vision
     contact: 1, // sedekat ini lawan selalu terasa
     range: 2.5, // lawan sedekat ini mulai terasa menekan
   },
@@ -78,6 +85,7 @@ export const TUNING = {
     tackleCooldown: 1.1,
     // bola yang menjauh lebih cepat dari ini sulit dijangkau: tunggu terbuka
     tackleBallSpeed: 3,
+    passCooldown: 0.9,
     shieldTime: 0.6,
     shieldCooldown: 1.5,
   },

@@ -1,7 +1,7 @@
 export const ATTRIBUTE_GROUPS = {
   Teknik: ['dribbling', 'firstTouch', 'shooting', 'tackling'],
   Fisik: ['speed', 'acceleration', 'agility', 'strength', 'stamina'],
-  Mental: ['anticipation', 'composure', 'decision'],
+  Mental: ['anticipation', 'vision', 'composure', 'decision'],
 } as const
 
 export type AttributeKey = (typeof ATTRIBUTE_GROUPS)[keyof typeof ATTRIBUTE_GROUPS][number]
@@ -19,6 +19,7 @@ export const createAttributes = (value = 65): Attributes => ({
   strength: value,
   stamina: value,
   anticipation: value,
+  vision: value,
   composure: value,
   decision: value,
 })

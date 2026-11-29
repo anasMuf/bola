@@ -9,6 +9,7 @@ import {
   createAiMemory,
   createAttributes,
   createMatch,
+  type Lineup,
   step,
   think,
 } from '../src/index'
@@ -34,21 +35,25 @@ const play = (name: string, seed: number) => {
   const strong = name === 'sama' ? base : { ...base, [name]: 90 }
   const weak = name === 'sama' ? base : { ...base, [name]: 40 }
   const strongIsHome = seed % 2 === 0 // sisi digilir
-  let match = createMatch(strongIsHome ? [strong, weak] : [weak, strong], seed * 7919)
+  const strongLine: [Attributes, Attributes] = [{ ...strong }, { ...strong }]
+  const weakLine: [Attributes, Attributes] = [{ ...weak }, { ...weak }]
+  const lineup: Lineup = strongIsHome ? [strongLine, weakLine] : [weakLine, strongLine]
+  let match = createMatch(lineup, seed * 7919)
   match.ball.position.y = 2 + random() * 8
   for (const player of match.players) {
     player.position.x += random() * 2 - 1
     player.position.y += random() * 6 - 3
   }
 
-  let a = createAiMemory()
-  let b = createAiMemory()
+  let memories = [createAiMemory(), createAiMemory(), createAiMemory(), createAiMemory()]
   for (let frame = 0; frame < 60 / DT; frame++) {
-    const home = think(match, 'home', a, DT)
-    const away = think(match, 'away', b, DT)
-    a = home.memory
-    b = away.memory
-    match = step(match, [home.input, away.input], DT)
+    const results = match.players.map((_, index) =>
+      think(match, index, memories[index] ?? createAiMemory(), DT),
+    )
+    const [r0, r1, r2, r3] = results
+    if (!r0 || !r1 || !r2 || !r3) break
+    memories = [r0.memory, r1.memory, r2.memory, r3.memory]
+    match = step(match, [r0.input, r1.input, r2.input, r3.input], DT)
   }
   const { home, away } = match.score
   return strongIsHome ? [home, away] : [away, home]

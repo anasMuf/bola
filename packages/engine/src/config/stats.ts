@@ -46,6 +46,10 @@ export const statsOf = (a: Attributes) => {
     shadowSpeed: map(a.agility, 2.7, 3.7),
     readDelay: map(a.anticipation, 0.4, 0.05), // jeda membaca gerak bola saat bertahan
     // mental
+    fieldOfView: map(a.vision, 120, 230), // derajat sudut pandang
+    passRange: map(a.vision, 8, 12), // jarak operan yang masih terlihat
+    passOptionGap: map(a.vision, 0.4, 0.8), // celah jalur minimal; vision tinggi menuntut lebih aman
+    passError: map(a.vision, degrees(28), 0), // galat arah operan
     awarenessRadius: map(a.anticipation, 3, 9),
     reaction: map(a.anticipation, 0.32, 0.1),
     pressureShrink: map(a.composure, 0.5, 0.05),

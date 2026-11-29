@@ -12,16 +12,21 @@ import {
 const run = (state: MatchState, home: Partial<Input>, seconds: number) => {
   let next = state
   for (let i = 0; i < Math.round(seconds * 60); i++) {
-    next = step(next, [{ ...NO_INPUT, ...home }, NO_INPUT], 1 / 60)
+    next = step(next, [{ ...NO_INPUT, ...home }, NO_INPUT, NO_INPUT, NO_INPUT], 1 / 60)
   }
   return next
 }
 
 /** Biru di kiri, bola dan lawan disingkirkan. */
 const runner = (change: { speed?: number; stamina?: number } = {}) => {
-  const state = createMatch([{ ...createAttributes(), ...change }, createAttributes()])
+  const state = createMatch([
+    [{ ...createAttributes(), ...change }, createAttributes()],
+    [createAttributes(), createAttributes()],
+  ])
   state.players[0].position = { x: 1, y: 3 }
   state.players[1].position = { x: 19, y: 11 }
+  state.players[2].position = { x: 0.5, y: 11 }
+  state.players[3].position = { x: 0.5, y: 1 }
   state.ball.position = { x: 19, y: 1 }
   return state
 }
@@ -81,7 +86,9 @@ describe('stamina', () => {
 
 describe('indikator press', () => {
   it('bernilai 0 sampai 1', () => {
-    const [a, b] = createMatch().players
+    const state = createMatch()
+    const a = state.players[0]
+    const b = state.players[2]
     expect(pressProgress(a, b)).toBe(0)
     expect(pressProgress({ ...a, pressTime: 9 }, b)).toBe(1)
   })

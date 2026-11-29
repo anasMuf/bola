@@ -1,6 +1,6 @@
 import { type Input, NO_INPUT } from '@bola/engine'
 
-export type KeyMap = Record<string, keyof Input>
+export type KeyMap = Record<string, keyof Input | readonly (keyof Input)[]>
 
 export const PRIMARY_KEYS: KeyMap = {
   ArrowUp: 'up',
@@ -11,7 +11,7 @@ export const PRIMARY_KEYS: KeyMap = {
   KeyD: 'shoot',
   KeyA: 'tackle',
   Tab: 'shield',
-  KeyS: 'defend',
+  KeyS: ['pass', 'defend'],
 }
 
 export const SECONDARY_KEYS: KeyMap = {
@@ -23,7 +23,7 @@ export const SECONDARY_KEYS: KeyMap = {
   KeyO: 'shoot',
   KeyP: 'tackle',
   BracketLeft: 'shield',
-  Semicolon: 'defend',
+  Semicolon: ['pass', 'defend'],
 }
 
 export const emptyInput = (): Input => ({ ...NO_INPUT })
@@ -34,7 +34,8 @@ export const bindKeyboard = (map: KeyMap, input: Input, onChange?: () => void) =
     // biarkan shortcut sistem (Cmd+R, Cmd+Tab) bekerja
     if (!action || (pressed && (event.metaKey || event.ctrlKey))) return
     event.preventDefault()
-    input[action] = pressed
+    if (typeof action === 'string') input[action] = pressed
+    else for (const key of action) input[key] = pressed
     onChange?.()
   }
   const down = (event: KeyboardEvent) => set(event, true)

@@ -16,6 +16,7 @@ export type Hud = {
   possession: Team | null
   homeEnergy: number
   awayEnergy: number
+  paused: boolean
 }
 
 export const initialHud: Hud = {
@@ -30,6 +31,10 @@ export const initialHud: Hud = {
   possession: null,
   homeEnergy: 100,
   awayEnergy: 100,
+  paused: false,
 }
 
 export const hudAtom = atom<Hud>(initialHud)
+
+/** Tim yang memegang bola saat kickoff pertama. */
+export const startingTeamAtom = atom<Team>('home')

@@ -93,6 +93,6 @@ apps/web/src
 
 ## Masalah yang sedang dibuka
 
-Lihat `docs/roadmap.md`. Semua atribut sudah memberi keunggulan pada simulasi (Anticipation,
-Shooting, Composure, dan Strength sudah diperbaiki). Berikutnya: uji rasa main langsung, lalu
-2v2 (operan, Vision, AI rekan).
+Lihat `docs/roadmap.md` dan `docs/2v2.md`. Tahap 2v2 sedang berjalan: aturan dasar, data model
+4 pemain, operan + Vision, dan koordinasi AI rekan sudah masuk. Berikutnya: ganti pemain,
+HUD, lalu pass keseimbangan (Shooting 73% masih dominan, Vision paling lemah).

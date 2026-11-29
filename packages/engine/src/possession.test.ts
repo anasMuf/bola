@@ -3,14 +3,17 @@ import { createMatch, type Input, type MatchState, NO_INPUT, phaseOf, step } fro
 
 const run = (state: MatchState, home: Partial<Input>, frames: number) => {
   let next = state
-  for (let i = 0; i < frames; i++) next = step(next, [{ ...NO_INPUT, ...home }, NO_INPUT], 1 / 60)
+  for (let i = 0; i < frames; i++)
+    next = step(next, [{ ...NO_INPUT, ...home }, NO_INPUT, NO_INPUT, NO_INPUT], 1 / 60)
   return next
 }
 
 /** Biru memegang bola, merah jauh. */
 const holding = () => {
   const state = createMatch()
-  state.players[1].position = { x: 18, y: 1 }
+  state.players[1].position = { x: 0.5, y: 11 }
+  state.players[2].position = { x: 18, y: 1 }
+  state.players[3].position = { x: 18, y: 11 }
   state.ball.position = { x: state.players[0].position.x + 0.7, y: 6 }
   return run(state, {}, 2)
 }

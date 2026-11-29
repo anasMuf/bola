@@ -1,8 +1,8 @@
 import type { PlayerState } from '@bola/engine'
-import { useAtomValue } from 'jotai'
+import { useAtom, useAtomValue } from 'jotai'
 import { useRef, useState } from 'react'
 import { AttributePanel } from '../../attributes/components/attribute-panel'
-import { hudAtom, type Mode } from '../store/hud'
+import { hudAtom, type Mode, startingTeamAtom } from '../store/hud'
 import { useMatchLoop } from './use-match-loop'
 
 const CONTROLS = [
@@ -11,11 +11,13 @@ const CONTROLS = [
   { action: 'shoot', key: 'D', label: 'Tembak (tahan, lepas)', when: 'attack' },
   { action: '', key: 'D + ↑/↓', label: 'Bidik tiang atas/bawah', when: 'attack' },
   { action: 'shield', key: 'Tab', label: 'Lindungi bola', when: 'attack' },
+  { action: 'pass', key: 'S', label: 'Operan', when: 'attack' },
   { action: 'tackle', key: 'A', label: 'Tekel', when: 'defend' },
   { action: 'defend', key: 'S', label: 'Bayangi (+E: press)', when: 'defend' },
   { action: '', key: 'Q', label: 'Ganti pemain (mode manusia)' },
   { action: '', key: 'M', label: 'Ganti mode' },
   { action: '', key: 'V', label: 'Lihat awareness' },
+  { action: '', key: 'Esc', label: 'Pause' },
 ]
 
 const STATE_LABEL: Record<PlayerState, string> = {
@@ -41,6 +43,7 @@ export function MatchScreen() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [active, setActive] = useState<string[]>([])
   const hud = useAtomValue(hudAtom)
+  const [startingTeam, setStartingTeam] = useAtom(startingTeamAtom)
   useMatchLoop(canvasRef, setActive)
   const clock = `${Math.floor(hud.seconds / 60)}:${String(hud.seconds % 60).padStart(2, '0')}`
 
@@ -55,6 +58,28 @@ export function MatchScreen() {
         <p className="font-mono text-neutral-400 tabular-nums">{clock}</p>
       </header>
 
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-neutral-400">Memulai dengan bola:</span>
+        {(['home', 'away'] as const).map((team) => (
+          <button
+            key={team}
+            type="button"
+            className={`cursor-pointer rounded border px-3 py-1 ${
+              startingTeam === team
+                ? 'border-amber-400 text-amber-300'
+                : 'border-neutral-700 hover:border-neutral-400'
+            }`}
+            onClick={(event) => {
+              setStartingTeam(team)
+              event.currentTarget.blur()
+            }}
+          >
+            {team === 'home' ? 'Biru' : 'Merah'}
+          </button>
+        ))}
+        <span className="text-neutral-500">(R untuk mengulang)</span>
+      </div>
+
       <div className="relative">
         <canvas
           ref={canvasRef}
@@ -64,6 +89,11 @@ export function MatchScreen() {
         {hud.goal && (
           <p className="absolute inset-x-0 top-6 text-center font-bold text-4xl">Gol!</p>
         )}
+        {hud.paused && (
+          <p className="absolute inset-0 flex items-center justify-center rounded-lg bg-neutral-950/70 font-bold text-2xl">
+            Paused — Esc untuk lanjut
+          </p>
+        )}
       </div>
 
       <p className="text-neutral-400 text-sm">
@@ -71,7 +101,7 @@ export function MatchScreen() {
         {MODE_LABEL[hud.mode]}{' '}
         {hud.mode === 'humans' &&
           `Tombol di bawah menggerakkan pemain bercincin (${hud.controlled === 'home' ? 'biru' : 'merah'}).`}{' '}
-        R untuk mengulang.
+        R untuk mengulang, Esc untuk pause.
       </p>
       <p className="text-sm">
         Biru: {STATE_LABEL[hud.homeState]} ({hud.homeEnergy}%) · Merah: {STATE_LABEL[hud.awayState]}{' '}
@@ -82,7 +112,8 @@ export function MatchScreen() {
       </p>
       {hud.mode === 'humans' && (
         <p className="text-neutral-400 text-sm">
-          Orang kedua: I J K L gerak, U sprint, O tembak, P tekel, [ lindungi bola, ; bayangi.
+          Orang kedua: I J K L gerak, U sprint, O tembak, P tekel, [ lindungi bola, ; operan atau
+          bayangi.
         </p>
       )}
 

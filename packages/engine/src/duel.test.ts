@@ -6,33 +6,38 @@ const run = (state: MatchState, home: Partial<Input>, away: Partial<Input>, fram
   for (let i = 0; i < frames; i++) {
     next = step(
       next,
-      [
-        { ...NO_INPUT, ...home },
-        { ...NO_INPUT, ...away },
-      ],
+      [{ ...NO_INPUT, ...home }, NO_INPUT, { ...NO_INPUT, ...away }, NO_INPUT],
       1 / 60,
     )
   }
   return next
 }
 
+const controllerTeam = (state: MatchState) =>
+  state.controller !== null ? (state.players[state.controller]?.team ?? null) : null
+
 /** Home di kiri, bola di depan away yang ada di kanan. */
 const faceOff = () => {
   const state = createMatch()
   state.players[0].position = { x: 8, y: 6 }
-  state.players[1].position = { x: 10.2, y: 6 }
+  state.players[2].position = { x: 10.2, y: 6 }
+  state.players[1].position = { x: 1, y: 1 }
+  state.players[3].position = { x: 1, y: 11 }
   state.ball.position = { x: 9.45, y: 6 }
   return state
 }
 
-const spacing = ({ players: [a, b] }: MatchState) =>
-  Math.hypot(a.position.x - b.position.x, a.position.y - b.position.y)
+const spacing = ({ players }: MatchState) =>
+  Math.hypot(
+    players[0].position.x - players[2].position.x,
+    players[0].position.y - players[2].position.y,
+  )
 
 describe('duel', () => {
   it('tekel dari depan merebut bola yang tidak dilindungi', () => {
     const hit = run(faceOff(), { tackle: true }, {}, 5)
-    expect(hit.players[1].lock).toBeGreaterThan(0)
-    expect(run(hit, {}, {}, 30).controller).toBe('home')
+    expect(hit.players[2].lock).toBeGreaterThan(0)
+    expect(controllerTeam(run(hit, {}, {}, 30))).toBe('home')
   })
 
   it.each([Math.PI, Math.PI / 2, -Math.PI / 2])(
@@ -44,7 +49,7 @@ describe('duel', () => {
       expect(started.players[0].state).toBe('aim')
       const hit = run(started, {}, {}, 20)
       expect(Math.cos(hit.players[0].facing)).toBeGreaterThan(0.95)
-      expect(run(hit, {}, {}, 30).controller).toBe('home')
+      expect(controllerTeam(run(hit, {}, {}, 30))).toBe('home')
     },
   )
 
@@ -69,14 +74,15 @@ describe('duel', () => {
 
   it('lindungi bola membelakangi lawan dan menahan tekel', () => {
     const guarded = run(faceOff(), {}, { shield: true }, 60)
-    const [home, away] = guarded.players
+    const home = guarded.players[0]
+    const away = guarded.players[2]
     expect(Math.cos(away.facing)).toBeGreaterThan(0.9)
     expect(guarded.ball.position.x).toBeGreaterThan(away.position.x)
     expect(home.position.x).toBeLessThan(away.position.x)
 
     const next = run(guarded, { tackle: true }, { shield: true }, 15)
-    expect(next.players[1].lock).toBe(0)
-    expect(next.controller).toBe('away')
+    expect(next.players[2].lock).toBe(0)
+    expect(controllerTeam(next)).toBe('away')
   })
 
   it('badan tidak saling menembus', () => {
@@ -95,7 +101,7 @@ describe('duel', () => {
         next.possession = 'away' // lindungi bola hanya berlaku saat menguasai bola
         next = run(next, { right: true }, { shield }, 1)
       }
-      return next.players[1].position.x
+      return next.players[2].position.x
     }
     expect(push(true)).toBeLessThan(push(false) - 0.3)
   })
@@ -103,7 +109,9 @@ describe('duel', () => {
   it('away mencetak gol ke gawang kiri', () => {
     const state = createMatch()
     state.players[0].position = { x: 10, y: 1 }
-    state.players[1].position = { x: 5, y: 6 }
+    state.players[2].position = { x: 5, y: 6 }
+    state.players[1].position = { x: 1, y: 1 }
+    state.players[3].position = { x: 1, y: 11 }
     state.ball.position = { x: 4.3, y: 6 }
     const next = run(run(state, {}, { shoot: true }, 42), {}, {}, 60)
     expect(next.score.away).toBe(1)
@@ -126,7 +134,7 @@ describe('bertahan', () => {
     expect(gapToBall(next)).toBeCloseTo(TUNING.defend.shadowDistance, 0)
     expect(home.position.x).toBeLessThan(next.ball.position.x)
     expect(Math.cos(home.facing)).toBeGreaterThan(0.9)
-    expect(next.controller).toBe('away')
+    expect(controllerTeam(next)).toBe('away')
   })
 
   it('press: merebut bola tanpa tekel dan tanpa jeda', () => {
@@ -135,7 +143,7 @@ describe('bertahan', () => {
     for (let i = 0; i < 90; i++) {
       state = run(state, { defend: true, sprint: true }, {}, 1)
       expect(state.players[0].state).not.toBe('stunned')
-      won ||= state.controller === 'home'
+      won ||= controllerTeam(state) === 'home'
     }
     expect(won).toBe(true)
   })
@@ -143,7 +151,7 @@ describe('bertahan', () => {
   it('press tidak tembus lawan yang melindungi bola', () => {
     const guarded = run(faceOff(), {}, { shield: true }, 60)
     const next = run(guarded, { defend: true, sprint: true }, { shield: true }, 45)
-    expect(next.controller).toBe('away')
+    expect(controllerTeam(next)).toBe('away')
   })
 
   it('press lebih cepat berhasil dengan Tackling tinggi', () => {
@@ -153,7 +161,7 @@ describe('bertahan', () => {
       state = run(state, {}, {}, 2)
       for (let i = 1; i < 200; i++) {
         state = run(state, { defend: true, sprint: true }, {}, 1)
-        if (state.players[1].lock > 0) return i
+        if (state.players[2].lock > 0) return i
       }
       return 200
     }
@@ -162,6 +170,6 @@ describe('bertahan', () => {
 
   it('tombol bertahan diabaikan saat membawa bola', () => {
     const next = run(faceOff(), {}, { defend: true, left: true }, 20)
-    expect(next.players[1].state).toBe('run')
+    expect(next.players[2].state).toBe('run')
   })
 })

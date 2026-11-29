@@ -6,17 +6,24 @@ const DT = 1 / 60
 
 const play = (start: MatchState, seconds: number, bothAi = false) => {
   let state = start
-  let home = createAiMemory()
-  let away = createAiMemory()
+  let memories = [createAiMemory(), createAiMemory(), createAiMemory(), createAiMemory()]
   const stats = { awayControl: 0, homeControl: 0 }
   for (let i = 0; i < seconds * 60; i++) {
-    const a = think(state, 'home', home, DT)
-    const b = think(state, 'away', away, DT)
-    home = a.memory
-    away = b.memory
-    state = step(state, [bothAi ? a.input : NO_INPUT, b.input], DT)
-    if (state.controller === 'away') stats.awayControl++
-    if (state.controller === 'home') stats.homeControl++
+    const results = state.players.map((_, index) =>
+      think(state, index, memories[index] ?? createAiMemory(), DT),
+    )
+    const [h0, h1, a0, a1] = results
+    if (!h0 || !h1 || !a0 || !a1) break
+    memories = [h0.memory, h1.memory, a0.memory, a1.memory]
+    const inputs = bothAi
+      ? ([h0.input, h1.input, a0.input, a1.input] as const)
+      : ([NO_INPUT, NO_INPUT, a0.input, a1.input] as const)
+    state = step(state, inputs, DT)
+    if (state.controller !== null) {
+      const team = state.players[state.controller]?.team
+      if (team === 'away') stats.awayControl++
+      if (team === 'home') stats.homeControl++
+    }
   }
   return { state, stats }
 }
@@ -24,8 +31,13 @@ const play = (start: MatchState, seconds: number, bothAi = false) => {
 describe('AI', () => {
   it('mencetak gol saat lawan jauh dari bola', () => {
     const start = createMatch()
-    start.players[0].position = { x: 1, y: 1 }
-    expect(play(start, 10).state.score.away).toBeGreaterThan(0)
+    start.players[0].position = { x: 18, y: 1 }
+    start.players[1].position = { x: 18, y: 11 }
+    start.players[2].position = { x: 4, y: 6 }
+    start.ball.position = { x: 3.3, y: 6 }
+    start.possession = 'away'
+    start.controller = 2
+    expect(play(start, 10, true).state.score.away).toBeGreaterThan(0)
   })
 
   it('merebut bola dari lawan yang diam', () => {
@@ -37,7 +49,7 @@ describe('AI', () => {
 
   it('tidak mengubah memori lama', () => {
     const memory = createAiMemory()
-    think(createMatch(), 'away', memory, DT)
+    think(createMatch(), 2, memory, DT)
     expect(memory).toEqual(createAiMemory())
   })
 
@@ -46,11 +58,16 @@ describe('AI', () => {
       const start = createMatch()
       start.possession = 'home'
       start.players[0].position = { x: 12, y: 6 }
-      start.players[1].position = { x: 10, y: 6 }
+      start.players[2].position = { x: 10, y: 6 }
+      start.players[1].position = { x: 1, y: 1 }
+      start.players[3].position = { x: 1, y: 11 }
       start.ball = { position: { x: 11, y: 6 }, velocity: { x: velocityX, y: 0 } }
       // lawan dianggap jauh agar jalur ke bola dinilai terbuka
-      const memory = { ...createAiMemory(), seen: { x: 1, y: 1 } }
-      return think(start, 'away', memory, DT).input
+      const memory = {
+        ...createAiMemory(),
+        seen: [{ x: 1, y: 1 }, { x: 1, y: 11 }, null, null],
+      }
+      return think(start, 2, memory, DT).input
     }
     // bola kabur cepat: jangan menerjang
     expect(input(6).tackle).toBe(false)
@@ -71,5 +88,45 @@ describe('AI', () => {
     expect(total.home).toBeGreaterThan(600)
     expect(total.away).toBeGreaterThan(600)
     expect(total.goals).toBeGreaterThan(0)
+  })
+
+  it('hanya pemain terdekat yang menekan, rekannya menjaga', () => {
+    const state = createMatch()
+    state.possession = 'away'
+    state.controller = 2
+    state.players[2].position = { x: 10, y: 6 }
+    state.ball.position = { x: 10.7, y: 6 }
+    state.players[0].position = { x: 11.5, y: 6 }
+    state.players[1].position = { x: 6, y: 2 }
+
+    const near = think(state, 0, createAiMemory(), DT).input
+    const far = think(state, 1, createAiMemory(), DT).input
+    expect(near.defend || near.tackle).toBe(true)
+    expect(far.defend || far.tackle).toBe(false)
+  })
+
+  it('rekan tanpa bola membuka ruang, bukan mengejar bola', () => {
+    const state = createMatch()
+    state.possession = 'home'
+    state.controller = 0
+    state.players[0].position = { x: 8, y: 6 }
+    state.ball.position = { x: 8.7, y: 6 }
+    state.players[1].position = { x: 9, y: 6 }
+    state.players[2].position = { x: 16, y: 9 }
+    state.players[3].position = { x: 16, y: 3 }
+
+    const input = think(state, 1, createAiMemory(), DT).input
+    expect(input.pass || input.shoot || input.tackle || input.defend).toBe(false)
+    expect(input.up || input.down || input.left || input.right).toBe(true)
+  })
+
+  it('memori menyimpan posisi beberapa lawan', () => {
+    const state = createMatch()
+    state.players[0].position = { x: 10, y: 6 }
+    state.players[2].position = { x: 11, y: 6 }
+    state.players[3].position = { x: 10, y: 9 }
+    const { memory } = think(state, 0, createAiMemory(), DT)
+    expect(memory.seen[2]).not.toBeNull()
+    expect(memory.seen[3]).not.toBeNull()
   })
 })
