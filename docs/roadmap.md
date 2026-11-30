@@ -9,31 +9,33 @@ selisih. Selisih sampai sekitar 4 poin persen masih bisa berupa kebisingan.
 
 | Atribut (90 vs 40) | Menang | Kalah | Seri | Gol       | Menang sebelumnya |
 | ------------------ | ------ | ----- | ---- | --------- | ----------------- |
-| sama               | 43%    | 43%   | 14%  | 4167-4046 | 42%               |
-| anticipation       | 68%    | 23%   | 8%   | 5794-2797 | 68%               |
-| dribbling          | 68%    | 24%   | 8%   | 5987-2720 | 64%               |
-| stamina            | 66%    | 24%   | 11%  | 5353-3068 | 63%               |
-| shooting           | 64%    | 26%   | 10%  | 5187-2874 | 59%               |
-| firstTouch         | 63%    | 28%   | 9%   | 5317-2968 | 61%               |
-| agility            | 63%    | 28%   | 9%   | 5313-3146 | 55%               |
-| speed              | 61%    | 30%   | 8%   | 5295-3354 | 59%               |
-| tackling           | 58%    | 32%   | 10%  | 4977-3356 | 52%               |
-| acceleration       | 58%    | 34%   | 7%   | 4996-3629 | 53%               |
-| strength           | 56%    | 34%   | 10%  | 4978-3363 | 50%               |
-| composure          | 55%    | 35%   | 11%  | 4681-3536 | 53%               |
-| decision           | 53%    | 35%   | 12%  | 4630-3798 | 49%               |
-| vision             | 51%    | 39%   | 10%  | 4595-3714 | 44%               |
-| positioning        | 45%    | 45%   | 10%  | 4223-3970 | belum ada         |
+| sama               | 45%    | 41%   | 14%  | 3913-3846 | 43%               |
+| anticipation       | 71%    | 21%   | 9%   | 5583-2391 | 68%               |
+| stamina            | 68%    | 23%   | 9%   | 5069-2766 | 66%               |
+| dribbling          | 67%    | 25%   | 8%   | 5484-2629 | 68%               |
+| speed              | 64%    | 29%   | 7%   | 5135-3001 | 61%               |
+| shooting           | 63%    | 26%   | 11%  | 4798-2769 | 64%               |
+| firstTouch         | 60%    | 31%   | 10%  | 4653-2891 | 63%               |
+| agility            | 60%    | 29%   | 11%  | 4913-2933 | 63%               |
+| acceleration       | 59%    | 32%   | 9%   | 4794-3247 | 58%               |
+| tackling           | 57%    | 31%   | 12%  | 4744-3029 | 58%               |
+| decision           | 56%    | 33%   | 11%  | 4346-3436 | 53%               |
+| strength           | 55%    | 33%   | 12%  | 4597-3136 | 56%               |
+| composure          | 52%    | 35%   | 13%  | 4361-3290 | 55%               |
+| positioning        | 51%    | 39%   | 11%  | 4303-3545 | 45%               |
+| vision             | 48%    | 38%   | 14%  | 4263-3482 | 51%               |
 
 Cara membacanya:
 
-- Kolom "sebelumnya" adalah hasil sebelum penjaga menutup jalur operan.
-- **Vision mulai terasa**: 51% menang, 8 poin di atas pembanding (sebelumnya 2 poin).
-- **Positioning 90 vs 40 belum terasa** (45% menang, 45% kalah). Pada uji terpisah 99 melawan 1
-  (400 pertandingan, sebagian besar rentang yang tidak dipakai pemain wajar) hasilnya 53% menang,
-  37% kalah.
-- Paling berpengaruh: Anticipation, Dribbling, Stamina, Shooting.
-- Gol naik (sekitar 7,0 menjadi 8,2 per pertandingan) dan seri berkurang.
+- Kolom "sebelumnya" adalah hasil sebelum penjaga bisa mundur menjadi pelapis.
+- **Positioning kini terasa**: 51% menang, 39% kalah (sebelumnya 45% dan 45%), selisih gol +758.
+  Pembanding `sama` pada putaran ini 45% dan 41%, selisih gol +67.
+- Vision: 48% menang, 38% kalah, selisih gol +781. Persentase menangnya turun dari 51%, masih
+  dalam rentang kebisingan.
+- Paling berpengaruh: Anticipation, Stamina, Dribbling.
+- Gol sekitar 7,8 per pertandingan (sebelumnya 8,2).
+- Uji sebelum memilih cara ini: mengantisipasi gerak lawan yang dijaga dan memotong operan tidak
+  memberi hasil yang jelas, sehingga tidak dipakai.
 - Pembanding yang tidak persis 50:50 adalah kebisingan; uji 2.000 pertandingan tim identik
   sebelumnya tidak menunjukkan bias sisi yang berarti.
 - Simulasi ini mengukur AI, bukan pemain manusia.
@@ -41,16 +43,18 @@ Cara membacanya:
 
 ## Operan dan penjagaan AI
 
-Pada simulasi di atas terjadi sekitar 13 operan per menit, 76% sampai ke rekan (sebelumnya
-sekitar 17 dan 81%).
+Pada simulasi di atas terjadi sekitar 13 operan per menit, 77% sampai ke rekan (sebelum penjaga
+menutup jalur sekitar 17 dan 81%).
 
 - Rekan tanpa bola mencari titik dengan jalur paling terbuka.
 - Lawan dianggap menutup jalur jika diperkirakan lewat dalam 0,75 m dari jalur.
 - Pembawa mengoper saat ditekan, atau setelah 0,5 detik bila rekan lebih maju.
 - Penjaga tanpa bola berdiri di antara bola dan lawan yang dijaga; Positioning menentukan
   seberapa tepat.
+- Jika penekan terlewati, penjaga mundur ke antara bola dan gawang sendiri.
 
-Diukur pada 200 pertandingan semua Positioning 65, sebelum dan sesudah:
+Diukur pada 200 pertandingan semua Positioning 65, sebelum dan sesudah menutup jalur (belum
+termasuk pelapis):
 
 | Ukuran                                  | Sebelum | Sesudah |
 | --------------------------------------- | ------- | ------- |

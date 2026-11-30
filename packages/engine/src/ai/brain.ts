@@ -241,9 +241,35 @@ const lanePoint = (ball: Vec, mark: Vec): Vec => {
   return { x: mark.x + heading.x * depth, y: mark.y + heading.y * depth }
 }
 
+/** Lawan menguasai bola dan tidak ada rekan lain di antara bola dan gawang sendiri. */
+const isLastCover = (state: MatchState, me: Player, ownGoal: Vec) => {
+  if (!state.possession || state.possession === me.team) return false
+  const ball = state.ball.position
+  const toGoal = sub(ownGoal, ball)
+  return !state.players.some((mate) => {
+    if (mate === me || mate.team !== me.team) return false
+    const offset = sub(mate.position, ball)
+    return offset.x * toGoal.x + offset.y * toGoal.y > 0
+  })
+}
+
+/** Titik pelapis: di antara bola dan gawang sendiri. */
+const dropPoint = (ball: Vec, ownGoal: Vec): Vec => {
+  const toGoal = sub(ownGoal, ball)
+  const heading = unit(toGoal)
+  const depth = Math.min(TUNING.ai.cover.dropDepth, length(toGoal) * 0.7)
+  return { x: ball.x + heading.x * depth, y: ball.y + heading.y * depth }
+}
+
+const between = (from: Vec, to: Vec, amount: number): Vec => ({
+  x: from.x + (to.x - from.x) * amount,
+  y: from.y + (to.y - from.y) * amount,
+})
+
 /**
  * Rekan yang tidak terdekat ke bola: awasi lawan tanpa bola yang paling dekat ke gawang
- * sendiri. Positioning menentukan seberapa tepat ia berdiri di jalur operan.
+ * sendiri. Positioning menentukan seberapa tepat ia berdiri di jalur operan, dan seberapa
+ * jauh ia mundur menjadi pelapis saat penekan sudah terlewati.
  */
 const cover = (state: MatchState, me: Player, memory: AiMemory): Input => {
   const cfg = TUNING.ai.cover
@@ -264,17 +290,21 @@ const cover = (state: MatchState, me: Player, memory: AiMemory): Input => {
   }
   if (!mark) return chaseBall(state, me)
 
+  const skill = statsOf(me.attributes).coverSkill
+  if (isLastCover(state, me, ownGoal)) {
+    const spot = between(mark.position, dropPoint(state.ball.position, ownGoal), skill)
+    const toSpot = sub(spot, me.position)
+    if (length(toSpot) < cfg.arrive) return { ...NO_INPUT }
+    return { ...steer(toSpot), sprint: true }
+  }
+
   const back = unit(sub(ownGoal, mark.position))
   const loose = {
     x: mark.position.x + back.x * cfg.looseGap,
     y: mark.position.y + back.y * cfg.looseGap,
   }
   const lane = lanePoint(state.ball.position, mark.position)
-  const skill = statsOf(me.attributes).coverSkill
-  const spot = {
-    x: loose.x + (lane.x - loose.x) * skill,
-    y: loose.y + (lane.y - loose.y) * skill,
-  }
+  const spot = between(loose, lane, skill)
   const toSpot = sub(spot, me.position)
   if (length(toSpot) < cfg.arrive) return { ...NO_INPUT }
   return { ...steer(toSpot), sprint: length(toSpot) > 1.5 }

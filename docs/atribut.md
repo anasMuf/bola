@@ -17,7 +17,7 @@ memakai seed yang bisa diulang.
 | Fisik    | Strength     | Lebih berat saat adu badan                                                               |
 | Fisik    | Stamina      | Sprint lebih lama, pemulihan lebih cepat                                                 |
 | Mental   | Anticipation | Membaca bola lebih cepat, jangkauan awareness lebih luas, reaksi AI lebih cepat          |
-| Mental   | Positioning  | Hanya AI: penjaga tanpa bola berdiri di jalur operan; rendah menempel di sisi gawang     |
+| Mental   | Positioning  | Hanya AI: penjaga menutup jalur operan dan melapisi rekan yang terlewati                 |
 | Mental   | Vision       | Sudut pandang dan jangkauan operan lebih luas, gerak lawan diperhitungkan, operan akurat |
 | Mental   | Composure    | Awareness dan akurasi tidak banyak turun saat ditekan                                    |
 | Mental   | Decision     | Hanya AI: jarak tembak, celah tembak, waktu tekel, hemat tenaga                          |

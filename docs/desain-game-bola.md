@@ -18,9 +18,8 @@
 
 ## Temuan simulasi
 
-Lihat `docs/roadmap.md`. Ringkasnya: sekitar 13 operan per menit (76% sampai), Vision mulai terasa,
-Positioning belum terasa pada selisih 90 vs 40, serta Anticipation dan Dribbling paling
-berpengaruh.
+Lihat `docs/roadmap.md`. Ringkasnya: sekitar 13 operan per menit (77% sampai), Positioning dan
+Vision sudah terasa pada selisih 90 vs 40, dan Anticipation paling berpengaruh.
 
 ## Roadmap
 

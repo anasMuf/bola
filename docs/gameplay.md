@@ -49,6 +49,8 @@ Tombol yang tidak berlaku diredupkan di layar.
 - **Penjagaan AI**: rekan yang tidak menekan bola mengawasi lawan tanpa bola. Positioning tinggi:
   berdiri di jalur operan, 1,5 sampai 3 m dari lawan itu. Positioning rendah: menempel di sisi
   gawang.
+- **Pelapis AI**: jika rekan yang menekan sudah terlewati, penjaga mundur ke antara bola dan
+  gawang sendiri. Positioning tinggi mundur penuh; rendah tetap dekat lawan yang dijaga.
 - **Lindungi bola**: lambat, tetapi badan lebih berat dan membelakangi lawan yang disadari.
 - **Tekel**: badan diputar ke bola dulu jika perlu, lalu menerjang. Gagal berarti ada jeda.
   Tidak berhasil jika badan lawan mana pun menghalangi bola.

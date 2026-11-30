@@ -99,6 +99,7 @@ export const TUNING = {
       minFromMark: 1.5,
       maxFromMark: 3,
       minFromBall: 1.5, // tidak ikut menumpuk di pembawa bola
+      dropDepth: 1.8, // saat penekan terlewati: jarak dari bola ke arah gawang sendiri
       arrive: 0.3, // sudah di posisi jika sedekat ini
     },
     passCooldown: 1.2,

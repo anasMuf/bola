@@ -190,4 +190,30 @@ describe('AI', () => {
     expect(poor.toMark).toBeLessThan(good.toMark - 0.5)
     expect(poor.offLane).toBeGreaterThan(good.offLane)
   })
+
+  /** Away membawa bola ke kiri dan sudah melewati penekan home. Home 1 sebagai pelapis. */
+  const lastCover = (positioning: number) => {
+    let state = createMatch()
+    state.possession = 'away'
+    state.controller = 2
+    state.players[2].position = { x: 9, y: 6 }
+    state.ball.position = { x: 8.3, y: 6 }
+    state.players[0].position = { x: 9.8, y: 6.6 }
+    state.players[1].position = { x: 6, y: 9.5 }
+    state.players[1].attributes.positioning = positioning
+    state.players[3].position = { x: 7, y: 2 }
+    let memory = createAiMemory()
+    for (let i = 0; i < 150; i++) {
+      const result = think(state, 1, memory, DT)
+      memory = result.memory
+      state = step(state, [NO_INPUT, result.input, NO_INPUT, NO_INPUT], DT)
+    }
+    const me = state.players[1]
+    return distanceToSegment(me.position, state.ball.position, { x: 0, y: 6 })
+  }
+
+  it('Positioning tinggi mundur melapisi saat penekan terlewati', () => {
+    expect(lastCover(99)).toBeLessThan(0.6)
+    expect(lastCover(1)).toBeGreaterThan(2)
+  })
 })
