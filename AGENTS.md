@@ -93,7 +93,6 @@ apps/web/src
 
 ## Masalah yang sedang dibuka
 
-Lihat `docs/roadmap.md` dan `docs/2v2.md`. Tahap 2v2 sedang berjalan: aturan dasar, data model
-4 pemain, operan + Vision, dan koordinasi AI rekan sudah masuk. Berikutnya: ganti pemain,
-HUD, lalu pass keseimbangan (Anticipation paling dominan; Passing, Positioning, dan Vision masih
-lemah).
+Lihat `docs/roadmap.md` dan `docs/2v2.md`. Tahap 2v2 1 sampai 5 sudah masuk (terakhir: ganti
+pemain dan HUD). Berikutnya: umpan balik uji main, lalu pass keseimbangan (Anticipation paling
+dominan; Passing, Positioning, dan Vision masih lemah).

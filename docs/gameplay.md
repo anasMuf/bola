@@ -2,9 +2,18 @@
 
 Biru menyerang ke kanan, merah ke kiri. Klik lapangan dulu agar keyboard aktif.
 Pertandingan tidak punya batas waktu. Tim yang memulai dengan bola dipilih di panel;
-setelah gol, tim yang kebobolan yang memulai dengan bola. Setiap tim punya dua pemain;
-rekan satu tim untuk sekarang dikendalikan AI. Tombol manusia selalu menggerakkan pemain pertama
-tim; ganti pemain belum tersedia.
+setelah gol, tim yang kebobolan yang memulai dengan bola. Setiap tim punya dua pemain (bernomor 1
+dan 2). Manusia mengendalikan satu pemain per tim; rekannya digerakkan AI.
+
+## Ganti pemain
+
+- Kendali pindah otomatis saat pemain lain di tim Anda menguasai bola, misalnya setelah operan
+  diterima. Selama bola operan meluncur, AI yang menjemputnya.
+- **Q** (orang kedua: **H**) pindah ke rekan kapan saja, termasuk untuk menjemput operan sendiri
+  atau menggerakkan pemain tanpa bola. Pilihan ini bertahan sampai pembawa bola berganti.
+- Pindah manual diabaikan saat sedang mengisi tembakan.
+- Tombol operan, tembak, dan tekel yang masih ditahan saat berpindah harus dilepas lalu ditekan
+  lagi. Arah, sprint, dan bayangi langsung berlaku.
 
 ## Tombol
 
@@ -20,10 +29,11 @@ tim; ganti pemain belum tersedia.
 | Bidik operan             | S + arah         | ; + arah  | menyerang                                                          |
 | Bayangi                  | S                | ;         | bertahan atau bola lepas                                           |
 | Press                    | S + E            | ; + U     | bertahan atau bola lepas (merebut hanya dari lawan yang menguasai) |
+| Ganti pemain             | Q                | H         | selalu                                                             |
 | Pause                    | Esc              | Esc       | selalu                                                             |
 
-Lainnya: **M** ganti mode (lawan AI, tonton AI, dua manusia), **Q** ganti pemain yang dikendalikan
-tombol utama (mode dua manusia), **R** ulang, **V** lihat area awareness.
+Lainnya: **M** ganti mode (lawan AI, tonton AI, dua manusia), **R** ulang, **V** lihat area
+awareness.
 
 ## Kondisi pemain
 
@@ -76,3 +86,5 @@ Tombol yang tidak berlaku diredupkan di layar.
 | Batang merah                     | Tenaga habis, belum bisa sprint sampai pulih ke 25% |
 | Busur kuning mengelilingi pemain | Kemajuan press, penuh berarti bola direbut          |
 | Cincin putih                     | Pemain yang digerakkan tombol utama                 |
+| Cincin kuning                    | Pemain yang digerakkan orang kedua                  |
+| Garis putus-putus                | Sasaran operan; tidak ada garis berarti tidak aman  |

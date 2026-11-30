@@ -6,6 +6,7 @@ import {
   pressProgress,
   type Team,
   TUNING,
+  type Vec,
 } from '@bola/engine'
 
 /** Ruang di kiri-kanan lapangan untuk gawang, dalam meter. */
@@ -25,16 +26,21 @@ const COLORS: Record<Team, { base: string; shield: string }> = {
   away: { base: '#ef4444', shield: '#b91c1c' },
 }
 
-const drawPlayer = (ctx: CanvasRenderingContext2D, player: Player, controlled: boolean) => {
+/** Warna cincin pemain manusia: [tombol utama, tombol orang kedua]. */
+const RINGS = ['#ffffff', '#facc15']
+
+const drawPlayer = (ctx: CanvasRenderingContext2D, player: Player, ring: string | null) => {
   const r = TUNING.player.radius
   const { x, y } = player.position
   ctx.strokeStyle = '#ffffff'
   ctx.lineWidth = 0.06
 
-  // cincin menandai pemain yang dikendalikan tombol utama
-  if (controlled) {
+  // cincin menandai pemain yang sedang dikendalikan manusia
+  if (ring) {
+    ctx.strokeStyle = ring
     circle(ctx, x, y, r + 0.18)
     ctx.stroke()
+    ctx.strokeStyle = '#ffffff'
   }
 
   ctx.save()
@@ -57,6 +63,13 @@ const drawPlayer = (ctx: CanvasRenderingContext2D, player: Player, controlled: b
   ctx.lineTo(r - 0.08, 0.17)
   ctx.fill()
   ctx.restore()
+
+  // nomor pemain dalam tim, selalu tegak
+  ctx.fillStyle = '#ffffff'
+  ctx.font = 'bold 0.34px sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(String(player.slot + 1), x, y + 0.02)
 
   // batang tenaga di bawah pemain
   ctx.fillStyle = '#00000066'
@@ -123,7 +136,11 @@ export const draw = (
   ctx: CanvasRenderingContext2D,
   state: MatchState,
   scale: number,
-  options: { controlled: Team | null; showAwareness: boolean },
+  options: {
+    controlled: readonly number[] // indeks pemain manusia, urut: tombol utama, orang kedua
+    passLines: readonly { from: Vec; to: Vec }[]
+    showAwareness: boolean
+  },
 ) => {
   const { length, width, goalWidth } = TUNING.pitch
   const { ball } = state
@@ -157,8 +174,21 @@ export const draw = (
       if (opponent) drawAwareness(ctx, player, opponent)
     }
   }
-  for (const player of state.players) {
-    drawPlayer(ctx, player, player.team === options.controlled && player.slot === 0)
+  ctx.save()
+  ctx.setLineDash([0.25, 0.2])
+  ctx.strokeStyle = '#ffffff88'
+  ctx.lineWidth = 0.05
+  for (const { from, to } of options.passLines) {
+    ctx.beginPath()
+    ctx.moveTo(from.x, from.y)
+    ctx.lineTo(to.x, to.y)
+    ctx.stroke()
+  }
+  ctx.restore()
+
+  for (const [index, player] of state.players.entries()) {
+    const human = options.controlled.indexOf(index)
+    drawPlayer(ctx, player, RINGS[human] ?? null)
   }
   const carrier = state.controller !== null ? state.players[state.controller] : undefined
   if (carrier) {

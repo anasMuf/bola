@@ -8,9 +8,10 @@ export type Hud = {
   home: number
   away: number
   seconds: number
+  homeSlot: 0 | 1 // pemain biru yang dikendalikan atau ditampilkan
+  awaySlot: 0 | 1
   homeState: PlayerState
   awayState: PlayerState
-  controlled: Team
   goal: boolean
   mode: Mode
   possession: Team | null
@@ -23,9 +24,10 @@ export const initialHud: Hud = {
   home: 0,
   away: 0,
   seconds: 0,
+  homeSlot: 0,
+  awaySlot: 0,
   homeState: 'idle',
   awayState: 'idle',
-  controlled: 'home',
   goal: false,
   mode: 'ai',
   possession: null,

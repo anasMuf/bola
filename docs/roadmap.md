@@ -89,11 +89,11 @@ dari gawang juga membuat gol bertambah.
 
 ## Roadmap
 
-| Tahap         | Isi                                                                         | Status                      |
-| ------------- | --------------------------------------------------------------------------- | --------------------------- |
-| Prototipe 1v1 | Gerak, dribble, tembak, tekel, press, awareness, atribut, AI                | Selesai                     |
-| A. Poles 1v1  | Stamina, top speed, indikator                                               | Selesai                     |
-| A. lanjutan   | Rasa main dari uji coba, perbaikan atribut pada AI                          | Selesai (simulasi)          |
-| B. 2v2        | Operan, Vision, ganti pemain, AI rekan (lihat `docs/2v2.md`)                | Sebagian (AI rekan selesai) |
-| C. Pelatih    | Atribut taktik dan mental pelatih, kecocokan dengan pemain, pilih tim lawan | Rencana                     |
-| D. Backend    | Hono, Prisma, PostgreSQL, Zod, Hono RPC client                              | Rencana                     |
+| Tahap         | Isi                                                                         | Status              |
+| ------------- | --------------------------------------------------------------------------- | ------------------- |
+| Prototipe 1v1 | Gerak, dribble, tembak, tekel, press, awareness, atribut, AI                | Selesai             |
+| A. Poles 1v1  | Stamina, top speed, indikator                                               | Selesai             |
+| A. lanjutan   | Rasa main dari uji coba, perbaikan atribut pada AI                          | Selesai (simulasi)  |
+| B. 2v2        | Operan, Vision, ganti pemain, AI rekan (lihat `docs/2v2.md`)                | Tahap 1 - 5 selesai |
+| C. Pelatih    | Atribut taktik dan mental pelatih, kecocokan dengan pemain, pilih tim lawan | Rencana             |
+| D. Backend    | Hono, Prisma, PostgreSQL, Zod, Hono RPC client                              | Rencana             |

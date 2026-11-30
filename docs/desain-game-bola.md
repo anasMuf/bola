@@ -10,7 +10,8 @@
 ## Status (30 November 2026)
 
 - Prototipe 2v2 arena latihan (dalam pengembangan): gerak, dribble, tembak, operan, tekel,
-  bayangi, press, lindungi bola, awareness, stamina, out, kickoff, pause, dan AI per pemain.
+  bayangi, press, lindungi bola, awareness, stamina, out, kickoff, pause, ganti pemain, dan AI
+  per pemain.
 - 16 atribut: Dribbling, First touch, Passing, Shooting, Tackling, Speed, Acceleration, Agility,
   Strength, Stamina, Anticipation, Positioning (hanya AI), Off the ball (hanya AI), Vision, Composure, Decision (hanya AI).
 - Demo lama (masih 1v1): https://claude.ai/artifact/HHqzrkYzGKaZ5ZX4oWynAt
@@ -24,6 +25,6 @@ terasa sedang, sedangkan Passing, Positioning, dan Vision masih lemah.
 
 ## Roadmap
 
-1. B: 2v2. Tahap 1 sampai 4 sudah masuk; berikutnya ganti pemain, HUD, dan pass keseimbangan.
+1. B: 2v2. Tahap 1 sampai 5 sudah masuk; berikutnya uji main, Flair, dan pass keseimbangan.
 2. C: pelatih dan kecocokan pemain, pilih tim lawan.
 3. D: backend Hono, Prisma, PostgreSQL, Zod, Hono RPC client.

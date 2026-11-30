@@ -1,4 +1,14 @@
-import { createAiMemory, createMatch, type Input, step, type Team, think } from '@bola/engine'
+import {
+  createAiMemory,
+  createControl,
+  createMatch,
+  type Input,
+  NO_INPUT,
+  passTarget,
+  step,
+  think,
+  updateControl,
+} from '@bola/engine'
 import { useSetAtom, useStore } from 'jotai'
 import { type RefObject, useEffect } from 'react'
 import { lineupAtom } from '../../attributes/store/attributes'
@@ -26,7 +36,13 @@ export const useMatchLoop = (
     let last = performance.now()
     let accumulator = 0
     let frame = 0
-    let controlled: Team = 'home'
+    // satu kendali per tim; pada mode tonton hanya dipakai untuk status di layar
+    let controls = [createControl('home'), createControl('away')] as const
+    let requested = [false, false]
+    const resetControls = () => {
+      controls = [createControl('home'), createControl('away')]
+      requested = [false, false]
+    }
     let mode: Mode = 'ai'
     let showAwareness = false
     let memories = [createAiMemory(), createAiMemory(), createAiMemory(), createAiMemory()]
@@ -40,6 +56,7 @@ export const useMatchLoop = (
         store.get(startingTeamAtom),
       )
       forget()
+      resetControls()
     }
     const primary = emptyInput()
     const secondary = emptyInput()
@@ -52,14 +69,13 @@ export const useMatchLoop = (
       if (event.code === 'KeyR') restart()
       if (event.code === 'KeyM') {
         mode = NEXT_MODE[mode]
-        controlled = 'home'
         forget()
+        resetControls()
       }
       if (event.code === 'KeyV') showAwareness = !showAwareness
       if (event.code === 'Escape') paused = !paused
-      if (event.code === 'KeyQ' && mode === 'humans') {
-        controlled = controlled === 'home' ? 'away' : 'home'
-      }
+      if (!paused && event.code === 'KeyQ' && mode !== 'watch') requested[0] = true
+      if (!paused && event.code === 'KeyH' && mode === 'humans') requested[1] = true
     }
     window.addEventListener('keydown', command)
     const unsubscribeStarting = store.sub(startingTeamAtom, () => {
@@ -85,13 +101,23 @@ export const useMatchLoop = (
           if (!h0 || !h1 || !a0 || !a1) break
           memories = [h0.memory, h1.memory, a0.memory, a1.memory]
           const inputs: [Input, Input, Input, Input] = [h0.input, h1.input, a0.input, a1.input]
-          if (mode === 'ai') inputs[0] = primary
-          else if (mode === 'humans') {
-            const controlledIndex = controlled === 'home' ? 0 : 2
-            const otherIndex = controlled === 'home' ? 2 : 0
-            inputs[controlledIndex] = primary
-            inputs[otherIndex] = secondary
+          const pads = [
+            mode === 'watch' ? NO_INPUT : primary,
+            mode === 'humans' ? secondary : NO_INPUT,
+          ] as const
+          const home = updateControl(controls[0], state, pads[0], requested[0] === true)
+          const away = updateControl(controls[1], state, pads[1], requested[1] === true)
+          requested = [false, false]
+          // pemain yang kembali ke AI memulai dengan ingatan baru, bukan keputusan basi
+          for (const [i, next] of [home, away].entries()) {
+            const before = controls[i]?.index
+            if (before !== undefined && before !== next.control.index) {
+              memories[before] = createAiMemory()
+            }
           }
+          controls = [home.control, away.control]
+          if (mode !== 'watch') inputs[home.control.index] = home.input
+          if (mode === 'humans') inputs[away.control.index] = away.input
           state = step(state, inputs, DT)
           accumulator -= DT
         }
@@ -104,21 +130,43 @@ export const useMatchLoop = (
         canvas.width = width
         canvas.height = height
       }
+      const [homeControl, awayControl] = controls
+      const humans =
+        mode === 'watch'
+          ? []
+          : mode === 'ai'
+            ? [{ index: homeControl.index, input: primary }]
+            : [
+                { index: homeControl.index, input: primary },
+                { index: awayControl.index, input: secondary },
+              ]
+      // garis bantu ke sasaran operan; tidak ada garis berarti tidak ada jalur yang aman
+      const passLines = humans.flatMap(({ index, input }) => {
+        const from = state.players[index]
+        if (!from || state.controller !== index) return []
+        const to = passTarget(state, from, input)
+        return to ? [{ from: from.position, to: to.position }] : []
+      })
       draw(ctx, state, width / VIEW.width, {
-        controlled: mode === 'watch' ? null : controlled,
+        controlled: humans.map((human) => human.index),
+        passLines,
         showAwareness,
       })
+
+      const homePlayer = state.players[homeControl.index] ?? state.players[0]
+      const awayPlayer = state.players[awayControl.index] ?? state.players[2]
 
       const next = {
         ...state.score,
         seconds: Math.floor(state.time),
-        homeState: state.players[0].state,
-        awayState: state.players[2].state,
-        controlled,
+        homeSlot: homePlayer.slot,
+        awaySlot: awayPlayer.slot,
+        homeState: homePlayer.state,
+        awayState: awayPlayer.state,
         mode,
         possession: state.possession,
-        homeEnergy: Math.round(state.players[0].energy * 100),
-        awayEnergy: Math.round(state.players[2].energy * 100),
+        homeEnergy: Math.round(homePlayer.energy * 100),
+        awayEnergy: Math.round(awayPlayer.energy * 100),
         goal: state.pause > 0,
         paused,
       }

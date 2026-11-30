@@ -14,7 +14,7 @@ const CONTROLS = [
   { action: 'pass', key: 'S', label: 'Operan', when: 'attack' },
   { action: 'tackle', key: 'A', label: 'Tekel', when: 'defend' },
   { action: 'defend', key: 'S', label: 'Bayangi (+E: press)', when: 'defend' },
-  { action: '', key: 'Q', label: 'Ganti pemain (mode manusia)' },
+  { action: '', key: 'Q', label: 'Ganti pemain' },
   { action: '', key: 'M', label: 'Ganti mode' },
   { action: '', key: 'V', label: 'Lihat awareness' },
   { action: '', key: 'Esc', label: 'Pause' },
@@ -36,7 +36,7 @@ const STATE_LABEL: Record<PlayerState, string> = {
 const MODE_LABEL: Record<Mode, string> = {
   ai: 'Mode lawan AI: kamu biru.',
   watch: 'Mode tonton: AI lawan AI.',
-  humans: 'Mode dua manusia.',
+  humans: 'Mode dua manusia: cincin putih tombol utama (biru), cincin kuning orang kedua (merah).',
 }
 
 export function MatchScreen() {
@@ -99,13 +99,14 @@ export function MatchScreen() {
       <p className="text-neutral-400 text-sm">
         Klik lapangan dulu agar keyboard aktif. Biru menyerang ke kanan, merah ke kiri.{' '}
         {MODE_LABEL[hud.mode]}{' '}
-        {hud.mode === 'humans' &&
-          `Tombol di bawah menggerakkan pemain bercincin (${hud.controlled === 'home' ? 'biru' : 'merah'}).`}{' '}
+        {hud.mode !== 'watch' &&
+          'Kendali pindah otomatis ke pemain tim yang menguasai bola. Garis putus-putus menunjukkan sasaran operan.'}{' '}
         R untuk mengulang, Esc untuk pause.
       </p>
       <p className="text-sm">
-        Biru: {STATE_LABEL[hud.homeState]} ({hud.homeEnergy}%) · Merah: {STATE_LABEL[hud.awayState]}{' '}
-        ({hud.awayEnergy}%) ·{' '}
+        <span className="text-blue-400">Biru {hud.homeSlot + 1}</span>: {STATE_LABEL[hud.homeState]}{' '}
+        ({hud.homeEnergy}%) · <span className="text-red-400">Merah {hud.awaySlot + 1}</span>:{' '}
+        {STATE_LABEL[hud.awayState]} ({hud.awayEnergy}%) ·{' '}
         {hud.possession
           ? `${hud.possession === 'home' ? 'Biru' : 'Merah'} menyerang`
           : 'Bola lepas'}
@@ -113,14 +114,14 @@ export function MatchScreen() {
       {hud.mode === 'humans' && (
         <p className="text-neutral-400 text-sm">
           Orang kedua: I J K L gerak, U sprint, O tembak, P tekel, [ lindungi bola, ; operan atau
-          bayangi.
+          bayangi, H ganti pemain.
         </p>
       )}
 
       <ul className="flex flex-wrap gap-2 text-sm">
         {CONTROLS.map((c) => {
           // redupkan tombol yang tidak berlaku pada kondisi pemain saat ini
-          const attacking = hud.possession === hud.controlled
+          const attacking = hud.possession === 'home'
           const disabled = c.when !== undefined && (c.when === 'attack') !== attacking
           const on = c.action.split(' ').some((a) => active.includes(a))
           return (
