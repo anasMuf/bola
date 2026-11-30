@@ -50,6 +50,8 @@ export const statsOf = (a: Attributes) => {
     // mental
     fieldOfView: map(a.vision, 120, 230), // derajat sudut pandang
     passRange: map(a.vision, 8, 12), // jarak operan yang masih terlihat
+    // AI tanpa bola: seberapa lawan diperhitungkan saat mencari ruang (1 pada atribut 65)
+    spaceRead: (clamp(a.offTheBall - 1, 0, 98) / 64) ** 3,
     coverSkill: map(a.positioning, 0, 1), // AI: 0 menempel lawan, 1 tepat di jalur dan melapisi
     passForesight: map(a.vision, 0, 1), // seberapa gerak lawan diperhitungkan saat menilai jalur
     awarenessRadius: map(a.anticipation, 3, 9),

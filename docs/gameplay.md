@@ -47,6 +47,8 @@ Tombol yang tidak berlaku diredupkan di layar.
 - **Bola keluar**: bola kembali ke tengah untuk tim yang tidak terakhir menyentuh, termasuk lewat
   pantulan badan. Selama menunggu, lawan ditahan 1,5 m dari bola.
 - **Rekan satu tim** tidak merebut bola dari pembawa yang masih menjangkaunya.
+- **Gerak tanpa bola AI**: rekan pembawa bola mencari titik untuk menerima operan. Off the ball
+  tinggi sangat menghindari lawan di jalur operan; rendah hanya bergerak ke depan.
 - **Penjagaan AI**: rekan yang tidak menekan bola mengawasi lawan tanpa bola. Positioning tinggi:
   berdiri di jalur operan, 1,5 sampai 3 m dari lawan itu. Positioning rendah: menempel di sisi
   gawang.

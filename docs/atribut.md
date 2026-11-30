@@ -19,12 +19,13 @@ memakai seed yang bisa diulang.
 | Fisik    | Stamina      | Sprint lebih lama, pemulihan lebih cepat                                                |
 | Mental   | Anticipation | Membaca bola lebih cepat, jangkauan awareness lebih luas, reaksi AI lebih cepat         |
 | Mental   | Positioning  | Hanya AI: penjaga menutup jalur operan dan melapisi rekan yang terlewati                |
+| Mental   | Off the ball | Hanya AI: rekan tanpa bola mencari jalur terbuka; rendah tidak memperhitungkan lawan    |
 | Mental   | Vision       | Sudut pandang dan jangkauan operan lebih luas, gerak lawan diperhitungkan saat mengoper |
 | Mental   | Composure    | Awareness dan akurasi tidak banyak turun saat ditekan                                   |
 | Mental   | Decision     | Hanya AI: jarak tembak, celah tembak, waktu tekel, hemat tenaga                         |
 
-Untuk pemain manusia, **Decision dan Positioning tidak berpengaruh**: keputusan dan posisi ada di
-tangan pemain. Keduanya tetap berlaku pada lawan dan rekan yang digerakkan AI.
+Untuk pemain manusia, **Decision, Positioning, dan Off the ball tidak berpengaruh**: keputusan dan posisi ada di
+tangan pemain. Semuanya tetap berlaku pada lawan dan rekan yang digerakkan AI.
 
 ## Stamina
 

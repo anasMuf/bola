@@ -139,8 +139,12 @@ const attack = (state: MatchState, me: Player, memory: AiMemory): Input => {
   return { ...steer(forward), sprint: gap > 3 || ahead < 0 }
 }
 
-/** Nilai sebuah titik untuk menunggu operan: jalur terbuka, longgar, maju, dan dekat dicapai. */
+/**
+ * Nilai sebuah titik untuk menunggu operan: jalur terbuka, longgar, maju, dan dekat dicapai.
+ * Off the ball menentukan seberapa besar bobot lawan (jalur dan kelonggaran).
+ */
 const spotScore = (spot: Vec, me: Player, ball: Vec, forward: Vec, rivals: Known[]) => {
+  const { spaceRead } = statsOf(me.attributes)
   let lane = Number.POSITIVE_INFINITY
   let space = Number.POSITIVE_INFINITY
   for (const { position } of rivals) {
@@ -150,8 +154,7 @@ const spotScore = (spot: Vec, me: Player, ball: Vec, forward: Vec, rivals: Known
   const toSpot = sub(spot, ball)
   const advance = toSpot.x * forward.x + toSpot.y * forward.y
   return (
-    Math.min(lane, 2) * 3 +
-    Math.min(space, 4) * 0.8 +
+    (Math.min(lane, 2) * 3 + Math.min(space, 4) * 0.8) * spaceRead +
     advance * 0.4 -
     length(sub(spot, me.position)) * 0.35
   )

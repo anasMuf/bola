@@ -216,4 +216,33 @@ describe('AI', () => {
     expect(lastCover(99)).toBeLessThan(0.6)
     expect(lastCover(1)).toBeGreaterThan(2)
   })
+
+  /** Home 0 membawa bola, lawan berdiri di jalur ke rekannya (home 1). */
+  const supporting = (offTheBall: number) => {
+    let state = createMatch()
+    state.possession = 'home'
+    state.controller = 0
+    state.players[0].position = { x: 6, y: 6 }
+    state.ball.position = { x: 6.7, y: 6 }
+    state.players[1].position = { x: 10, y: 6 }
+    state.players[1].attributes.offTheBall = offTheBall
+    state.players[2].position = { x: 8.5, y: 6 }
+    state.players[3].position = { x: 15, y: 6 }
+    let memory = createAiMemory()
+    for (let i = 0; i < 150; i++) {
+      const result = think(state, 1, memory, DT)
+      memory = result.memory
+      state = step(state, [NO_INPUT, result.input, NO_INPUT, NO_INPUT], DT)
+    }
+    return distanceToSegment(
+      state.players[2].position,
+      state.ball.position,
+      state.players[1].position,
+    )
+  }
+
+  it('Off the ball tinggi membuka jalur operan, rendah tidak peduli lawan', () => {
+    expect(supporting(99)).toBeGreaterThan(1.5)
+    expect(supporting(1)).toBeLessThan(1.2)
+  })
 })
