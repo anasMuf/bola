@@ -18,8 +18,6 @@ export type AiMemory = {
   held: number // lama membawa bola, agar tidak langsung mengoper balik
   shield: number
   shieldCooldown: number
-  containing: boolean // sedang menahan pembawa bola tanpa merebut
-  contained: number // lama menahan
   engage: number // sisa waktu tetap merebut setelah terpicu
   seen: (Vec | null)[] // posisi tiap lawan yang terakhir disadari, diindeks seperti `players`
 }
@@ -34,8 +32,6 @@ export const createAiMemory = (): AiMemory => ({
   held: 0,
   shield: 0,
   shieldCooldown: 0,
-  containing: false,
-  contained: 0,
   engage: 0,
   seen: [null, null, null, null],
 })
@@ -275,68 +271,144 @@ const between = (from: Vec, to: Vec, amount: number): Vec => ({
   y: from.y + (to.y - from.y) * amount,
 })
 
-/** Titik cover: di belakang penekan, bergeser ke sisi lawan yang dijaga. */
-const coverPoint = (ball: Vec, ownGoal: Vec, mark: Vec): Vec => {
-  const cfg = TUNING.ai.cover
-  const behind = dropPoint(ball, ownGoal, cfg.coverDepth)
-  const heading = unit(sub(ownGoal, ball))
-  const across = { x: -heading.y, y: heading.x }
-  const toMark = sub(mark, behind)
-  const side = clamp(
-    (toMark.x * across.x + toMark.y * across.y) * cfg.coverShift,
-    -cfg.coverShiftMax,
-    cfg.coverShiftMax,
-  )
-  return { x: behind.x + across.x * side, y: behind.y + across.y * side }
-}
-
-/**
- * Rekan yang tidak menekan, mengawasi lawan tanpa bola yang paling dekat ke gawang sendiri.
- * - Cover: lawan itu tidak mengancam, jadi melapisi di belakang penekan.
- * - Balance: lawan itu mengancam, jadi menutup jalur operan ke dia.
- * Jika penekan sudah terlewati, ia mundur ke antara bola dan gawang.
- * Positioning menentukan seberapa tepat posisi itu; rendah cenderung menempel lawan.
- */
-const cover = (state: MatchState, me: Player, memory: AiMemory): Input => {
-  const cfg = TUNING.ai.cover
-  const ownGoal = goalTarget(otherTeam(me.team), NO_INPUT)
+/** Lawan tanpa bola yang paling dekat ke gawang sendiri. */
+const markOf = (state: MatchState, me: Player, memory: AiMemory, ownGoal: Vec) => {
   const carrier = state.controller !== null ? state.players[state.controller] : undefined
   const known = knownOpponents(state, me, memory)
   const candidates = known.filter(({ player }) => player !== carrier)
   const pool = candidates.length > 0 ? candidates : known
   let mark: Known | undefined
   for (const entry of pool) {
-    if (!mark) {
+    if (!mark || length(sub(entry.position, ownGoal)) < length(sub(mark.position, ownGoal)))
       mark = entry
-      continue
-    }
-    const a = length(sub(entry.position, ownGoal))
-    const b = length(sub(mark.position, ownGoal))
-    if (a < b) mark = entry
   }
-  if (!mark) return chaseBall(state, me)
+  return mark
+}
 
-  const skill = statsOf(me.attributes).coverSkill
-  if (isLastCover(state, me, ownGoal)) {
-    const spot = between(mark.position, dropPoint(state.ball.position, ownGoal), skill)
-    const toSpot = sub(spot, me.position)
-    if (length(toSpot) < cfg.arrive) return { ...NO_INPUT }
-    return { ...steer(toSpot), sprint: true }
-  }
+/** Rekan satu tim selain diri sendiri. */
+const mateOf = (state: MatchState, me: Player) =>
+  state.players.find((player) => player !== me && player.team === me.team)
 
-  const back = unit(sub(ownGoal, mark.position))
-  const loose = {
-    x: mark.position.x + back.x * cfg.looseGap,
-    y: mark.position.y + back.y * cfg.looseGap,
-  }
-  const ball = state.ball.position
-  const threat = length(sub(mark.position, ownGoal)) < length(sub(ball, ownGoal)) + cfg.threatMargin
-  const covering = !threat && state.possession !== null && state.possession !== me.team
-  const ideal = covering ? coverPoint(ball, ownGoal, mark.position) : lanePoint(ball, mark.position)
-  const spot = between(loose, ideal, skill)
+/** Gerak ke posisi bertahan: jalan biasa untuk hemat tenaga, sprint hanya jika diminta. */
+const moveTo = (me: Player, spot: Vec, arrive: number, sprint = false): Input => {
   const toSpot = sub(spot, me.position)
-  if (length(toSpot) < cfg.arrive) return { ...NO_INPUT }
-  return { ...steer(toSpot), sprint: length(toSpot) > 1.5 }
+  if (length(toSpot) < arrive) return { ...NO_INPUT }
+  return { ...steer(toSpot), sprint }
+}
+
+/**
+ * Posisi di antara kebiasaan buruk (menempel lawan) dan posisi ideal, menurut Positioning.
+ * Lawan yang masih di depan bola tidak ditempel: bentuk tetap dipegang.
+ */
+const positioned = (me: Player, mark: Vec, ball: Vec, ownGoal: Vec, ideal: Vec) => {
+  if (Math.abs(mark.x - ownGoal.x) >= Math.abs(ball.x - ownGoal.x)) return ideal
+  const back = unit(sub(ownGoal, mark))
+  const gap = TUNING.ai.cover.looseGap
+  const loose = { x: mark.x + back.x * gap, y: mark.y + back.y * gap }
+  return between(loose, ideal, statsOf(me.attributes).coverSkill)
+}
+
+/** Satu-satunya pemain di sisi gawang: mundur ke antara bola dan gawang. */
+const lastCover = (state: MatchState, me: Player, memory: AiMemory, ownGoal: Vec): Input => {
+  const mark = markOf(state, me, memory, ownGoal)
+  const drop = dropPoint(state.ball.position, ownGoal)
+  const spot = mark ? between(mark.position, drop, statsOf(me.attributes).coverSkill) : drop
+  return moveTo(me, spot, TUNING.ai.cover.arrive, true)
+}
+
+/**
+ * Blok: dua pemain segaris di sisi gawang dari bola, jarak dijaga, bergeser mengikuti bola.
+ * Pemain di sisi lawan tanpa bola bergeser ke jalur operannya; jika lawan itu sudah di
+ * belakang garis, ia turun ke jalur tersebut.
+ */
+const block = (state: MatchState, me: Player, memory: AiMemory): Input => {
+  const cfg = TUNING.ai.block
+  const ownGoal = goalTarget(otherTeam(me.team), NO_INPUT)
+  const ball = state.ball.position
+  const inward = ownGoal.x < TUNING.pitch.length / 2 ? 1 : -1
+  const ballDepth = Math.abs(ball.x - ownGoal.x)
+  const lineDepth = Math.max(ballDepth - cfg.depth, Math.min(cfg.minLine, ballDepth * 0.5))
+  const lineX = ownGoal.x + inward * lineDepth
+  const centre = ownGoal.y + (ball.y - ownGoal.y) * cfg.shift
+
+  const mate = mateOf(state, me)
+  const upper = (player: Player, other: Player) =>
+    player.position.y < other.position.y ||
+    (player.position.y === other.position.y && state.players.indexOf(player) % 2 === 0)
+  const side = mate && !upper(me, mate) ? 1 : -1
+  const half = cfg.spacing / 2
+  const slot = {
+    x: lineX,
+    y: clamp(
+      centre + side * half,
+      side < 0 ? 1 : 1 + cfg.spacing,
+      side < 0 ? TUNING.pitch.width - 1 - cfg.spacing : TUNING.pitch.width - 1,
+    ),
+  }
+  // rekan terlewati: tinggal saya, jadi tutup garis antara bola dan gawang
+  if (isLastCover(state, me, ownGoal)) return lastCover(state, me, memory, ownGoal)
+  // sudah terlewati bola: lari kembali ke garis
+  const recover = !isGoalSide(me, ball, ownGoal)
+
+  const mark = markOf(state, me, memory, ownGoal)
+  // yang mengurus lawan tanpa bola: yang berada di sisinya
+  const nearSide =
+    mark && (!mate || (mark.position.y - (me.position.y + mate.position.y) / 2) * side >= 0)
+  if (!mark || !nearSide) return moveTo(me, slot, cfg.arrive, recover)
+
+  const markDepth = Math.abs(mark.position.x - ownGoal.x)
+  let ideal = slot
+  if (markDepth < lineDepth) {
+    ideal = lanePoint(ball, mark.position)
+  } else if (markDepth < ballDepth) {
+    // titik jalur operan pada kedalaman garis
+    const along = (ballDepth - lineDepth) / Math.max(0.1, ballDepth - markDepth)
+    const laneY = ball.y + (mark.position.y - ball.y) * Math.min(1, along)
+    ideal = { x: lineX, y: slot.y + (laneY - slot.y) * cfg.laneShade }
+  } else {
+    const laneY = ball.y + (mark.position.y - ball.y) * 0.5
+    ideal = { x: lineX, y: slot.y + (laneY - slot.y) * cfg.laneShade * 0.5 }
+  }
+  return moveTo(me, positioned(me, mark.position, ball, ownGoal, ideal), cfg.arrive, recover)
+}
+
+/**
+ * Rekan yang tidak menekan.
+ * - Rekan terlewati: mundur ke antara bola dan gawang.
+ * - Rekan menekan: diagonal, sedikit di belakang dan merapat ke tengah atau ke lawan.
+ *   Jika lawan itu sudah lebih dalam, tutup jalur operannya.
+ * - Selain itu: kembali ke blok.
+ * Positioning menentukan seberapa tepat posisi itu; rendah cenderung menempel lawan.
+ */
+const cover = (state: MatchState, me: Player, memory: AiMemory): Input => {
+  const cfg = TUNING.ai.cover
+  const ownGoal = goalTarget(otherTeam(me.team), NO_INPUT)
+  const ball = state.ball.position
+  const mark = markOf(state, me, memory, ownGoal)
+  if (!mark) return block(state, me, memory)
+
+  if (isLastCover(state, me, ownGoal)) return lastCover(state, me, memory, ownGoal)
+
+  const mate = mateOf(state, me)
+  const pressed =
+    state.possession !== null &&
+    state.possession !== me.team &&
+    mate !== undefined &&
+    (mate.state === 'press' ||
+      mate.state === 'tackle' ||
+      length(sub(ball, mate.position)) < TUNING.ai.press.mateNear)
+  if (!pressed) return block(state, me, memory)
+
+  const behind = dropPoint(ball, ownGoal, cfg.depth)
+  const toward = Math.sign(mark.position.y - ball.y) || Math.sign(ownGoal.y - ball.y) || 1
+  const diagonal = {
+    x: behind.x,
+    y: clamp(behind.y + toward * cfg.spread, 1, TUNING.pitch.width - 1),
+  }
+  const deeper = length(sub(mark.position, ownGoal)) < length(sub(diagonal, ownGoal))
+  const ideal = deeper ? lanePoint(ball, mark.position) : diagonal
+  const spot = positioned(me, mark.position, ball, ownGoal, ideal)
+  return moveTo(me, spot, cfg.arrive, length(sub(spot, me.position)) > 1.5)
 }
 
 /** Pemain berada di antara bola dan gawang sendiri. */
@@ -346,38 +418,28 @@ const isGoalSide = (player: Player, ball: Vec, ownGoal: Vec) => {
   return offset.x * toGoal.x + offset.y * toGoal.y > 0
 }
 
-/** Saatnya merebut: ada celah, bahaya, atau kesabaran habis. Selain itu tahan dulu. */
-const shouldEngage = (state: MatchState, me: Player, carrier: Player, memory: AiMemory) => {
+/** Pemicu press. Di luar itu pemain tetap di blok. */
+const shouldEngage = (state: MatchState, me: Player, carrier: Player) => {
   const cfg = TUNING.ai.press
   const ball = state.ball.position
   const gap = length(sub(ball, me.position))
   const ownGoal = goalTarget(otherTeam(me.team), NO_INPUT)
   if (length(sub(ownGoal, ball)) < cfg.dangerDistance) return true
-  if (gap > cfg.engageRange) return false
-  if (gap < cfg.reach) return true
+  // Decision rendah menerjang dari lebih jauh tanpa menunggu pemicu
+  if (gap < statsOf(me.attributes).pressReach) return true
+  if (gap > cfg.range || me.energy < cfg.minEnergy) return false
   if (length(sub(ball, carrier.position)) > cfg.looseTouch) return true
+  if (length(carrier.velocity) < cfg.stillSpeed) return true
 
   const toGoal = unit(sub(ownGoal, carrier.position))
   const aligned = Math.cos(carrier.facing) * toGoal.x + Math.sin(carrier.facing) * toGoal.y
-  if (aligned < Math.cos((cfg.backTurned * Math.PI) / 180)) return true
-
-  const supported = state.players.some(
-    (mate) =>
-      mate !== me &&
-      mate.team === me.team &&
-      isGoalSide(mate, ball, ownGoal) &&
-      length(sub(ball, mate.position)) < cfg.supportDistance,
-  )
-  // Decision tinggi lebih sabar menunggu pemicu; dengan pelapis, kesabaran separuhnya
-  const patience = statsOf(me.attributes).pressPatience * (supported ? 0.5 : 1)
-  return memory.contained >= patience
+  return aligned < Math.cos((cfg.backTurned * Math.PI) / 180)
 }
 
 const defend = (state: MatchState, me: Player, memory: AiMemory): Input => {
   const cfg = TUNING.ai
   const ball = state.ball.position
 
-  memory.containing = false
   // hanya satu yang menekan: yang terdekat, dengan keutamaan bagi yang di sisi gawang
   const myGoal = goalTarget(otherTeam(me.team), NO_INPUT)
   const nearest = closestMate(
@@ -410,18 +472,10 @@ const defend = (state: MatchState, me: Player, memory: AiMemory): Input => {
 
   const carrier = state.controller !== null ? state.players[state.controller] : undefined
   if (owns && carrier && carrier.team !== me.team) {
-    if (shouldEngage(state, me, carrier, memory)) memory.engage = cfg.press.commit
-    if (memory.engage === 0) {
-      const side = isGoalSide(me, ball, myGoal)
-      memory.containing = gap < cfg.press.engageRange
-      // sudah di posisi: bayangi sambil menunggu
-      if (side && gap < cfg.press.engageRange) return { ...NO_INPUT, defend: true }
-      const back = unit(sub(myGoal, ball))
-      const depth = TUNING.defend.shadowDistance
-      const spot = { x: ball.x + back.x * depth, y: ball.y + back.y * depth }
-      const toSpot = sub(spot, me.position)
-      return { ...steer(toSpot), sprint: length(toSpot) > 1.5 }
-    }
+    if (shouldEngage(state, me, carrier)) memory.engage = cfg.press.commit
+    // bola lolos dari jangkauan: berhenti memburu
+    else if (gap > cfg.press.range) memory.engage = 0
+    if (memory.engage === 0) return block(state, me, memory)
   }
 
   const blocked =
@@ -490,7 +544,6 @@ export const think = (state: MatchState, playerIndex: number, previous: AiMemory
     passCooldown: Math.max(0, previous.passCooldown - dt),
     shield: Math.max(0, previous.shield - dt),
     shieldCooldown: Math.max(0, previous.shieldCooldown - dt),
-    contained: previous.containing ? previous.contained + dt : 0,
     engage: Math.max(0, previous.engage - dt),
   }
 
@@ -516,7 +569,6 @@ export const think = (state: MatchState, playerIndex: number, previous: AiMemory
     }
 
     if (state.possession === me.team) {
-      memory.containing = false
       memory.engage = 0
       const carrying = state.controller !== null && state.players[state.controller] === me
       if (carrying) {

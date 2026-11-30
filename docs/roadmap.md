@@ -7,8 +7,8 @@ setengah jam pada 2 core). Atribut dasar acak (45 sampai 85) dan sama untuk kedu
 atribut dibuat 90 melawan 40 pada kedua pemain tim itu. Baris `sama` adalah pembanding tanpa
 selisih. Selisih sampai sekitar 4 poin persen masih bisa berupa kebisingan.
 
-> Tabel ini dibuat **sebelum** press, cover, balance. Simulasi penuh belum diulang; hasil kasar
-> setelahnya ada di bagian "Press, cover, balance".
+> Tabel ini dibuat **sebelum** press, cover, balance dan blok bertahan. Simulasi penuh belum
+> diulang.
 
 | Atribut (90 vs 40) | Menang | Kalah | Seri | Gol       | Menang sebelumnya |
 | ------------------ | ------ | ----- | ---- | --------- | ----------------- |
@@ -105,6 +105,26 @@ dari gawang juga membuat gol bertambah.
 
 `pnpm sim:cepat` (150 pertandingan per baris, kebisingan sekitar 8 poin) tidak menunjukkan atribut
 yang terbalik; Anticipation, Stamina, dan Dribbling tetap paling berpengaruh.
+
+## Blok bertahan
+
+200 pertandingan semua atribut acak sama, dibanding "Press, cover, balance":
+
+| Ukuran                                | Sebelum | Sesudah |
+| ------------------------------------- | ------- | ------- |
+| Lebar rata-rata antar pemain bertahan | 1,3 m   | 2,05 m  |
+| Dua pemain bertahan dalam 2 m bola    | 27%     | 18%     |
+| Penekan dalam 1,2 m dari bola         | 28%     | 20%     |
+| Waktu sprint saat bertahan            | 56%     | 36%     |
+| Tenaga rata-rata saat bertahan        | 41%     | 52%     |
+| Tekel per tim per menit               | 3,3     | 4,4     |
+| Gol per pertandingan                  | 6,6     | 4,5     |
+| Operan per menit                      | 17,8    | 15,6    |
+
+Blok penuh (tanpa press, keduanya di sisi gawang) hanya 34% waktu bertahan; saat itu lebar rata-rata
+3,1 m dan 57% waktunya selisih kedalaman di bawah 1 m. Tekel justru naik, terutama pada Decision
+rendah (7,1 melawan 2,1 pada Decision 90 melawan 40). `pnpm sim:cepat` tidak menunjukkan atribut yang
+terbalik; Vision seimbang (42% / 42%).
 
 ## Roadmap
 

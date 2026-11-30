@@ -58,7 +58,7 @@ export const statsOf = (a: Attributes) => {
     reaction: map(a.anticipation, 0.32, 0.1),
     pressureShrink: map(a.composure, 0.5, 0.05),
     pressureError: map(a.composure, degrees(14), 0),
-    pressPatience: map(a.decision, 0.4, 2.4), // detik AI menahan sebelum merebut tanpa pemicu
+    pressReach: map(a.decision, 2.1, 1), // AI merebut tanpa pemicu jika bola sedekat ini
     shootRange: map(a.decision, 8, 4.5),
     laneGap: map(a.decision, 0.35, 1.05),
     tackleRange: map(a.decision, 2.1, 1.4),

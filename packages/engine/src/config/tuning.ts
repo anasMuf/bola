@@ -92,18 +92,28 @@ export const TUNING = {
     tackleCooldown: 1.1,
     // bola yang menjauh lebih cepat dari ini sulit dijangkau: tunggu terbuka
     tackleBallSpeed: 3,
-    // penekan menahan (membayangi) dulu, baru merebut saat ada pemicu
+    // bentuk dasar tanpa bola: dua pemain segaris di sisi gawang dari bola
+    block: {
+      depth: 2.6, // jarak garis dari bola ke arah gawang sendiri
+      spacing: 3.4, // lebar antar pemain
+      shift: 0.7, // bagian pergeseran blok mengikuti sisi bola
+      minLine: 4, // garis tidak mundur melewati jarak ini dari gawang sendiri
+      laneShade: 0.7, // sejauh ini pemain di sisi lawan bergeser ke jalur operan
+      arrive: 0.35, // sudah di posisi jika sedekat ini
+    },
+    // press: hanya satu pemain, hanya saat ada pemicu
     press: {
-      engageRange: 2.6, // pemicu hanya berlaku sedekat ini dengan bola
-      reach: 1.1, // bola sedekat ini langsung diambil
+      range: 3.4, // pemicu hanya berlaku sedekat ini dengan bola
+      stillSpeed: 1, // pembawa selambat ini (m/s) dianggap berhenti dan bisa ditekan
       looseTouch: 1.15, // jarak bola dari pembawa yang dianggap sentuhan lepas
       backTurned: 100, // derajat pembawa berpaling dari gawang yang diserangnya
+      minEnergy: 0.35, // terlalu lelah untuk press, kecuali bahaya atau bola sudah dekat
       dangerDistance: 5.5, // bola sedekat ini ke gawang sendiri harus ditutup
-      supportDistance: 4, // pelapis sedekat ini membuat penekan lebih berani
       commit: 0.8, // detik tetap merebut setelah terpicu
       goalSideBonus: 1.5, // meter keutamaan menjadi penekan bagi yang di sisi gawang
+      mateNear: 1.6, // rekan sedekat ini dengan bola dianggap sedang menekan
     },
-    // penjaga tanpa bola: titik di jalur antara bola dan lawan yang dijaga
+    // pelapis saat rekan menekan atau sudah terlewati
     cover: {
       looseGap: 1.2, // penjaga buruk berdiri sedekat ini di sisi gawang lawan
       laneShare: 0.45, // bagian jalur diukur dari lawan yang dijaga
@@ -111,10 +121,8 @@ export const TUNING = {
       maxFromMark: 3,
       minFromBall: 1.5, // tidak ikut menumpuk di pembawa bola
       dropDepth: 1.8, // saat penekan terlewati: jarak dari bola ke arah gawang sendiri
-      coverDepth: 2.8, // cover: di belakang penekan, sejauh ini dari bola
-      coverShift: 0.3, // cover bergeser ke samping, sebagian ke arah lawan yang dijaga
-      coverShiftMax: 1.2,
-      threatMargin: 1, // lawan tanpa bola dianggap berbahaya jika hampir sedekat bola ke gawang
+      depth: 2.2, // diagonal: sedalam ini di belakang bola
+      spread: 1.6, // diagonal: sejauh ini ke samping, ke arah tengah atau lawan
       arrive: 0.3, // sudah di posisi jika sedekat ini
     },
     passCooldown: 1.2,

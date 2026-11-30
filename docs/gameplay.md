@@ -59,15 +59,18 @@ Tombol yang tidak berlaku diredupkan di layar.
 - **Rekan satu tim** tidak merebut bola dari pembawa yang masih menjangkaunya.
 - **Gerak tanpa bola AI**: rekan pembawa bola mencari titik untuk menerima operan. Off the ball
   tinggi sangat menghindari lawan di jalur operan; rendah hanya bergerak ke depan.
-- **Press AI**: hanya satu pemain menekan. Ia membayangi dulu dan baru merebut saat ada pemicu:
-  sentuhan lepas, pembawa membelakangi gawang yang diserangnya, pembawa terlalu dekat, bola dekat
-  gawang sendiri, atau kesabaran habis. Decision tinggi lebih sabar; dengan pelapis di belakang,
-  kesabaran separuhnya.
-- **Cover dan balance AI**: pemain kedua melapisi di belakang penekan (cover) jika lawan tanpa bola
-  tidak mengancam, atau menutup jalur operan ke lawan itu (balance) jika mengancam. Positioning
-  tinggi tepat di posisi; rendah cenderung menempel lawan di sisi gawang.
-- **Pelapis AI**: jika rekan yang menekan sudah terlewati, penjaga mundur ke antara bola dan
-  gawang sendiri. Positioning tinggi mundur penuh; rendah tetap dekat lawan yang dijaga.
+- **Blok AI**: tanpa pemicu, kedua pemain bertahan segaris di sisi gawang dari bola (2,6 m, jarak
+  antar pemain 3,4 m), bergeser mengikuti sisi bola dan berjalan tanpa sprint. Sprint hanya untuk
+  kembali setelah terlewati. Pemain di sisi lawan tanpa bola bergeser ke jalur operannya, dan turun
+  jika lawan itu sudah di belakang garis.
+- **Press AI**: hanya satu pemain, saat ada pemicu: sentuhan lepas, pembawa membelakangi gawang yang
+  diserangnya, atau pembawa berhenti, dengan tenaga cukup. Bola dekat gawang sendiri selalu ditekan.
+  Decision rendah juga menerjang dari lebih jauh tanpa pemicu. Bola lolos dari jangkauan: kembali ke
+  blok.
+- **Cover AI**: saat rekan menekan, pemain kedua diagonal di belakangnya. Positioning tinggi tepat di
+  posisi; rendah cenderung menempel lawan yang berada di sisi gawang dari bola.
+- **Pelapis AI**: jika rekan sudah terlewati, pemain tersisa mundur ke antara bola dan gawang
+  sendiri. Positioning tinggi mundur penuh; rendah tetap dekat lawan yang dijaga.
 - **Lindungi bola**: lambat, tetapi badan lebih berat dan membelakangi lawan yang disadari.
 - **Tekel**: badan diputar ke bola dulu jika perlu, lalu menerjang. Gagal berarti ada jeda.
   Tidak berhasil jika badan lawan mana pun menghalangi bola.
