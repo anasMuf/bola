@@ -10,6 +10,7 @@ import { lineupAtom } from '../store/attributes'
 const LABEL: Record<AttributeKey, string> = {
   dribbling: 'Dribbling',
   firstTouch: 'First touch',
+  passing: 'Passing',
   shooting: 'Shooting',
   tackling: 'Tackling',
   speed: 'Speed',

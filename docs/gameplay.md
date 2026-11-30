@@ -39,7 +39,7 @@ Tombol yang tidak berlaku diredupkan di layar.
 - **Tembakan**: otomatis mengarah ke gawang. Arah tombol dibaca saat tombol tembak dilepas.
   Makin membelakangi gawang, makin lama berbalik dan makin lemah tembakannya.
 - **Operan**: melepas bola ke rekan terbaik. Arah tombol membiaskan pilihan. Vision menentukan
-  jangkauan, ketepatan menilai jalur, dan akurasi operan. Tombol yang sudah
+  jangkauan dan ketepatan menilai jalur; Passing menentukan akurasi dan kecepatan bola. Tombol yang sudah
   ditahan sebelum menguasai bola tidak dihitung; tekan ulang untuk mengoper.
 - **Memotong operan**: bola operan yang meluncur hanya bisa diambil lawan yang berada sangat dekat
   dengan lintasannya (0,7 m). Operan berakhir saat dikuasai, membentur badan, atau melambat.

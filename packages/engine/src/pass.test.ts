@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createAttributes, createMatch, NO_INPUT, step } from './index'
+import { createMatch, NO_INPUT, step } from './index'
 import { laneClearance, passTarget, tryPass } from './systems/pass'
 
 /** Home 0 memegang bola, rekan di depan, lawan jauh. */
@@ -40,13 +40,13 @@ describe('operan', () => {
     expect(down).toBe(state.players[2])
   })
 
-  it('Vision rendah membuat operan lebih melenceng', () => {
-    const error = (vision: number) => {
+  it('Passing rendah membuat operan lebih melenceng', () => {
+    const error = (passing: number) => {
       let total = 0
       for (let seed = 1; seed <= 40; seed++) {
         const state = setup()
         state.seed = seed * 7919
-        state.players[0].attributes = createAttributes(vision)
+        state.players[0].attributes.passing = passing
         const target = state.players[1].position
         const ball = state.ball.position
         const expected = Math.atan2(target.y - ball.y, target.x - ball.x)
@@ -57,6 +57,26 @@ describe('operan', () => {
       return total / 40
     }
     expect(error(40)).toBeGreaterThan(error(90) * 1.5)
+  })
+
+  it('Passing tinggi mengirim bola lebih cepat', () => {
+    const speed = (passing: number) => {
+      const state = setup()
+      state.players[0].attributes.passing = passing
+      tryPass(state, state.players[0], NO_INPUT)
+      return Math.hypot(state.ball.velocity.x, state.ball.velocity.y)
+    }
+    expect(speed(90)).toBeGreaterThan(speed(40) * 1.1)
+  })
+
+  it('Vision tidak mengubah arah dan kecepatan operan', () => {
+    const velocity = (vision: number) => {
+      const state = setup()
+      state.players[0].attributes.vision = vision
+      tryPass(state, state.players[0], NO_INPUT)
+      return state.ball.velocity
+    }
+    expect(velocity(40)).toEqual(velocity(90))
   })
 
   it('Vision tinggi menolak jalur yang akan dipotong lawan yang bergerak', () => {

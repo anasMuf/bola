@@ -9,33 +9,36 @@ selisih. Selisih sampai sekitar 4 poin persen masih bisa berupa kebisingan.
 
 | Atribut (90 vs 40) | Menang | Kalah | Seri | Gol       | Menang sebelumnya |
 | ------------------ | ------ | ----- | ---- | --------- | ----------------- |
-| sama               | 45%    | 41%   | 14%  | 3913-3846 | 43%               |
-| anticipation       | 71%    | 21%   | 9%   | 5583-2391 | 68%               |
-| stamina            | 68%    | 23%   | 9%   | 5069-2766 | 66%               |
-| dribbling          | 67%    | 25%   | 8%   | 5484-2629 | 68%               |
-| speed              | 64%    | 29%   | 7%   | 5135-3001 | 61%               |
-| shooting           | 63%    | 26%   | 11%  | 4798-2769 | 64%               |
-| firstTouch         | 60%    | 31%   | 10%  | 4653-2891 | 63%               |
-| agility            | 60%    | 29%   | 11%  | 4913-2933 | 63%               |
-| acceleration       | 59%    | 32%   | 9%   | 4794-3247 | 58%               |
-| tackling           | 57%    | 31%   | 12%  | 4744-3029 | 58%               |
-| decision           | 56%    | 33%   | 11%  | 4346-3436 | 53%               |
-| strength           | 55%    | 33%   | 12%  | 4597-3136 | 56%               |
-| composure          | 52%    | 35%   | 13%  | 4361-3290 | 55%               |
-| positioning        | 51%    | 39%   | 11%  | 4303-3545 | 45%               |
-| vision             | 48%    | 38%   | 14%  | 4263-3482 | 51%               |
+| sama               | 41%    | 46%   | 14%  | 3678-3894 | 45%               |
+| anticipation       | 72%    | 20%   | 9%   | 5492-2399 | 71%               |
+| stamina            | 68%    | 23%   | 9%   | 4924-2709 | 68%               |
+| dribbling          | 67%    | 24%   | 9%   | 5347-2536 | 67%               |
+| acceleration       | 64%    | 29%   | 8%   | 4924-2985 | 59%               |
+| speed              | 63%    | 29%   | 8%   | 4867-3008 | 64%               |
+| agility            | 61%    | 29%   | 10%  | 4668-2995 | 60%               |
+| firstTouch         | 60%    | 30%   | 11%  | 4670-2785 | 60%               |
+| shooting           | 60%    | 28%   | 12%  | 4467-2837 | 63%               |
+| strength           | 57%    | 33%   | 11%  | 4578-3114 | 55%               |
+| tackling           | 54%    | 33%   | 13%  | 4351-3224 | 57%               |
+| decision           | 54%    | 34%   | 12%  | 4122-3548 | 56%               |
+| composure          | 52%    | 33%   | 15%  | 4183-3369 | 52%               |
+| positioning        | 50%    | 40%   | 10%  | 4150-3389 | 51%               |
+| passing            | 47%    | 41%   | 11%  | 3902-3698 | belum ada         |
+| vision             | 44%    | 43%   | 12%  | 3815-3700 | 48%               |
 
 Cara membacanya:
 
-- Kolom "sebelumnya" adalah hasil sebelum penjaga bisa mundur menjadi pelapis.
-- **Positioning kini terasa**: 51% menang, 39% kalah (sebelumnya 45% dan 45%), selisih gol +758.
-  Pembanding `sama` pada putaran ini 45% dan 41%, selisih gol +67.
-- Vision: 48% menang, 38% kalah, selisih gol +781. Persentase menangnya turun dari 51%, masih
-  dalam rentang kebisingan.
+- Kolom "sebelumnya" adalah hasil sebelum Passing dipisah dari Vision.
+- Pembanding `sama` pada putaran ini 41% menang, 46% kalah (selisih gol -216). Bandingkan baris
+  lain dengan angka itu.
+- **Passing masih lemah**: 47% menang, 41% kalah, selisih gol +204.
+- **Vision kembali lemah** setelah akurasi operan pindah ke Passing: 44% menang, 43% kalah,
+  selisih gol +115 (sebelumnya +781).
+- Positioning bertahan di 50% menang, 40% kalah.
 - Paling berpengaruh: Anticipation, Stamina, Dribbling.
-- Gol sekitar 7,8 per pertandingan (sebelumnya 8,2).
-- Uji sebelum memilih cara ini: mengantisipasi gerak lawan yang dijaga dan memotong operan tidak
-  memberi hasil yang jelas, sehingga tidak dipakai.
+- Uji terpisah Passing (1.000 pertandingan): hanya akurasi 45,8% vs 42,0% menang, hanya kecepatan
+  44,6% vs 42,6%. Operan sampai hampir tidak berubah. Dugaan (belum dibuktikan): penerima
+  menjemput bola yang melenceng, sehingga galat arah jarang menggagalkan operan.
 - Pembanding yang tidak persis 50:50 adalah kebisingan; uji 2.000 pertandingan tim identik
   sebelumnya tidak menunjukkan bias sisi yang berarti.
 - Simulasi ini mengukur AI, bukan pemain manusia.

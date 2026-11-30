@@ -95,5 +95,4 @@ apps/web/src
 
 Lihat `docs/roadmap.md` dan `docs/2v2.md`. Tahap 2v2 sedang berjalan: aturan dasar, data model
 4 pemain, operan + Vision, dan koordinasi AI rekan sudah masuk. Berikutnya: ganti pemain,
-HUD, lalu pass keseimbangan (Anticipation paling dominan; operan sampai turun sejak penjaga menutup
-jalur).
+HUD, lalu pass keseimbangan (Anticipation paling dominan; Passing dan Vision masih lemah).

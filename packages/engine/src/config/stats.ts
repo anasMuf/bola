@@ -39,6 +39,8 @@ export const statsOf = (a: Attributes) => {
     touchBounce: map(a.firstTouch, 0.7, 0.25),
     touchLock: map(a.firstTouch, 0.3, 0.08),
     shotError: shotSpread(a.shooting),
+    passError: map(a.passing, degrees(28), 0), // galat arah operan
+    passPace: map(a.passing, 0.85, 1.1), // pengali kecepatan operan
     footRadius: map(a.tackling, 0.22, 0.42),
     missStun: map(a.tackling, 0.8, 0.42),
     pressTime: map(a.tackling, 0.45, 0.14), // lama menempel sampai bola direbut
@@ -50,7 +52,6 @@ export const statsOf = (a: Attributes) => {
     passRange: map(a.vision, 8, 12), // jarak operan yang masih terlihat
     coverSkill: map(a.positioning, 0, 1), // AI: 0 menempel lawan, 1 tepat di jalur dan melapisi
     passForesight: map(a.vision, 0, 1), // seberapa gerak lawan diperhitungkan saat menilai jalur
-    passError: map(a.vision, degrees(28), 0), // galat arah operan
     awarenessRadius: map(a.anticipation, 3, 9),
     reaction: map(a.anticipation, 0.32, 0.1),
     pressureShrink: map(a.composure, 0.5, 0.05),

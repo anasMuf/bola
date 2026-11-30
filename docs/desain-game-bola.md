@@ -11,15 +11,15 @@
 
 - Prototipe 2v2 arena latihan (dalam pengembangan): gerak, dribble, tembak, operan, tekel,
   bayangi, press, lindungi bola, awareness, stamina, out, kickoff, pause, dan AI per pemain.
-- 14 atribut: Dribbling, First touch, Shooting, Tackling, Speed, Acceleration, Agility,
+- 15 atribut: Dribbling, First touch, Passing, Shooting, Tackling, Speed, Acceleration, Agility,
   Strength, Stamina, Anticipation, Positioning (hanya AI), Vision, Composure, Decision (hanya AI).
 - Demo lama (masih 1v1): https://claude.ai/artifact/HHqzrkYzGKaZ5ZX4oWynAt
 - Repo: https://github.com/anasMuf/bola
 
 ## Temuan simulasi
 
-Lihat `docs/roadmap.md`. Ringkasnya: sekitar 13 operan per menit (77% sampai), Positioning dan
-Vision sudah terasa pada selisih 90 vs 40, dan Anticipation paling berpengaruh.
+Lihat `docs/roadmap.md`. Ringkasnya: sekitar 13 operan per menit (77% sampai). Anticipation paling
+berpengaruh, Positioning terasa sedang, sedangkan Passing dan Vision masih lemah.
 
 ## Roadmap
 
