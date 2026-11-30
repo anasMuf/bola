@@ -22,7 +22,7 @@ memakai seed yang bisa diulang.
 | Mental   | Off the ball | Hanya AI: rekan tanpa bola mencari jalur terbuka; rendah tidak memperhitungkan lawan    |
 | Mental   | Vision       | Sudut pandang dan jangkauan operan lebih luas, gerak lawan diperhitungkan saat mengoper |
 | Mental   | Composure    | Awareness dan akurasi tidak banyak turun saat ditekan                                   |
-| Mental   | Decision     | Hanya AI: jarak tembak, celah tembak, waktu tekel, hemat tenaga                         |
+| Mental   | Decision     | Hanya AI: jarak tembak, celah tembak, kesabaran menekan, waktu tekel, hemat tenaga      |
 
 Untuk pemain manusia, **Decision, Positioning, dan Off the ball tidak berpengaruh**: keputusan dan posisi ada di
 tangan pemain. Semuanya tetap berlaku pada lawan dan rekan yang digerakkan AI.

@@ -1,5 +1,5 @@
 /**
- * Simulasi keseimbangan: AI lawan AI, 1000 pertandingan 1 menit per baris.
+ * Simulasi keseimbangan: AI lawan AI, 1000 pertandingan 1 menit per baris (150 pada mode cepat).
  * Tiap pertandingan memakai atribut dasar acak (45-85) yang sama untuk kedua tim,
  * lalu satu atribut dibuat 90 melawan 40. Posisi awal juga diacak.
  * Kolom tabel: atribut, menang, kalah, seri, gol, operan per menit dan
@@ -18,8 +18,9 @@ import {
 
 // engine tidak memuat tipe DOM/Node
 declare const console: { log(message: string): void }
+declare const process: { env: Record<string, string | undefined> }
 
-export const MATCHES = 1000
+export const MATCHES = Number(process.env.SIM_MATCHES ?? 1000)
 const DT = 1 / 60
 
 const play = (name: string, seed: number) => {

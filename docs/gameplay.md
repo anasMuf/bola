@@ -59,9 +59,13 @@ Tombol yang tidak berlaku diredupkan di layar.
 - **Rekan satu tim** tidak merebut bola dari pembawa yang masih menjangkaunya.
 - **Gerak tanpa bola AI**: rekan pembawa bola mencari titik untuk menerima operan. Off the ball
   tinggi sangat menghindari lawan di jalur operan; rendah hanya bergerak ke depan.
-- **Penjagaan AI**: rekan yang tidak menekan bola mengawasi lawan tanpa bola. Positioning tinggi:
-  berdiri di jalur operan, 1,5 sampai 3 m dari lawan itu. Positioning rendah: menempel di sisi
-  gawang.
+- **Press AI**: hanya satu pemain menekan. Ia membayangi dulu dan baru merebut saat ada pemicu:
+  sentuhan lepas, pembawa membelakangi gawang yang diserangnya, pembawa terlalu dekat, bola dekat
+  gawang sendiri, atau kesabaran habis. Decision tinggi lebih sabar; dengan pelapis di belakang,
+  kesabaran separuhnya.
+- **Cover dan balance AI**: pemain kedua melapisi di belakang penekan (cover) jika lawan tanpa bola
+  tidak mengancam, atau menutup jalur operan ke lawan itu (balance) jika mengancam. Positioning
+  tinggi tepat di posisi; rendah cenderung menempel lawan di sisi gawang.
 - **Pelapis AI**: jika rekan yang menekan sudah terlewati, penjaga mundur ke antara bola dan
   gawang sendiri. Positioning tinggi mundur penuh; rendah tetap dekat lawan yang dijaga.
 - **Lindungi bola**: lambat, tetapi badan lebih berat dan membelakangi lawan yang disadari.

@@ -24,6 +24,7 @@ pnpm dev
 | `pnpm lint` / `pnpm format` | Biome                                            |
 | `pnpm build`                | Build web                                        |
 | `pnpm sim`                  | Simulasi keseimbangan atribut (sekitar 30 menit) |
+| `pnpm sim:cepat`            | Simulasi cepat, hasil kasar (beberapa menit)     |
 
 Pre-commit (Husky) menjalankan Biome pada berkas yang di-stage, lalu typecheck.
 

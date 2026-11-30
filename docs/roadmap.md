@@ -7,6 +7,9 @@ setengah jam pada 2 core). Atribut dasar acak (45 sampai 85) dan sama untuk kedu
 atribut dibuat 90 melawan 40 pada kedua pemain tim itu. Baris `sama` adalah pembanding tanpa
 selisih. Selisih sampai sekitar 4 poin persen masih bisa berupa kebisingan.
 
+> Tabel ini dibuat **sebelum** press, cover, balance. Simulasi penuh belum diulang; hasil kasar
+> setelahnya ada di bagian "Press, cover, balance".
+
 | Atribut (90 vs 40) | Menang | Kalah | Seri | Gol       | Menang sebelumnya |
 | ------------------ | ------ | ----- | ---- | --------- | ----------------- |
 | sama               | 44%    | 43%   | 13%  | 3655-3691 | 45%               |
@@ -86,6 +89,22 @@ termasuk pelapis):
 Waktu di jalur tidak naik walau penjaga mengincar jalur. Dugaan (belum dibuktikan): rekan pembawa
 bergeser mencari jalur terbuka lebih cepat daripada penjaga mengikutinya. Penjaga yang lebih jauh
 dari gawang juga membuat gol bertambah.
+
+## Press, cover, balance
+
+200 pertandingan semua atribut acak sama, sebelum dan sesudah:
+
+| Ukuran                                  | Sebelum | Sesudah |
+| --------------------------------------- | ------- | ------- |
+| Waktu bertahan dengan press atau tekel  | 23%     | 18%     |
+| Tekel per tim per menit                 | 4,8     | 3,3     |
+| Tekel per menit, Decision 90 / 40       | 3,2/6,0 | 2,1/4,0 |
+| Dua pemain bertahan dalam 2 m dari bola | 21%     | 26%     |
+| Gol per pertandingan                    | 7,4     | 6,6     |
+| Operan per menit                        | 15,6    | 17,8    |
+
+`pnpm sim:cepat` (150 pertandingan per baris, kebisingan sekitar 8 poin) tidak menunjukkan atribut
+yang terbalik; Anticipation, Stamina, dan Dribbling tetap paling berpengaruh.
 
 ## Roadmap
 

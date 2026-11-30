@@ -19,15 +19,16 @@ dibutuhkan agent agar tidak menebak.
 
 ## Perintah
 
-| Perintah         | Fungsi                                   |
-| ---------------- | ---------------------------------------- |
-| `pnpm dev`       | Jalankan game                            |
-| `pnpm test`      | Tes engine (Vitest)                      |
-| `pnpm typecheck` | `tsc` semua paket                        |
-| `pnpm lint`      | `biome check .`                          |
-| `pnpm format`    | `biome check --write .`                  |
-| `pnpm build`     | Build web                                |
-| `pnpm sim`       | Simulasi keseimbangan (sekitar 30 menit) |
+| Perintah         | Fungsi                                       |
+| ---------------- | -------------------------------------------- |
+| `pnpm dev`       | Jalankan game                                |
+| `pnpm test`      | Tes engine (Vitest)                          |
+| `pnpm typecheck` | `tsc` semua paket                            |
+| `pnpm lint`      | `biome check .`                              |
+| `pnpm format`    | `biome check --write .`                      |
+| `pnpm build`     | Build web                                    |
+| `pnpm sim`       | Simulasi keseimbangan (sekitar 30 menit)     |
+| `pnpm sim:cepat` | Simulasi cepat, hasil kasar (beberapa menit) |
 
 Paket tunggal: `pnpm --filter @bola/engine test`, `pnpm --filter @bola/web typecheck`.
 
@@ -88,7 +89,8 @@ apps/web/src
 - Jangan menurunkan tes/`typecheck`/`lint` demi "hijau".
 - **Jangan melakukan `git commit` atau `git push` otomatis.** Tunggu instruksi eksplisit dari
   pengguna sebelum membuat commit, push, merge, atau membuat branch baru.
-- Setelah mengubah keseimbangan angka, jalankan `pnpm sim` dan perbarui
+- Setelah mengubah keseimbangan angka, pakai tes skenario dan `pnpm sim:cepat`. Simulasi penuh
+  `pnpm sim` (sekitar 30 menit) hanya jika pengguna memintanya; setelah itu perbarui
   `docs/roadmap.md` bila hasilnya berubah.
 
 ## Masalah yang sedang dibuka

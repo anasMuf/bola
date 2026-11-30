@@ -199,7 +199,8 @@ describe('AI', () => {
     state.players[2].position = { x: 9, y: 6 }
     state.ball.position = { x: 8.3, y: 6 }
     state.players[0].position = { x: 9.8, y: 6.6 }
-    state.players[1].position = { x: 6, y: 9.5 }
+    // mulai di sisi lawan yang dijaga agar tidak melintasi bola dan menjadi penekan
+    state.players[1].position = { x: 5, y: 2.5 }
     state.players[1].attributes.positioning = positioning
     state.players[3].position = { x: 7, y: 2 }
     let memory = createAiMemory()
@@ -244,5 +245,76 @@ describe('AI', () => {
   it('Off the ball tinggi membuka jalur operan, rendah tidak peduli lawan', () => {
     expect(supporting(99)).toBeGreaterThan(1.5)
     expect(supporting(1)).toBeLessThan(1.2)
+  })
+
+  /** Away membawa bola ke arah gawang home (kiri); home 0 menekan dari sisi gawang. */
+  const pressing = (facing = Math.PI, ballX = 11.3) => {
+    const state = createMatch()
+    state.possession = 'away'
+    state.controller = 2
+    state.players[2].position = { x: 12, y: 6 }
+    state.players[2].facing = facing
+    state.ball.position = { x: ballX, y: 6 }
+    state.players[0].position = { x: ballX - 1.8, y: 6 }
+    state.players[1].position = { x: 3, y: 2 }
+    state.players[3].position = { x: 15, y: 9 }
+    return state
+  }
+
+  it('penekan menahan dulu saat tidak ada pemicu', () => {
+    const { input } = think(pressing(), 0, createAiMemory(), DT)
+    expect(input.defend).toBe(true)
+    expect(input.sprint || input.tackle).toBe(false)
+  })
+
+  it.each([
+    ['sentuhan lepas', pressing(Math.PI, 10.6)],
+    ['pembawa membelakangi gawang', pressing(0)],
+  ])('penekan merebut saat %s', (_, state) => {
+    const { input } = think(state, 0, createAiMemory(), DT)
+    expect(input.sprint || input.tackle).toBe(true)
+  })
+
+  it('Decision rendah lebih cepat kehilangan kesabaran', () => {
+    const waiting = (decision: number) => {
+      const state = pressing()
+      state.players[0].attributes.decision = decision
+      let memory = createAiMemory()
+      for (let i = 0; i < 300; i++) {
+        const result = think(state, 0, memory, DT)
+        memory = result.memory
+        if (result.input.sprint || result.input.tackle) return i * DT
+      }
+      return 5
+    }
+    expect(waiting(1)).toBeLessThan(0.8)
+    expect(waiting(99)).toBeGreaterThan(1.5)
+  })
+
+  /** Home 1 sebagai pemain kedua; `markX` posisi lawan tanpa bola. */
+  const second = (markX: number) => {
+    let state = pressing()
+    state.players[1].position = { x: 6, y: 9 }
+    state.players[1].attributes.positioning = 99
+    state.players[3].position = { x: markX, y: 9.5 }
+    let memory = createAiMemory()
+    for (let i = 0; i < 180; i++) {
+      const result = think(state, 1, memory, DT)
+      memory = result.memory
+      state = step(state, [NO_INPUT, result.input, NO_INPUT, NO_INPUT], DT)
+    }
+    const [, me, , mark] = state.players
+    return {
+      offGoalLine: distanceToSegment(me.position, state.ball.position, { x: 0, y: 6 }),
+      offLane: distanceToSegment(me.position, state.ball.position, mark.position),
+    }
+  }
+
+  it('pemain kedua cover jika lawan lain tidak mengancam, balance jika mengancam', () => {
+    const cover = second(16)
+    const balance = second(7)
+    expect(cover.offGoalLine).toBeLessThan(1.8)
+    expect(balance.offLane).toBeLessThan(0.7)
+    expect(balance.offGoalLine).toBeGreaterThan(cover.offGoalLine)
   })
 })
