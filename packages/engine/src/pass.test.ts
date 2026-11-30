@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createMatch, NO_INPUT, step } from './index'
+import { chooseController } from './systems/action'
 import { laneClearance, passTarget, tryPass } from './systems/pass'
 
 /** Home 0 memegang bola, rekan di depan, lawan jauh. */
@@ -99,6 +100,19 @@ describe('operan', () => {
     for (const foresight of [0, 1]) {
       expect(laneClearance({ x: 8, y: 6 }, { x: 13, y: 6 }, rival, foresight)).toBeCloseTo(0.2)
     }
+  })
+
+  it('operan meluncur yang melenceng 1 m tidak bisa diambil rekan', () => {
+    const receiver = (offset: number) => {
+      const state = setup()
+      state.controller = null
+      state.possession = null
+      state.passTeam = 'home'
+      state.ball.position = { x: 12, y: 7 - offset }
+      return chooseController(state)?.slot ?? null
+    }
+    expect(receiver(1)).toBeNull()
+    expect(receiver(0.5)).toBe(1)
   })
 
   it('tidak mengoper saat tidak menguasai bola', () => {

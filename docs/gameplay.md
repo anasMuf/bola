@@ -41,8 +41,9 @@ Tombol yang tidak berlaku diredupkan di layar.
 - **Operan**: melepas bola ke rekan terbaik. Arah tombol membiaskan pilihan. Vision menentukan
   jangkauan dan ketepatan menilai jalur; Passing menentukan akurasi dan kecepatan bola. Tombol yang sudah
   ditahan sebelum menguasai bola tidak dihitung; tekan ulang untuk mengoper.
-- **Memotong operan**: bola operan yang meluncur hanya bisa diambil lawan yang berada sangat dekat
-  dengan lintasannya (0,7 m). Operan berakhir saat dikuasai, membentur badan, atau melambat.
+- **Menerima dan memotong operan**: bola operan yang meluncur hanya bisa diambil pemain, kawan
+  maupun lawan, yang berada sangat dekat dengan lintasannya (0,7 m). Operan yang melenceng harus
+  dijemput. Operan berakhir saat dikuasai, membentur badan, atau melambat.
 - **Bola keluar**: bola kembali ke tengah untuk tim yang tidak terakhir menyentuh, termasuk lewat
   pantulan badan. Selama menunggu, lawan ditahan 1,5 m dari bola.
 - **Rekan satu tim** tidak merebut bola dari pembawa yang masih menjangkaunya.

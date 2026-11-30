@@ -92,9 +92,8 @@ export const chooseController = (match: MatchState): Player | null => {
       // saat bertahan, bola lawan hanya bisa diambil lewat press
       const defending = player.state === 'shadow' || player.state === 'press'
       if (defending && possession && possession !== player.team) return []
-      // operan yang meluncur hanya bisa dipotong lawan yang benar-benar di jalurnya
-      const intercepting = passTeam !== null && player.team !== passTeam
-      const reach = intercepting ? Math.min(cfg.reach, TUNING.pass.interceptReach) : cfg.reach
+      // operan yang meluncur hanya bisa diambil yang benar-benar di jalurnya, kawan maupun lawan
+      const reach = passTeam === null ? cfg.reach : Math.min(cfg.reach, TUNING.pass.flightReach)
       const gap = distance(player, ball)
       if (gap > reach) return []
       const score =

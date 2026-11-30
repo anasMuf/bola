@@ -18,8 +18,8 @@
 
 ## Temuan simulasi
 
-Lihat `docs/roadmap.md`. Ringkasnya: sekitar 13 operan per menit (77% sampai). Anticipation paling
-berpengaruh, Positioning terasa sedang, sedangkan Passing dan Vision masih lemah.
+Lihat `docs/roadmap.md`. Ringkasnya: sekitar 16 operan per menit. Anticipation paling berpengaruh,
+sedangkan Passing, Positioning, dan Vision masih lemah.
 
 ## Roadmap
 

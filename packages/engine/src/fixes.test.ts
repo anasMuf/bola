@@ -111,6 +111,8 @@ describe('operan meluncur', () => {
     const state = place([6.7, 6], [[6, 6], [12, 6], rival, [18, 11]])
     state.controller = 0
     state.possession = 'home'
+    // operan tanpa galat: penerima di tes ini diam, tidak menjemput bola
+    state.players[0].attributes.passing = 99
     return run(state, [{ ...NO_INPUT, pass: true }, NO_INPUT, NO_INPUT, NO_INPUT], 1)
   }
 

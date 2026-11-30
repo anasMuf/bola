@@ -9,45 +9,58 @@ selisih. Selisih sampai sekitar 4 poin persen masih bisa berupa kebisingan.
 
 | Atribut (90 vs 40) | Menang | Kalah | Seri | Gol       | Menang sebelumnya |
 | ------------------ | ------ | ----- | ---- | --------- | ----------------- |
-| sama               | 41%    | 46%   | 14%  | 3678-3894 | 45%               |
-| anticipation       | 72%    | 20%   | 9%   | 5492-2399 | 71%               |
-| stamina            | 68%    | 23%   | 9%   | 4924-2709 | 68%               |
-| dribbling          | 67%    | 24%   | 9%   | 5347-2536 | 67%               |
-| acceleration       | 64%    | 29%   | 8%   | 4924-2985 | 59%               |
-| speed              | 63%    | 29%   | 8%   | 4867-3008 | 64%               |
-| agility            | 61%    | 29%   | 10%  | 4668-2995 | 60%               |
-| firstTouch         | 60%    | 30%   | 11%  | 4670-2785 | 60%               |
-| shooting           | 60%    | 28%   | 12%  | 4467-2837 | 63%               |
-| strength           | 57%    | 33%   | 11%  | 4578-3114 | 55%               |
-| tackling           | 54%    | 33%   | 13%  | 4351-3224 | 57%               |
-| decision           | 54%    | 34%   | 12%  | 4122-3548 | 56%               |
-| composure          | 52%    | 33%   | 15%  | 4183-3369 | 52%               |
-| positioning        | 50%    | 40%   | 10%  | 4150-3389 | 51%               |
-| passing            | 47%    | 41%   | 11%  | 3902-3698 | belum ada         |
-| vision             | 44%    | 43%   | 12%  | 3815-3700 | 48%               |
+| sama               | 45%    | 42%   | 13%  | 3735-3707 | 41%               |
+| anticipation       | 72%    | 21%   | 7%   | 5438-2231 | 72%               |
+| stamina            | 66%    | 23%   | 11%  | 4656-2720 | 68%               |
+| shooting           | 64%    | 26%   | 11%  | 4581-2662 | 60%               |
+| dribbling          | 63%    | 28%   | 10%  | 4710-2783 | 67%               |
+| speed              | 61%    | 28%   | 11%  | 4650-2898 | 63%               |
+| acceleration       | 61%    | 29%   | 11%  | 4550-3009 | 64%               |
+| agility            | 60%    | 28%   | 12%  | 4558-2891 | 61%               |
+| decision           | 56%    | 34%   | 10%  | 4114-3439 | 54%               |
+| firstTouch         | 55%    | 33%   | 12%  | 4281-2972 | 60%               |
+| tackling           | 55%    | 33%   | 12%  | 4271-3176 | 54%               |
+| strength           | 55%    | 32%   | 14%  | 4420-3103 | 57%               |
+| composure          | 53%    | 36%   | 11%  | 4115-3314 | 52%               |
+| passing            | 48%    | 39%   | 14%  | 4104-3382 | 47%               |
+| positioning        | 47%    | 42%   | 11%  | 3941-3428 | 50%               |
+| vision             | 47%    | 42%   | 11%  | 3927-3587 | 44%               |
 
 Cara membacanya:
 
-- Kolom "sebelumnya" adalah hasil sebelum Passing dipisah dari Vision.
-- Pembanding `sama` pada putaran ini 41% menang, 46% kalah (selisih gol -216). Bandingkan baris
-  lain dengan angka itu.
-- **Passing masih lemah**: 47% menang, 41% kalah, selisih gol +204.
-- **Vision kembali lemah** setelah akurasi operan pindah ke Passing: 44% menang, 43% kalah,
-  selisih gol +115 (sebelumnya +781).
-- Positioning bertahan di 50% menang, 40% kalah.
-- Paling berpengaruh: Anticipation, Stamina, Dribbling.
-- Uji terpisah Passing (1.000 pertandingan): hanya akurasi 45,8% vs 42,0% menang, hanya kecepatan
-  44,6% vs 42,6%. Operan sampai hampir tidak berubah. Dugaan (belum dibuktikan): penerima
-  menjemput bola yang melenceng, sehingga galat arah jarang menggagalkan operan.
+- Kolom "sebelumnya" adalah hasil sebelum rekan harus menjemput operan yang melenceng.
+- Pembanding `sama` pada putaran ini 45% menang, 42% kalah (selisih gol +28). Putaran sebelumnya
+  41% dan 46% (selisih gol -216).
+- **Passing sedikit lebih terasa**: 48% menang, 39% kalah, selisih gol +722 (sebelumnya +204).
+- **Vision masih lemah**: 47% menang, 42% kalah, selisih gol +340 (sebelumnya +115).
+- Positioning: 47% menang, 42% kalah, selisih gol +513 (sebelumnya +761).
+- Paling berpengaruh: Anticipation, Stamina, Shooting, Dribbling.
 - Pembanding yang tidak persis 50:50 adalah kebisingan; uji 2.000 pertandingan tim identik
   sebelumnya tidak menunjukkan bias sisi yang berarti.
 - Simulasi ini mengukur AI, bukan pemain manusia.
 - AI sangat deterministik, sehingga atribut dasar dan posisi awal diacak.
 
+## Jangkauan menerima operan
+
+Sebelumnya rekan bisa mengambil operan yang meluncur dari jarak 1,25 sampai 1,5 m, padahal operan
+AI rata-rata hanya sekitar 2 m, sehingga operan yang melenceng tetap sampai. Sekarang jangkauannya
+0,7 m, sama dengan lawan (`TUNING.pass.flightReach`).
+
+Uji terpisah 1.000 pertandingan, Passing 90 vs 40 pada seed yang sama:
+
+| Jangkauan rekan | Menang | Kalah |
+| --------------- | ------ | ----- |
+| 1,25 - 1,5 m    | 44,6%  | 41,5% |
+| 0,7 m (dipakai) | 48,7%  | 38,7% |
+| 0,55 m          | 54,2%  | 33,3% |
+
+0,55 m paling berpengaruh, tetapi tidak dipakai: hampir harus menyentuh badan dan rekan menjadi
+lebih sulit menerima daripada lawan memotong.
+
 ## Operan dan penjagaan AI
 
-Pada simulasi di atas terjadi sekitar 13 operan per menit, 77% sampai ke rekan (sebelum penjaga
-menutup jalur sekitar 17 dan 81%).
+Pada simulasi di atas terjadi sekitar 16 operan per menit. Sebanyak 72% dikuasai lagi oleh tim
+pengumpan; angka ini termasuk pengumpan yang memungut bolanya sendiri.
 
 - Rekan tanpa bola mencari titik dengan jalur paling terbuka.
 - Lawan dianggap menutup jalur jika diperkirakan lewat dalam 0,75 m dari jalur.

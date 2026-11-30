@@ -53,7 +53,7 @@ export const TUNING = {
     speedFactor: 1.4, // kecepatan operan per meter jarak
     lead: 0.25, // detik perkiraan gerak penerima
     cooldown: 0.3, // jeda sebelum bisa mengontrol bola lagi
-    interceptReach: 0.7, // jangkauan lawan untuk memotong operan yang meluncur
+    flightReach: 0.7, // jangkauan siapa pun untuk menerima atau memotong operan yang meluncur
     flightEndSpeed: 2.5, // di bawah kecepatan ini operan menjadi bola lepas biasa
     safeGap: 0.75, // jarak minimal lawan dari jalur agar operan dianggap layak
     minDistance: 1.2, // rekan sedekat ini tidak dioper
