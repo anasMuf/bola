@@ -1,5 +1,5 @@
 /**
- * Simulasi keseimbangan: AI lawan AI, 1000 pertandingan 1 menit per baris (150 pada mode cepat).
+ * Simulasi keseimbangan: AI lawan AI, 1000 pertandingan 1 menit per baris (120 pada mode cepat).
  * Tiap pertandingan memakai atribut dasar acak (45-85) yang sama untuk kedua tim,
  * lalu satu atribut dibuat 90 melawan 40. Posisi awal juga diacak.
  * Kolom tabel: atribut, menang, kalah, seri, gol, operan per menit dan

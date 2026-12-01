@@ -1,6 +1,7 @@
 export type Vec = { x: number; y: number }
 
-export const length = (v: Vec) => Math.hypot(v.x, v.y)
+// Math.sqrt jauh lebih cepat daripada Math.hypot, dan angka di lapangan tidak akan meluap
+export const length = (v: Vec) => Math.sqrt(v.x * v.x + v.y * v.y)
 export const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
 export const lerp = (min: number, max: number, t: number) => min + (max - min) * t
 export const fromAngle = (angle: number): Vec => ({ x: Math.cos(angle), y: Math.sin(angle) })

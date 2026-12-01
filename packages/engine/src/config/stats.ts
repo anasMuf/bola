@@ -1,4 +1,4 @@
-import type { Attributes } from '../entities/attributes'
+import { type Attributes, createAttributes } from '../entities/attributes'
 import { clamp, lerp } from '../math'
 
 const degrees = (value: number) => (value * Math.PI) / 180
@@ -16,7 +16,7 @@ const shotSpread = (shooting: number) => {
  * Pemetaan atribut ke angka permainan: [nilai pada atribut 1, nilai pada atribut 99].
  * Atribut sekitar 65 kira-kira sama dengan rasa prototipe sebelum ada atribut.
  */
-export const statsOf = (a: Attributes) => {
+const computeStats = (a: Attributes) => {
   const map = (attribute: number, low: number, high: number) =>
     lerp(low, high, clamp((attribute - 1) / 98, 0, 1))
 
@@ -65,4 +65,21 @@ export const statsOf = (a: Attributes) => {
     staminaReserve: map(a.decision, 0.02, 0.3), // AI berhenti sprint di bawah tenaga ini
     tacklesBlindly: a.decision < 40, // tetap menekel walau terhalang badan
   }
+}
+
+type Cached = { values: number[]; stats: ReturnType<typeof computeStats> }
+
+const KEYS = Object.keys(createAttributes()) as (keyof Attributes)[]
+const cache = new WeakMap<Attributes, Cached>()
+
+/**
+ * Hasil `computeStats` disimpan per objek atribut karena dipanggil berkali-kali tiap frame.
+ * Dihitung ulang jika ada nilai atribut yang berubah.
+ */
+export const statsOf = (a: Attributes): Readonly<Cached['stats']> => {
+  const hit = cache.get(a)
+  if (hit && KEYS.every((key, index) => a[key] === hit.values[index])) return hit.stats
+  const stats = computeStats(a)
+  cache.set(a, { values: KEYS.map((key) => a[key]), stats })
+  return stats
 }
