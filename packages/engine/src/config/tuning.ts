@@ -128,10 +128,40 @@ export const TUNING = {
     passCooldown: 1.2,
     passSettle: 0.5, // detik membawa bola sebelum mengoper tanpa tekanan
     passAdvance: 2, // rekan semaju ini (meter) layak dioper walau tidak ditekan
-    // titik yang dipertimbangkan rekan tanpa bola, relatif terhadap bola ke arah gawang
-    supportAhead: [-2, 0, 2, 4],
-    supportSide: [-4, -2.5, 2.5, 4],
-    supportMinGap: 2.5, // jarak minimal dari bola
+    // rekan tanpa bola saat tim menyerang
+    support: {
+      step: 1, // jarak antar titik calon
+      // near/far: jarak ke bola; back/ahead: posisi relatif bola ke arah gawang lawan
+      range: {
+        datang: { near: 2.5, far: 4.5, back: -3.5, ahead: 1.5 },
+        tunggu: { near: 3.5, far: 8, back: -2, ahead: 5 },
+        lari: { near: 3, far: 6.5, back: 0, ahead: 6 },
+      },
+      pressed: 2.6, // lawan sedekat ini ke pembawa bola: datang membantu
+      runSpace: 3, // lari hanya jika lawan sejauh ini dari pembawa
+      facingForward: 0.5, // seberapa lurus pembawa menghadap depan sebelum rekan lari
+      marked: 1, // lawan sedekat ini dari saya: lakukan tipuan dulu
+      feintTime: 0.45,
+      feintReach: 2,
+      feintPause: 3,
+      // bobot hal yang dibaca saat menilai titik; dikalikan kemampuan Off the ball
+      weight: { lane: 3, path: 1.5, lead: 0.8, hidden: 1.5, behind: 1, crowding: 1.5 },
+      crowdGap: 3, // sedekat ini dari pembawa (atau posisinya sebentar lagi) dianggap menumpuk
+      crowdWeight: 8,
+      lookAhead: 0.8, // detik perkiraan gerak pembawa
+      advanceWeight: 0.4,
+      advanceNear: 0.1,
+      travelWeight: 0.9, // bobot jarak yang harus ditempuh
+      keepWeight: 0.6, // bobot tetap pada tujuan sebelumnya
+      behindLine: 0.5, // harus lebih dalam sekian dari lawan paling belakang
+      blindAngle: 100, // derajat dari arah bola yang dianggap di luar pandangan lawan
+      dribbleLane: 1.2, // jangan berdiri sedekat ini dari jalur pembawa ke gawang
+      blockedLane: 0.6, // jalur operan ke titik tujuan sesempit ini: ganti rencana
+      detour: 1.6,
+      clearance: 1.1, // memutar jika bola atau lawan sedekat ini dari rute
+      hurry: 1.5, // datang sambil sprint jika masih sejauh ini
+      arrive: 0.4,
+    },
     shieldTime: 0.6,
     shieldCooldown: 1.5,
   },

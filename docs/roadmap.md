@@ -126,6 +126,29 @@ Blok penuh (tanpa press, keduanya di sisi gawang) hanya 34% waktu bertahan; saat
 rendah (7,1 melawan 2,1 pada Decision 90 melawan 40). `pnpm sim:cepat` tidak menunjukkan atribut yang
 terbalik; Vision seimbang (42% / 42%).
 
+## Mencari ruang
+
+150 pertandingan AI semua atribut acak sama, dibanding sesudah blok bertahan:
+
+| Ukuran                                 | Sebelum | Sesudah |
+| -------------------------------------- | ------- | ------- |
+| Waktu rekan punya jalur operan terbuka | 38%     | 44%     |
+| Rekan ditempel lawan dalam 1,5 m       | 42%     | 24%     |
+| Jarak rata-rata rekan ke bola          | 2,8 m   | 3,9 m   |
+| Rekan berada di belakang garis lawan   | 21%     | 7%      |
+| Waktu rekan sprint                     | 58%     | 40%     |
+| Operan sampai                          | 78%     | 84%     |
+| Operan per menit                       | 15,4    | 19,0    |
+| Gol per pertandingan                   | 4,6     | 3,5     |
+
+Masalah terbuka:
+
+- **Off the ball 90 melawan 40 tidak menguntungkan** (`sim:cepat` 41% / 44%, sebelumnya 48% / 34%).
+  Percobaan hingga 600 pertandingan dengan berbagai bobot tidak membaliknya. Dugaan belum terbukti:
+  tanpa through ball, ruang yang ditemukan belum bisa diubah menjadi peluang.
+- Decision menjadi seimbang (39% / 38%, sebelumnya 51% / 33%).
+- Lari ke belakang garis jarang berhasil sampai ada operan ke ruang kosong.
+
 ## Roadmap
 
 | Tahap         | Isi                                                                         | Status              |

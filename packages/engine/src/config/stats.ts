@@ -52,6 +52,7 @@ const computeStats = (a: Attributes) => {
     passRange: map(a.vision, 8, 12), // jarak operan yang masih terlihat
     // AI tanpa bola: seberapa lawan diperhitungkan saat mencari ruang (1 pada atribut 65)
     spaceRead: (clamp(a.offTheBall - 1, 0, 98) / 64) ** 3,
+    planHold: map(a.decision, 1.6, 0.7), // detik rekan tanpa bola memegang satu rencana
     coverSkill: map(a.positioning, 0, 1), // AI: 0 menempel lawan, 1 tepat di jalur dan melapisi
     passForesight: map(a.vision, 0, 1), // seberapa gerak lawan diperhitungkan saat menilai jalur
     awarenessRadius: map(a.anticipation, 3, 9),

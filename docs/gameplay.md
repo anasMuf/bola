@@ -57,8 +57,13 @@ Tombol yang tidak berlaku diredupkan di layar.
 - **Bola keluar**: bola kembali ke tengah untuk tim yang tidak terakhir menyentuh, termasuk lewat
   pantulan badan. Selama menunggu, lawan ditahan 1,5 m dari bola.
 - **Rekan satu tim** tidak merebut bola dari pembawa yang masih menjangkaunya.
-- **Gerak tanpa bola AI**: rekan pembawa bola mencari titik untuk menerima operan. Off the ball
-  tinggi sangat menghindari lawan di jalur operan; rendah hanya bergerak ke depan.
+- **Gerak tanpa bola AI**: rekan pembawa bola memilih titik ruang (jalur operan, keunggulan atas
+  lawan, di luar pandangan atau di belakang garis, tidak menutupi jalur dribel), lalu bergerak sesuai
+  situasi: **datang** mendekat saat pembawa ditekan, **menunggu** tanpa sprint saat pembawa punya
+  waktu, **lari** ke belakang garis saat pembawa bebas dan menghadap depan, atau **menipu** dengan
+  menjauh dulu saat dijaga dekat. Rencana dipegang sebentar (diatur Decision). Off the ball
+  menentukan seberapa besar lawan diperhitungkan. Rekan juga sadar kalau pembawa bola (atau posisinya sebentar lagi) terlalu dekat: ia
+  mengganti tujuan ke ruang lain. Kesadaran ini tidak bergantung pada Off the ball.
 - **Blok AI**: tanpa pemicu, kedua pemain bertahan segaris di sisi gawang dari bola (2,6 m, jarak
   antar pemain 3,4 m), bergeser mengikuti sisi bola dan berjalan tanpa sprint. Sprint hanya untuk
   kembali setelah terlewati. Pemain di sisi lawan tanpa bola bergeser ke jalur operannya, dan turun

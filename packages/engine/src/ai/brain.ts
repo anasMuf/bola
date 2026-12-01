@@ -7,6 +7,8 @@ import { clamp, distanceToSegment, length, type Vec } from '../math'
 import { goalTarget } from '../systems/aim'
 import { isAware } from '../systems/awareness'
 import { passTarget } from '../systems/pass'
+import { steer, sub, unit } from './shared'
+import { followPlan, planSupport, type SupportPlan } from './support'
 
 export type AiMemory = {
   input: Input // keputusan terakhir, dipakai sampai keputusan berikutnya
@@ -19,6 +21,7 @@ export type AiMemory = {
   shield: number
   shieldCooldown: number
   engage: number // sisa waktu tetap merebut setelah terpicu
+  plan: SupportPlan | null // rencana gerak tanpa bola saat tim menyerang
   seen: (Vec | null)[] // posisi tiap lawan yang terakhir disadari, diindeks seperti `players`
 }
 
@@ -33,20 +36,9 @@ export const createAiMemory = (): AiMemory => ({
   shield: 0,
   shieldCooldown: 0,
   engage: 0,
+  plan: null,
   seen: [null, null, null, null],
 })
-
-const sub = (a: Vec, b: Vec): Vec => ({ x: a.x - b.x, y: a.y - b.y })
-const unit = (v: Vec): Vec => {
-  const size = length(v) || 1
-  return { x: v.x / size, y: v.y / size }
-}
-
-/** Ubah arah bebas menjadi kombinasi 8 arah, sama seperti pemain manusia. */
-const steer = (direction: Vec): Input => {
-  const { x, y } = unit(direction)
-  return { ...NO_INPUT, left: x < -0.38, right: x > 0.38, up: y < -0.38, down: y > 0.38 }
-}
 
 type Known = { player: Player; position: Vec }
 
@@ -141,51 +133,11 @@ const attack = (state: MatchState, me: Player, memory: AiMemory): Input => {
   return { ...steer(forward), sprint: gap > 3 || ahead < 0 }
 }
 
-/**
- * Nilai sebuah titik untuk menunggu operan: jalur terbuka, longgar, maju, dan dekat dicapai.
- * Off the ball menentukan seberapa besar bobot lawan (jalur dan kelonggaran).
- */
-const spotScore = (spot: Vec, me: Player, ball: Vec, forward: Vec, rivals: Known[]) => {
-  const { spaceRead } = statsOf(me.attributes)
-  let lane = Number.POSITIVE_INFINITY
-  let space = Number.POSITIVE_INFINITY
-  for (const { position } of rivals) {
-    lane = Math.min(lane, distanceToSegment(position, ball, spot))
-    space = Math.min(space, length(sub(position, spot)))
-  }
-  const toSpot = sub(spot, ball)
-  const advance = toSpot.x * forward.x + toSpot.y * forward.y
-  return (
-    (Math.min(lane, 2) * 3 + Math.min(space, 4) * 0.8) * spaceRead +
-    advance * 0.4 -
-    length(sub(spot, me.position)) * 0.35
-  )
-}
-
-/** Rekan tanpa bola: cari titik dengan jalur operan paling terbuka. */
+/** Rekan tanpa bola: pegang rencana ruang, lalu bergerak sesuai niatnya. */
 const support = (state: MatchState, me: Player, memory: AiMemory): Input => {
-  const cfg = TUNING.ai
-  const goal = goalTarget(me.team, NO_INPUT)
-  const ball = state.ball.position
-  const forward = unit(sub(goal, ball))
-  const rivals = knownOpponents(state, me, memory)
-
-  let best: { spot: Vec; score: number } | null = null
-  for (const ahead of cfg.supportAhead) {
-    for (const side of cfg.supportSide) {
-      const spot = {
-        x: clamp(ball.x + forward.x * ahead - forward.y * side, 1, TUNING.pitch.length - 1),
-        y: clamp(ball.y + forward.y * ahead + forward.x * side, 1, TUNING.pitch.width - 1),
-      }
-      if (length(sub(spot, ball)) < cfg.supportMinGap) continue
-      const score = spotScore(spot, me, ball, forward, rivals)
-      if (!best || score > best.score) best = { spot, score }
-    }
-  }
-  if (!best) return { ...NO_INPUT }
-  const toSpot = sub(best.spot, me.position)
-  if (length(toSpot) < 0.35) return { ...NO_INPUT }
-  return { ...steer(toSpot), sprint: length(toSpot) > 2 }
+  const rivals = knownOpponents(state, me, memory).map((entry) => entry.position)
+  memory.plan = planSupport(state, me, rivals, memory.plan)
+  return memory.plan ? followPlan(state, me, rivals, memory.plan) : { ...NO_INPUT }
 }
 
 const chaseBall = (state: MatchState, me: Player): Input => {
@@ -545,6 +497,11 @@ export const think = (state: MatchState, playerIndex: number, previous: AiMemory
     shield: Math.max(0, previous.shield - dt),
     shieldCooldown: Math.max(0, previous.shieldCooldown - dt),
     engage: Math.max(0, previous.engage - dt),
+    plan: previous.plan && {
+      ...previous.plan,
+      time: previous.plan.time - dt,
+      feintWait: previous.plan.feintWait - dt,
+    },
   }
 
   const me = state.players[playerIndex]
@@ -568,9 +525,11 @@ export const think = (state: MatchState, playerIndex: number, previous: AiMemory
         memory.seen[index] = { ...rival.position }
     }
 
+    const carrying = state.controller !== null && state.players[state.controller] === me
+    if (state.possession !== me.team || carrying) memory.plan = null
+
     if (state.possession === me.team) {
       memory.engage = 0
-      const carrying = state.controller !== null && state.players[state.controller] === me
       if (carrying) {
         memory.input = attack(state, me, memory)
       } else if (state.controller === null) {
