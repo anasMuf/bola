@@ -22,11 +22,48 @@ const direction = (input: Input): Vec => ({
 const passSpeed = (distance: number, pace: number) =>
   clamp(distance * TUNING.pass.speedFactor, TUNING.pass.minSpeed, TUNING.pass.maxSpeed) * pace
 
-/** Titik di depan penerima, sesuai geraknya. */
-const leadPoint = (mate: Player): Vec => ({
-  x: mate.position.x + mate.velocity.x * TUNING.pass.lead,
-  y: mate.position.y + mate.velocity.y * TUNING.pass.lead,
-})
+/** Rekan sedang berlari ke gawang lawan sehingga operan ke ruang di depannya masuk akal. */
+export const isRunningForward = (mate: Player, passer: Player) => {
+  const goal = goalTarget(passer.team, NO_INPUT)
+  const toGoal = unit({ x: goal.x - mate.position.x, y: goal.y - mate.position.y })
+  return mate.velocity.x * toGoal.x + mate.velocity.y * toGoal.y > TUNING.pass.throughSpeed
+}
+
+/**
+ * Titik sasaran operan. Dengan tombol through ball, penerima yang sedang berlari ke gawang
+ * lawan dibidik ke ruang di depannya, bukan ke kakinya; seberapa jauh ke depan bergantung pada Vision pengumpan, yang rendah
+ * hanya mengincar kaki penerima sehingga bola tertinggal.
+ */
+export const aimPoint = (mate: Player, passer: Player, through = false): Vec => {
+  const running = through && isRunningForward(mate, passer)
+  const sight = statsOf(passer.attributes).passForesight
+  const lead = running
+    ? TUNING.pass.lead + (TUNING.pass.throughLead - TUNING.pass.lead) * sight
+    : TUNING.pass.lead
+  return {
+    x: clamp(mate.position.x + mate.velocity.x * lead, 0.5, TUNING.pitch.length - 0.5),
+    y: clamp(mate.position.y + mate.velocity.y * lead, 0.5, TUNING.pitch.width - 0.5),
+  }
+}
+
+/** Jalur melewati di antara dua lawan: ada lawan di kedua sisinya dan tidak ada yang memotong. */
+const splitsDefenders = (ball: Vec, aim: Vec, rivals: Player[]) => {
+  const heading = unit({ x: aim.x - ball.x, y: aim.y - ball.y })
+  const total = length({ x: aim.x - ball.x, y: aim.y - ball.y })
+  let left = false
+  let right = false
+  for (const rival of rivals) {
+    const dx = rival.position.x - ball.x
+    const dy = rival.position.y - ball.y
+    const along = dx * heading.x + dy * heading.y
+    if (along < 0 || along > total) continue
+    const side = dx * heading.y - dy * heading.x
+    if (Math.abs(side) > TUNING.pass.splitReach) continue
+    if (side > 0) left = true
+    else right = true
+  }
+  return left && right
+}
 
 /**
  * Jarak terdekat lawan ke jalur bola. `foresight` 0 hanya melihat posisi lawan sekarang,
@@ -70,7 +107,7 @@ export const passTarget = (match: MatchState, player: Player, input: Input): Pla
     const distance = length(toMate)
     if (distance < TUNING.pass.minDistance || distance > stats.passRange) continue
 
-    const aim = leadPoint(mate)
+    const aim = aimPoint(mate, player, input.through)
     let lane = Number.POSITIVE_INFINITY
     for (const rival of rivals) {
       lane = Math.min(lane, laneClearance(ball, aim, rival, stats.passForesight, stats.passPace))
@@ -88,7 +125,13 @@ export const passTarget = (match: MatchState, player: Player, input: Input): Pla
         length({ x: mate.position.x - rival.position.x, y: mate.position.y - rival.position.y }),
       )
     }
+    // operan ke ruang di depan penerima yang menembus dua lawan: hanya terlihat oleh Vision tinggi
+    const through =
+      input.through && length({ x: aim.x - mate.position.x, y: aim.y - mate.position.y }) > 1
+    const split = through && splitsDefenders(ball, aim, rivals) ? TUNING.pass.splitBonus : 0
     const score =
+      (through ? TUNING.pass.throughBonus * stats.passForesight : 0) +
+      split * stats.passForesight +
       Math.min(lane, 6) * 1.4 +
       forwardness * 2.4 +
       alignment * 2.6 +
@@ -115,8 +158,8 @@ export const tryPass = (match: MatchState, player: Player, input: Input): boolea
   if (!target) return false
 
   const stats = statsOf(player.attributes)
-  const aimPoint = leadPoint(target)
-  const toAim = { x: aimPoint.x - ball.position.x, y: aimPoint.y - ball.position.y }
+  const aimAt = aimPoint(target, player, input.through)
+  const toAim = { x: aimAt.x - ball.position.x, y: aimAt.y - ball.position.y }
   const angle = Math.atan2(toAim.y, toAim.x) + nextNoise(match) * stats.passError
   const aim = fromAngle(angle)
   const distance = length(toAim)

@@ -55,6 +55,11 @@ export const TUNING = {
     cooldown: 0.3, // jeda sebelum bisa mengontrol bola lagi
     flightReach: 0.7, // jangkauan siapa pun untuk menerima atau memotong operan yang meluncur
     flightEndSpeed: 2.5, // di bawah kecepatan ini operan menjadi bola lepas biasa
+    throughSpeed: 2.5, // penerima secepat ini ke gawang lawan dianggap berlari
+    throughLead: 0.9, // detik ke depan yang dibidik saat Vision penuh
+    throughBonus: 2.5,
+    splitReach: 3,
+    splitBonus: 1.5,
     safeGap: 0.75, // jarak minimal lawan dari jalur agar operan dianggap layak
     minDistance: 1.2, // rekan sedekat ini tidak dioper
   },

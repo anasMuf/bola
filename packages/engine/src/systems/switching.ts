@@ -7,7 +7,7 @@ import type { Team } from '../entities/player'
 import type { Input } from '../input'
 
 /** Tombol aksi yang, jika masih ditahan saat pindah pemain, harus ditekan ulang. */
-const LATCHABLE = ['pass', 'shoot', 'tackle'] as const
+const LATCHABLE = ['pass', 'through', 'shoot', 'tackle'] as const
 
 export type Control = {
   index: number // indeks pemain yang dikendalikan dalam `players`

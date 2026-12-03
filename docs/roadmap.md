@@ -149,6 +149,24 @@ Masalah terbuka:
 - Decision menjadi seimbang (39% / 38%, sebelumnya 51% / 33%).
 - Lari ke belakang garis jarang berhasil sampai ada operan ke ruang kosong.
 
+## Through ball
+
+`pnpm sim:cepat` dan 450 pertandingan per baris (kebisingan sekitar 4 poin):
+
+| Atribut (90 vs 40) | Sebelum | Sesudah          |
+| ------------------ | ------- | ---------------- |
+| passing            | 40/33   | 48/31            |
+| vision             | 49/33   | 42/35            |
+| offTheBall         | 41/44   | 35/42            |
+| decision           | 39/38   | 35/45 (terbalik) |
+
+- **Passing** kini terasa (operan ke ruang butuh ketepatan).
+- **Vision** belum terasa; selisihnya masih di dalam kebisingan.
+- **Decision terbalik.** Mematikan semua efek Decision pada AI justru menghasilkan 43/38, jadi
+  Decision saat ini netral sampai merugikan. `laneGap` tinggi (hanya menembak saat jalur sangat
+  longgar) paling merugikan. Perlu dirancang ulang.
+- Simulasi cepat sempat 62 detik di satu run; biasanya 40 detik.
+
 ## Roadmap
 
 | Tahap         | Isi                                                                         | Status              |

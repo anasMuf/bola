@@ -9,6 +9,7 @@ export type Input = {
   shield: boolean
   defend: boolean
   pass: boolean
+  through: boolean // operan ke ruang di depan rekan yang berlari
 }
 
 export const NO_INPUT: Readonly<Input> = {
@@ -22,4 +23,5 @@ export const NO_INPUT: Readonly<Input> = {
   shield: false,
   defend: false,
   pass: false,
+  through: false,
 }

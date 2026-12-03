@@ -1,4 +1,5 @@
 import {
+  aimPoint,
   createAiMemory,
   createControl,
   createMatch,
@@ -145,7 +146,9 @@ export const useMatchLoop = (
         const from = state.players[index]
         if (!from || state.controller !== index) return []
         const to = passTarget(state, from, input)
-        return to ? [{ from: from.position, to: to.position }] : []
+        return to
+          ? [{ from: from.position, to: input.through ? aimPoint(to, from, true) : to.position }]
+          : []
       })
       draw(ctx, state, width / VIEW.width, {
         controlled: humans.map((human) => human.index),

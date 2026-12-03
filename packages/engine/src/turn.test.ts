@@ -13,6 +13,7 @@ const none: Input = {
   shield: false,
   defend: false,
   pass: false,
+  through: false,
 }
 type Keys = Partial<Input>
 

@@ -103,12 +103,13 @@ export const step = (
     if (isBusy(player)) continue
     if (phaseOf(state, player.team) === 'attack') {
       // operan hanya sekali per tekan; bola yang dilepas tidak ikut ditembak
-      const passed = input.pass && !player.passHeld && tryPass(state, player, input)
-      player.passHeld = input.pass
+      const wants = input.pass || input.through
+      const passed = wants && !player.passHeld && tryPass(state, player, input)
+      player.passHeld = wants
       if (!passed) shoot(state, player, opponent, input, dt)
     } else {
       // tombol yang sudah ditahan sebelum menguasai bola tidak dihitung sebagai operan baru
-      player.passHeld = input.pass
+      player.passHeld = input.pass || input.through
       player.charging = false
       player.charge = 0
       player.pending = null

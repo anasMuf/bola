@@ -6,7 +6,7 @@ import { type Input, NO_INPUT } from '../input'
 import { clamp, distanceToSegment, length, type Vec } from '../math'
 import { goalTarget } from '../systems/aim'
 import { isAware } from '../systems/awareness'
-import { passTarget } from '../systems/pass'
+import { isRunningForward, passTarget } from '../systems/pass'
 import { steer, sub, unit } from './shared'
 import { followPlan, planSupport, type SupportPlan } from './support'
 
@@ -105,14 +105,17 @@ const attack = (state: MatchState, me: Player, memory: AiMemory): Input => {
 
   // oper saat ditekan, atau saat rekan lebih maju
   if (memory.passCooldown === 0) {
-    const target = passTarget(state, me, NO_INPUT)
+    // rekan yang berlari ke depan dioper ke ruang (through ball), selain itu ke kaki
+    const runner = passTarget(state, me, { ...NO_INPUT, through: true })
+    const through = runner !== null && isRunningForward(runner, me)
+    const target = through ? runner : passTarget(state, me, NO_INPUT)
     if (target) {
       const toTarget = sub(target.position, me.position)
       const advance = toTarget.x * forward.x + toTarget.y * forward.y
       const settled = memory.held >= cfg.passSettle
       if (gap < cfg.pressure || (settled && advance > cfg.passAdvance)) {
         memory.passCooldown = cfg.passCooldown
-        return { ...steer(toTarget), pass: true }
+        return { ...steer(toTarget), pass: !through, through }
       }
     }
   }

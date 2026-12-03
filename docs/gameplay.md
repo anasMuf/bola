@@ -27,6 +27,7 @@ dan 2). Manusia mengendalikan satu pemain per tim; rekannya digerakkan AI.
 | Tekel                    | A                | P         | bertahan atau bola lepas                                           |
 | Operan                   | S                | ;         | menyerang                                                          |
 | Bidik operan             | S + arah         | ; + arah  | menyerang                                                          |
+| Through ball             | W                | Y         | menyerang (operan ke ruang di depan rekan yang berlari)            |
 | Bayangi                  | S                | ;         | bertahan atau bola lepas                                           |
 | Press                    | S + E            | ; + U     | bertahan atau bola lepas (merebut hanya dari lawan yang menguasai) |
 | Ganti pemain             | Q                | H         | selalu                                                             |
@@ -64,6 +65,10 @@ Tombol yang tidak berlaku diredupkan di layar.
   menjauh dulu saat dijaga dekat. Rencana dipegang sebentar (diatur Decision). Off the ball
   menentukan seberapa besar lawan diperhitungkan. Rekan juga sadar kalau pembawa bola (atau posisinya sebentar lagi) terlalu dekat: ia
   mengganti tujuan ke ruang lain. Kesadaran ini tidak bergantung pada Off the ball.
+- **Through ball** (tombol W / Y): jika rekan berlari ke gawang lawan, bola dibidik ke ruang di
+  depannya, bukan ke kakinya. Operan biasa (S) tetap ke kaki. AI memilih sendiri. Vision tinggi membidik cukup jauh dan mengenali jalur yang menembus di antara
+  dua lawan; Vision rendah tetap membidik dekat kaki sehingga bola tertinggal. Passing menentukan
+  seberapa akurat bolanya sampai.
 - **Blok AI**: tanpa pemicu, kedua pemain bertahan segaris di sisi gawang dari bola (2,6 m, jarak
   antar pemain 3,4 m), bergeser mengikuti sisi bola dan berjalan tanpa sprint. Sprint hanya untuk
   kembali setelah terlewati. Pemain di sisi lawan tanpa bola bergeser ke jalur operannya, dan turun
