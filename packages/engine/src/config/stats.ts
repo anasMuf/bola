@@ -59,9 +59,11 @@ const computeStats = (a: Attributes) => {
     reaction: map(a.anticipation, 0.32, 0.1),
     pressureShrink: map(a.composure, 0.5, 0.05),
     pressureError: map(a.composure, degrees(14), 0),
-    pressReach: map(a.decision, 2.1, 1), // AI merebut tanpa pemicu jika bola sedekat ini
-    shootRange: map(a.decision, 8, 4.5),
-    laneGap: map(a.decision, 0.35, 1.05),
+    // Decision tinggi membaca peluang: berani menembak dari jauh dan lewat celah sempit, serta
+    // menutup bola dari lebih jauh. Rendah ragu-ragu. (Arah sebaliknya terbukti merugikan.)
+    pressReach: map(a.decision, 1, 2.1), // AI merebut tanpa pemicu jika bola sedekat ini
+    shootRange: map(a.decision, 4.5, 8),
+    laneGap: map(a.decision, 1.05, 0.35),
     tackleRange: map(a.decision, 2.1, 1.4),
     staminaReserve: map(a.decision, 0.02, 0.3), // AI berhenti sprint di bawah tenaga ini
     tacklesBlindly: a.decision < 40, // tetap menekel walau terhalang badan

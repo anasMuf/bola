@@ -3,6 +3,7 @@ import { TUNING } from '../config/tuning'
 import type { Ball } from '../entities/ball'
 import type { MatchState } from '../entities/match'
 import type { PendingShot, Player } from '../entities/player'
+import type { EventLog } from '../events'
 import type { Input } from '../input'
 import { fromAngle, length, lerp, rotateTowards } from '../math'
 import { aimOffset, goalTarget, shotCost } from './aim'
@@ -13,17 +14,32 @@ import { nextNoise } from './rng'
 const distance = (player: Player, ball: Ball) =>
   length({ x: ball.position.x - player.position.x, y: ball.position.y - player.position.y })
 
-const kick = (match: MatchState, player: Player, opponent: Player, shot: PendingShot) => {
+const kick = (
+  match: MatchState,
+  player: Player,
+  opponent: Player,
+  shot: PendingShot,
+  log?: EventLog,
+) => {
   const { ball } = match
   if (distance(player, ball) > TUNING.shot.reach) return
   const stats = statsOf(player.attributes)
   // Shooting menentukan melencengnya, Composure menambahnya saat ditekan
   const spread = stats.shotError + stats.pressureError * pressureOn(player, opponent.position)
-  const angle =
-    Math.atan2(shot.target.y - ball.position.y, shot.target.x - ball.position.x) +
-    nextNoise(match) * spread
+  const ideal = Math.atan2(shot.target.y - ball.position.y, shot.target.x - ball.position.x)
+  const angle = ideal + nextNoise(match) * spread
   const aim = fromAngle(angle)
+  const from = { ...ball.position }
   ball.velocity = { x: aim.x * shot.speed, y: aim.y * shot.speed }
+  log?.push({
+    type: 'tembak',
+    by: match.players.indexOf(player),
+    from,
+    velocity: { ...ball.velocity },
+    ideal,
+    actual: angle,
+    pressure: pressureOn(player, opponent.position),
+  })
   player.touchCooldown = 0.35
   match.lastTouch = player.team
   releaseBall(match)
@@ -36,6 +52,7 @@ export const shoot = (
   opponent: Player,
   input: Input,
   dt: number,
+  log?: EventLog,
 ) => {
   const cfg = TUNING.shot
   const { pending } = player
@@ -45,7 +62,7 @@ export const shoot = (
     player.facing += offset * Math.min(1, dt / pending.timeLeft)
     pending.timeLeft -= dt
     if (pending.timeLeft > 0) return
-    kick(match, player, opponent, pending)
+    kick(match, player, opponent, pending, log)
     player.pending = null
     return
   }
@@ -64,7 +81,7 @@ export const shoot = (
     const timeLeft = delay * statsOf(player.attributes).turnTimeScale
     const shot = { target, speed, timeLeft }
     if (timeLeft > 0) player.pending = shot
-    else kick(match, player, opponent, shot)
+    else kick(match, player, opponent, shot, log)
   }
   player.charging = false
   player.charge = 0

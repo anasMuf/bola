@@ -1,6 +1,7 @@
 import { TUNING } from './config/tuning'
 import { cloneMatch, kickoff, type Lineup, type MatchState } from './entities/match'
 import { isBusy, otherTeam, type Player } from './entities/player'
+import type { EventLog } from './events'
 import { type Input, NO_INPUT } from './input'
 import { length } from './math'
 import { chooseController, dribble, shoot } from './systems/action'
@@ -43,6 +44,7 @@ export const step = (
   previous: MatchState,
   inputs: readonly [Input, Input, Input, Input],
   dt: number,
+  log?: EventLog,
 ): MatchState => {
   const state = cloneMatch(previous)
   state.time += dt
@@ -81,7 +83,13 @@ export const step = (
     // tekel hanya saat bertahan atau bola lepas
     if (phase === 'attack') player.tackleHeld = input.tackle
     else startTackle(player, input, state.ball)
-    if (isBusy(player)) moveBusy(player, state.ball, dt)
+    if (isBusy(player)) {
+      const lunging = player.state === 'tackle'
+      moveBusy(player, state.ball, dt)
+      // terjangan habis tanpa menyentuh bola
+      if (lunging && player.state === 'stunned')
+        log?.push({ type: 'tekel', by: index, menang: false })
+    }
     // saat berbalik untuk menembak, tombol gerak diabaikan
     else {
       const carrying = state.controller === index
@@ -104,9 +112,9 @@ export const step = (
     if (phaseOf(state, player.team) === 'attack') {
       // operan hanya sekali per tekan; bola yang dilepas tidak ikut ditembak
       const wants = input.pass || input.through
-      const passed = wants && !player.passHeld && tryPass(state, player, input)
+      const passed = wants && !player.passHeld && tryPass(state, player, input, log)
       player.passHeld = wants
-      if (!passed) shoot(state, player, opponent, input, dt)
+      if (!passed) shoot(state, player, opponent, input, dt, log)
     } else {
       // tombol yang sudah ditahan sebelum menguasai bola tidak dihitung sebagai operan baru
       player.passHeld = input.pass || input.through
@@ -119,6 +127,8 @@ export const step = (
   const holder = state.controller !== null ? state.players[state.controller] : undefined
   const tackled = resolveTackles(state.players, state.ball, holder ?? null, state.restartTeam)
   if (tackled) {
+    if (tackled.winner)
+      log?.push({ type: 'tekel', by: state.players.indexOf(tackled.winner), menang: true })
     if (tackled.team) state.lastTouch = tackled.team
     releaseBall(state)
   }
@@ -132,7 +142,14 @@ export const step = (
         player.pressTime = 0
         continue
       }
-      if (resolvePress(player, carrier, state.ball, dt)) {
+      const began = player.pressTime === 0
+      const won = resolvePress(player, carrier, state.ball, dt)
+      const by = state.players.indexOf(player)
+      const holder = state.players.indexOf(carrier)
+      if (began && (player.pressTime > 0 || won))
+        log?.push({ type: 'tekanMulai', by, carrier: holder })
+      if (won) {
+        log?.push({ type: 'rebut', by, carrier: holder })
         state.lastTouch = player.team
         releaseBall(state)
         break
@@ -150,7 +167,9 @@ export const step = (
     state.lastTouch = controller.team
     state.restartTeam = null
     state.passTeam = null
-    if (received && heavyTouch(controller, state.ball)) state.controller = null
+    const heavy = received && heavyTouch(controller, state.ball)
+    if (received) log?.push({ type: 'kontrol', by: state.controller ?? -1, bersih: !heavy })
+    if (heavy) state.controller = null
     else dribble(controller, state.ball, dt)
   }
 

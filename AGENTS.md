@@ -19,16 +19,17 @@ dibutuhkan agent agar tidak menebak.
 
 ## Perintah
 
-| Perintah         | Fungsi                                         |
-| ---------------- | ---------------------------------------------- |
-| `pnpm dev`       | Jalankan game                                  |
-| `pnpm test`      | Tes engine (Vitest)                            |
-| `pnpm typecheck` | `tsc` semua paket                              |
-| `pnpm lint`      | `biome check .`                                |
-| `pnpm format`    | `biome check --write .`                        |
-| `pnpm build`     | Build web                                      |
-| `pnpm sim`       | Simulasi keseimbangan (sekitar 30 menit)       |
-| `pnpm sim:cepat` | Simulasi cepat, hasil kasar (maksimal 1 menit) |
+| Perintah         | Fungsi                                                         |
+| ---------------- | -------------------------------------------------------------- |
+| `pnpm dev`       | Jalankan game                                                  |
+| `pnpm test`      | Tes engine (Vitest)                                            |
+| `pnpm typecheck` | `tsc` semua paket                                              |
+| `pnpm lint`      | `biome check .`                                                |
+| `pnpm format`    | `biome check --write .`                                        |
+| `pnpm build`     | Build web                                                      |
+| `pnpm sim`       | Simulasi keseimbangan (sekitar 30 menit)                       |
+| `pnpm sim:cepat` | Simulasi cepat, hasil kasar (maksimal 1 menit)                 |
+| `pnpm sim:aksi`  | Ujian aksi per atribut dari catatan kejadian (sekitar 1 menit) |
 
 Paket tunggal: `pnpm --filter @bola/engine test`, `pnpm --filter @bola/web typecheck`.
 
@@ -91,6 +92,10 @@ apps/web/src
   pengguna sebelum membuat commit, push, merge, atau membuat branch baru.
 - `pnpm sim:cepat` harus selesai maksimal 1 menit pada mesin 2 core. Jika lewat, percepat engine
   atau kurangi jumlah pertandingannya. Pengukuran tambahan juga dibatasi 1 menit.
+- Atribut dinilai dari **apa yang terjadi saat pemain beraksi** (`pnpm sim:aksi`, `sim/aksi.ts`: akurasi
+  operan, tembakan on target, tekel menang, dan seterusnya), bukan dari menang atau kalah. Skor
+  akhir terlalu bising dan terpengaruh gaya main. Atribut baru atau yang diubah perlu satu ujian aksi
+  di `PLAN`. Catatan kejadian ada di `src/events.ts` dan hanya ditulis jika `step` diberi `log`.
 - Setelah mengubah keseimbangan angka, pakai tes skenario dan `pnpm sim:cepat`. Simulasi penuh
   `pnpm sim` (sekitar 30 menit) hanya jika pengguna memintanya; setelah itu perbarui
   `docs/roadmap.md` bila hasilnya berubah.

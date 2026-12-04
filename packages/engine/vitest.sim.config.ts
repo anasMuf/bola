@@ -3,7 +3,7 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   test: {
-    include: ['sim/**/*.sim.ts'],
+    include: ['sim/balance-*.sim.ts'],
     testTimeout: 3_600_000,
     disableConsoleIntercept: true,
     // bawaan Vitest menyisakan satu core; pada mesin 2 core berkas jadi berjalan bergantian

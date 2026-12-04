@@ -2,6 +2,7 @@ import { statsOf } from '../config/stats'
 import { TUNING } from '../config/tuning'
 import type { MatchState } from '../entities/match'
 import type { Player } from '../entities/player'
+import type { EventLog } from '../events'
 import { type Input, NO_INPUT } from '../input'
 import { clamp, distanceToSegment, fromAngle, length, type Vec } from '../math'
 import { goalTarget } from './aim'
@@ -143,7 +144,12 @@ export const passTarget = (match: MatchState, player: Player, input: Input): Pla
 }
 
 /** Operan sekali tekan. Kembalikan true jika bola dilepas. */
-export const tryPass = (match: MatchState, player: Player, input: Input): boolean => {
+export const tryPass = (
+  match: MatchState,
+  player: Player,
+  input: Input,
+  log?: EventLog,
+): boolean => {
   if (match.controller === null || match.players[match.controller] !== player) return false
   if (phaseOf(match, player.team) !== 'attack') return false
 
@@ -160,7 +166,8 @@ export const tryPass = (match: MatchState, player: Player, input: Input): boolea
   const stats = statsOf(player.attributes)
   const aimAt = aimPoint(target, player, input.through)
   const toAim = { x: aimAt.x - ball.position.x, y: aimAt.y - ball.position.y }
-  const angle = Math.atan2(toAim.y, toAim.x) + nextNoise(match) * stats.passError
+  const ideal = Math.atan2(toAim.y, toAim.x)
+  const angle = ideal + nextNoise(match) * stats.passError
   const aim = fromAngle(angle)
   const distance = length(toAim)
   const speed = passSpeed(distance, stats.passPace)
@@ -173,5 +180,26 @@ export const tryPass = (match: MatchState, player: Player, input: Input): boolea
   match.lastTouch = player.team
   releaseBall(match)
   match.passTeam = player.team
+  log?.push({
+    type: 'operan',
+    by: match.players.indexOf(player),
+    to: match.players.indexOf(target),
+    ideal,
+    actual: angle,
+    distance,
+    through:
+      input.through &&
+      length({ x: aimAt.x - target.position.x, y: aimAt.y - target.position.y }) > 1,
+    pressed: match.players.some(
+      (rival) =>
+        rival.team !== player.team &&
+        length({
+          x: rival.position.x - player.position.x,
+          y: rival.position.y - player.position.y,
+        }) < 1.8,
+    ),
+    result: null,
+    receiver: null,
+  })
   return true
 }

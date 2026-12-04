@@ -132,7 +132,7 @@ export const resolveTackles = (
   ball: Ball,
   carrier: Player | null,
   allowedTeam: Team | null = null,
-): { team: Team | null } | null => {
+): { team: Team | null; winner: Player | null } | null => {
   const hits = players.filter(
     (player) => (!allowedTeam || player.team === allowedTeam) && reachesBall(player, players, ball),
   )
@@ -141,8 +141,8 @@ export const resolveTackles = (
   if (rest.some((player) => player.team !== first.team)) {
     ball.velocity = { x: 0, y: 0 }
     for (const player of hits) recover(player)
-    return { team: null }
+    return { team: null, winner: null }
   }
   win(first, players, ball, carrier)
-  return { team: first.team }
+  return { team: first.team, winner: first }
 }

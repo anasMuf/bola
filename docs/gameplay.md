@@ -75,7 +75,7 @@ Tombol yang tidak berlaku diredupkan di layar.
   jika lawan itu sudah di belakang garis.
 - **Press AI**: hanya satu pemain, saat ada pemicu: sentuhan lepas, pembawa membelakangi gawang yang
   diserangnya, atau pembawa berhenti, dengan tenaga cukup. Bola dekat gawang sendiri selalu ditekan.
-  Decision rendah juga menerjang dari lebih jauh tanpa pemicu. Bola lolos dari jangkauan: kembali ke
+  Decision tinggi juga menutup bola dari lebih jauh tanpa pemicu; rendah ragu-ragu. Bola lolos dari jangkauan: kembali ke
   blok.
 - **Cover AI**: saat rekan menekan, pemain kedua diagonal di belakangnya. Positioning tinggi tepat di
   posisi; rendah cenderung menempel lawan yang berada di sisi gawang dari bola.

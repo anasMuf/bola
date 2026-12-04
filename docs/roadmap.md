@@ -167,6 +167,56 @@ Masalah terbuka:
   longgar) paling merugikan. Perlu dirancang ulang.
 - Simulasi cepat sempat 62 detik di satu run; biasanya 40 detik.
 
+## Perbaikan Decision
+
+Tiap komponen Decision dibalik arahnya satu per satu (300 pertandingan, Decision 90 melawan 40,
+sebelumnya 34% / 46%):
+
+| Komponen dibalik                 | 90 menang / kalah         |
+| -------------------------------- | ------------------------- |
+| jarak tembak                     | 41 / 34                   |
+| jarak menerjang                  | 41 / 38                   |
+| celah tembak                     | 35 / 43 (kecil)           |
+| waktu tekel                      | 30 / 51 (arah awal benar) |
+| hemat tenaga, lama rencana       | tidak berpengaruh         |
+| jarak tembak + menerjang + celah | **55 / 27**               |
+
+Arah lama ("hati-hati": menembak dekat, celah lebar, menunggu pemicu) membuat pemain Decision tinggi
+pasif. Sekarang Decision tinggi membaca peluang: menembak dari lebih jauh lewat celah lebih sempit
+dan menutup bola dari lebih jauh; rendah ragu-ragu. Waktu tekel dan hemat tenaga tidak diubah.
+
+Hasil `pnpm sim:cepat` sesudahnya: Decision 58 / 28. Vision (44 / 37) dan Off the ball (38 / 41) pada
+500 pertandingan masih belum terasa; dugaan belum terbukti: lawan AI belum bereaksi terhadap lari
+ke belakang garis dan operan ke ruang.
+
+## Ujian aksi
+
+`pnpm sim:aksi` memberi satu pemain atribut 90 atau 40, hal lain sama, lalu membandingkan hasil
+aksinya (100 pertandingan per level, 52 detik). Kolom z di bawah 2 berarti selisihnya belum bisa
+dibedakan dari kebisingan. Hasil pertama:
+
+| Atribut      | Ukuran                            | 40   | 90   | z    | Vonis        |
+| ------------ | --------------------------------- | ---- | ---- | ---- | ------------ |
+| passing      | operan sampai                     | 0,67 | 0,75 | 2,9  | benar        |
+| passing      | galat arah (derajat)              | 8,6  | 1,3  | 36   | benar        |
+| shooting     | tembakan on target                | 0,68 | 0,97 | 9,1  | benar        |
+| tackling     | tekanan berujung rebut            | 0,05 | 0,30 | 8,6  | benar        |
+| strength     | bola dipertahankan dari tekanan   | 0,75 | 0,94 | 6,6  | benar        |
+| dribbling    | bola dipertahankan dari tekanan   | 0,80 | 0,94 | 5,4  | benar        |
+| firstTouch   | kontrol pertama bersih            | 0,80 | 0,97 | 16,3 | benar        |
+| offTheBall   | operan ke dia sampai              | 0,71 | 0,77 | 2,1  | benar, kecil |
+| composure    | galat tembakan saat ditekan       | 5,3  | 2,6  | 8,6  | benar        |
+| composure    | operan sampai saat ditekan        | 0,77 | 0,74 | -0,9 | tidak terasa |
+| vision       | through ball dicoba / sampai      | 0,15 | 0,15 | -0,1 | tidak terasa |
+| anticipation | operan lawan dicegat              | 0,10 | 0,12 | 1,2  | tidak terasa |
+| positioning  | operan lawan dicegat              | 0,13 | 0,11 | -1,5 | tidak terasa |
+| decision     | operan sampai, tembakan on target | -    | -    | <2   | tidak terasa |
+
+Yang bekerja: atribut fisik-teknis. Yang belum terasa, dan harus dirancang ulang atau diberi aksi
+yang bisa diukur: **Vision** (AI tidak memilih through ball lebih sering atau lebih tepat),
+**Anticipation** dan **Positioning** (tidak mengubah pencegatan operan), **Decision** (kualitas
+pilihan belum punya ukuran), **Composure** pada operan.
+
 ## Roadmap
 
 | Tahap         | Isi                                                                         | Status              |

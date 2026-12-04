@@ -298,7 +298,7 @@ describe('AI', () => {
     expect(input.right).toBe(true)
   })
 
-  it('Decision rendah menerjang tanpa menunggu pemicu', () => {
+  it('Decision tinggi menutup bola dari lebih jauh tanpa menunggu pemicu', () => {
     const lunges = (decision: number) => {
       const state = pressing(Math.PI, 11.3)
       state.players[0].position.x = 9.6
@@ -306,8 +306,8 @@ describe('AI', () => {
       const { input } = think(state, 0, createAiMemory(), DT)
       return input.sprint || input.tackle || input.defend
     }
-    expect(lunges(1)).toBe(true)
-    expect(lunges(99)).toBe(false)
+    expect(lunges(99)).toBe(true)
+    expect(lunges(1)).toBe(false)
   })
 
   /** Away menggiring pelan di luar jangkauan press; kedua home membentuk blok. */

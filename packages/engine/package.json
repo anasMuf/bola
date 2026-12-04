@@ -9,7 +9,8 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "sim": "vitest run -c vitest.sim.config.ts",
-    "sim:cepat": "vitest run -c vitest.quick.config.ts"
+    "sim:cepat": "vitest run -c vitest.quick.config.ts",
+    "sim:aksi": "vitest run -c vitest.aksi.config.ts"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
