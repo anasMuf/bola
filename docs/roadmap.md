@@ -192,30 +192,50 @@ ke belakang garis dan operan ke ruang.
 ## Ujian aksi
 
 `pnpm sim:aksi` memberi satu pemain atribut 90 atau 40, hal lain sama, lalu membandingkan hasil
-aksinya (100 pertandingan per level, 52 detik). Kolom z di bawah 2 berarti selisihnya belum bisa
-dibedakan dari kebisingan. Hasil pertama:
+aksinya (100 pertandingan per level, 250 untuk Vision, sekitar 70 detik). Kolom z di bawah 2
+berarti selisihnya belum bisa dibedakan dari kebisingan. Hasil terakhir:
 
-| Atribut      | Ukuran                            | 40   | 90   | z    | Vonis        |
-| ------------ | --------------------------------- | ---- | ---- | ---- | ------------ |
-| passing      | operan sampai                     | 0,67 | 0,75 | 2,9  | benar        |
-| passing      | galat arah (derajat)              | 8,6  | 1,3  | 36   | benar        |
-| shooting     | tembakan on target                | 0,68 | 0,97 | 9,1  | benar        |
-| tackling     | tekanan berujung rebut            | 0,05 | 0,30 | 8,6  | benar        |
-| strength     | bola dipertahankan dari tekanan   | 0,75 | 0,94 | 6,6  | benar        |
-| dribbling    | bola dipertahankan dari tekanan   | 0,80 | 0,94 | 5,4  | benar        |
-| firstTouch   | kontrol pertama bersih            | 0,80 | 0,97 | 16,3 | benar        |
-| offTheBall   | operan ke dia sampai              | 0,71 | 0,77 | 2,1  | benar, kecil |
-| composure    | galat tembakan saat ditekan       | 5,3  | 2,6  | 8,6  | benar        |
-| composure    | operan sampai saat ditekan        | 0,77 | 0,74 | -0,9 | tidak terasa |
-| vision       | through ball dicoba / sampai      | 0,15 | 0,15 | -0,1 | tidak terasa |
-| anticipation | operan lawan dicegat              | 0,10 | 0,12 | 1,2  | tidak terasa |
-| positioning  | operan lawan dicegat              | 0,13 | 0,11 | -1,5 | tidak terasa |
-| decision     | operan sampai, tembakan on target | -    | -    | <2   | tidak terasa |
+| Atribut      | Ukuran                                  | 40   | 90   | z    | Vonis        |
+| ------------ | --------------------------------------- | ---- | ---- | ---- | ------------ |
+| passing      | operan sampai                           | 0,70 | 0,76 | 2,1  | benar        |
+| passing      | galat arah (derajat)                    | 8,5  | 1,3  | 32   | benar        |
+| shooting     | tembakan on target                      | 0,70 | 0,98 | 9,1  | benar        |
+| tackling     | tekanan berujung rebut                  | 0,05 | 0,31 | 9,2  | benar        |
+| strength     | bola dipertahankan dari tekanan         | 0,75 | 0,94 | 6,6  | benar        |
+| dribbling    | bola dipertahankan dari tekanan         | 0,76 | 0,93 | 5,7  | benar        |
+| firstTouch   | kontrol pertama bersih                  | 0,81 | 0,98 | 16,0 | benar        |
+| composure    | galat tembakan saat ditekan             | 5,7  | 2,8  | 10,1 | benar        |
+| vision       | pelari terlihat saat membawa bola       | 0,06 | 0,08 | 3,5  | benar, kecil |
+| vision       | through ball dicoba                     | 0,06 | 0,09 | 2,6  | benar, kecil |
+| anticipation | jeda bereaksi pada operan lawan (detik) | 0,32 | 0,20 | 6,6  | benar        |
+| positioning  | jarak penutup terakhir ke garis gawang  | 2,68 | 2,02 | 10,2 | benar        |
+| decision     | tekel menang                            | 0,89 | 0,93 | 2,2  | benar        |
+| offTheBall   | operan ke dia sampai                    | 0,74 | 0,76 | 0,8  | tidak terasa |
+| composure    | operan sampai saat ditekan              | 0,73 | 0,75 | 0,7  | tidak terasa |
 
-Yang bekerja: atribut fisik-teknis. Yang belum terasa, dan harus dirancang ulang atau diberi aksi
-yang bisa diukur: **Vision** (AI tidak memilih through ball lebih sering atau lebih tepat),
-**Anticipation** dan **Positioning** (tidak mengubah pencegatan operan), **Decision** (kualitas
-pilihan belum punya ukuran), **Composure** pada operan.
+### Yang diubah agar terukur
+
+- **Vision**: pelari harus ada dalam sudut pandang pengoper agar bisa dioper ke ruang (through
+  ball). Sudut pandang menyempit saat ditekan menurut Composure. Operan biasa ke kaki tidak dibatasi:
+  percobaan membatasinya juga membuat Vision tinggi kalah di sim:cepat karena lebih banyak
+  operan berisiko, jadi dibatalkan.
+- **Anticipation**: terukur dari jeda mengubah keputusan gerak setelah lawan mengoper (input
+  AI), bukan dari pencegatan. Percobaan "memotong di jalur operan" tidak menambah pencegatan
+  dan dibuang.
+- **Positioning**: terukur dari jarak penutup terakhir ke garis bola-gawang. Pemain yang
+  menjaga lawan tanpa bola juga menggeser badannya ke jalur operan sesuai Positioning.
+- **Decision**: terukur lewat menang tekel (jangkauan terjang). Percobaan melepas bola lebih
+  awal membuat Decision tinggi kalah gol di sim:cepat (operan terlalu sering), jadi dibatalkan.
+
+### Masih terbuka
+
+- **Off the ball** dan **Composure pada operan** belum terbaca; efeknya kecil dan jumlah
+  sampel operan sedikit.
+- Operan yang dipilih AI umumnya tidak lebih baik dari membawa bola (60 persen penguasaan
+  berakhir hilang bola). Selama itu belum membaik, atribut yang menambah jumlah operan
+  (Vision, Decision) tampak merugikan di hasil akhir. Perlu perbaikan pemilihan operan AI.
+- Through ball dengan Vision tinggi tidak lebih sering sampai ke penerima AI (jumlah
+  percobaan Vision rendah dan tinggi tidak sebanding, jadi belum dijadikan ukuran).
 
 ## Roadmap
 

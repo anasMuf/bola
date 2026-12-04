@@ -55,4 +55,26 @@ describe('through ball', () => {
       state = step(state, [NO_INPUT, runner(state), NO_INPUT, NO_INPUT], 1 / 60)
     expect(state.controller).toBe(1)
   })
+
+  it('pelari di luar sudut pandang tidak terlihat oleh Vision rendah, tetapi oleh Vision tinggi', () => {
+    for (const [vision, seen] of [
+      [1, false],
+      [99, true],
+    ] as const) {
+      const state = setup(vision)
+      // pengoper menghadap ke samping; rekan berlari 90 derajat dari arah pandangnya
+      state.players[0].facing = Math.PI / 2
+      state.players[2].position = { x: 16, y: 1 }
+      state.players[3].position = { x: 16, y: 11 }
+      expect(passTarget(state, state.players[0], THROUGH) !== null).toBe(seen)
+    }
+  })
+
+  it('operan biasa ke kaki tidak dibatasi sudut pandang', () => {
+    const state = setup(1)
+    state.players[0].facing = Math.PI / 2
+    state.players[2].position = { x: 16, y: 1 }
+    state.players[3].position = { x: 16, y: 11 }
+    expect(passTarget(state, state.players[0], NO_INPUT)).not.toBeNull()
+  })
 })

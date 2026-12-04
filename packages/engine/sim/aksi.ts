@@ -22,6 +22,9 @@ declare const console: { log(message: string): void }
 declare const process: { env: Record<string, string | undefined> }
 
 export const MATCHES = Number(process.env.AKSI_MATCHES ?? 100)
+/** Efeknya kecil dan kejadiannya jarang, jadi butuh lebih banyak pertandingan agar terbaca. */
+const EXTRA: Record<string, number> = { vision: 250 }
+const ONLY = process.env.AKSI_ONLY?.split(',')
 const DT = 1 / 60
 const SUBJECT = 0
 
@@ -36,8 +39,8 @@ export const PLAN: Record<string, [metric: string, better: 1 | -1][]> = {
     ['tembakan galat (derajat)', -1],
   ],
   vision: [
+    ['pelari terlihat saat membawa bola', 1],
     ['through ball dicoba', 1],
-    ['through ball sampai', 1],
   ],
   tackling: [
     ['tekel menang', 1],
@@ -49,14 +52,10 @@ export const PLAN: Record<string, [metric: string, better: 1 | -1][]> = {
     ['tekanan berujung rebut bola', 1],
   ],
   firstTouch: [['kontrol pertama bersih', 1]],
-  anticipation: [['operan lawan dicegat dia', 1]],
-  positioning: [['operan lawan dicegat dia', 1]],
+  anticipation: [['jeda bereaksi pada operan lawan (s)', -1]],
+  positioning: [['jarak penutup terakhir ke garis bola-gawang (m)', -1]],
   offTheBall: [['operan ke dia sampai', 1]],
-  decision: [
-    ['tembakan on target', 1],
-    ['operan sampai', 1],
-    ['operan sampai saat ditekan', 1],
-  ],
+  decision: [['tekel menang', 1]],
   composure: [
     ['operan sampai saat ditekan', 1],
     ['tembakan galat saat ditekan (derajat)', -1],
@@ -96,7 +95,7 @@ const play = (name: string, level: number, seed: number): Samples => {
     memories = [r0.memory, r1.memory, r2.memory, r3.memory]
     const before = match
     match = step(match, [r0.input, r1.input, r2.input, r3.input], DT, recorder.log)
-    recorder.observe(before, match)
+    recorder.observe(before, match, [r0.input, r1.input, r2.input, r3.input])
   }
   return summarize(recorder.log, SUBJECT)
 }
@@ -112,12 +111,13 @@ const stats = (values: number[]) => {
 export const report = (part: number, parts: number) => {
   for (const [index, [name, checks]] of Object.entries(PLAN).entries()) {
     if (index % parts !== part) continue
+    if (ONLY && !ONLY.includes(name)) continue
     const pooled: Record<'low' | 'high', Samples> = { low: {}, high: {} }
     for (const [level, key] of [
       [40, 'low'],
       [90, 'high'],
     ] as const) {
-      for (let seed = 1; seed <= MATCHES; seed++) {
+      for (let seed = 1; seed <= (EXTRA[name] ?? MATCHES); seed++) {
         for (const [metric, values] of Object.entries(play(name, level, seed))) {
           const list = pooled[key][metric] ?? []
           list.push(...values)

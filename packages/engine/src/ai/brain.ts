@@ -313,16 +313,18 @@ const block = (state: MatchState, me: Player, memory: AiMemory): Input => {
 
   const markDepth = Math.abs(mark.position.x - ownGoal.x)
   let ideal = slot
+  // Positioning rendah kurang menggeser badan ke jalur operan (65 = rasa awal)
+  const shade = cfg.laneShade * Math.min(1.4, statsOf(me.attributes).coverSkill / 0.65)
   if (markDepth < lineDepth) {
     ideal = lanePoint(ball, mark.position)
   } else if (markDepth < ballDepth) {
     // titik jalur operan pada kedalaman garis
     const along = (ballDepth - lineDepth) / Math.max(0.1, ballDepth - markDepth)
     const laneY = ball.y + (mark.position.y - ball.y) * Math.min(1, along)
-    ideal = { x: lineX, y: slot.y + (laneY - slot.y) * cfg.laneShade }
+    ideal = { x: lineX, y: slot.y + (laneY - slot.y) * Math.min(1, shade) }
   } else {
     const laneY = ball.y + (mark.position.y - ball.y) * 0.5
-    ideal = { x: lineX, y: slot.y + (laneY - slot.y) * cfg.laneShade * 0.5 }
+    ideal = { x: lineX, y: slot.y + (laneY - slot.y) * Math.min(1, shade) * 0.5 }
   }
   return moveTo(me, positioned(me, mark.position, ball, ownGoal, ideal), cfg.arrive, recover)
 }

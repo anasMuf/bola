@@ -5,24 +5,24 @@ Nilai 1 sampai 99, bawaan 65. Pemetaan ke fisika ada di
 Duel tidak memakai dadu tersembunyi. Satu-satunya acak adalah sebaran tembakan dan galat operan,
 memakai seed yang bisa diulang.
 
-| Kelompok | Atribut      | Pengaruh jika tinggi                                                                                          |
-| -------- | ------------ | ------------------------------------------------------------------------------------------------------------- |
-| Teknik   | Dribbling    | Bola lebih rapat, lebih cepat saat membawa bola, lebih tahan press                                            |
-| Teknik   | First touch  | Bola kencang lebih mudah diterima, gagal kontrol lebih singkat                                                |
-| Teknik   | Passing      | Operan lebih akurat dan lebih cepat                                                                           |
-| Teknik   | Shooting     | Tembakan lebih akurat                                                                                         |
-| Teknik   | Tackling     | Jangkauan kaki lebih lebar, jeda gagal lebih singkat, press lebih cepat merebut                               |
-| Fisik    | Speed        | Top speed sprint dan lari lebih tinggi                                                                        |
-| Fisik    | Acceleration | Lebih cepat mencapai kecepatan penuh                                                                          |
-| Fisik    | Agility      | Berbelok, berbalik, dan bergerak membayangi lebih cepat                                                       |
-| Fisik    | Strength     | Lebih berat saat adu badan                                                                                    |
-| Fisik    | Stamina      | Sprint lebih lama, pemulihan lebih cepat                                                                      |
-| Mental   | Anticipation | Membaca bola lebih cepat, jangkauan awareness lebih luas, reaksi AI lebih cepat                               |
-| Mental   | Positioning  | Hanya AI: penjaga menutup jalur operan dan melapisi rekan yang terlewati                                      |
-| Mental   | Off the ball | Hanya AI: rekan tanpa bola mencari ruang; rendah tidak memperhitungkan lawan                                  |
-| Mental   | Vision       | Sudut pandang dan jangkauan operan lebih luas, gerak lawan diperhitungkan saat mengoper                       |
-| Mental   | Composure    | Awareness dan akurasi tidak banyak turun saat ditekan                                                         |
-| Mental   | Decision     | Hanya AI: berani menembak dari jauh dan lewat celah sempit, menutup bola dari jauh, waktu tekel, hemat tenaga |
+| Kelompok | Atribut      | Pengaruh jika tinggi                                                                                                               |
+| -------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Teknik   | Dribbling    | Bola lebih rapat, lebih cepat saat membawa bola, lebih tahan press                                                                 |
+| Teknik   | First touch  | Bola kencang lebih mudah diterima, gagal kontrol lebih singkat                                                                     |
+| Teknik   | Passing      | Operan lebih akurat dan lebih cepat                                                                                                |
+| Teknik   | Shooting     | Tembakan lebih akurat                                                                                                              |
+| Teknik   | Tackling     | Jangkauan kaki lebih lebar, jeda gagal lebih singkat, press lebih cepat merebut                                                    |
+| Fisik    | Speed        | Top speed sprint dan lari lebih tinggi                                                                                             |
+| Fisik    | Acceleration | Lebih cepat mencapai kecepatan penuh                                                                                               |
+| Fisik    | Agility      | Berbelok, berbalik, dan bergerak membayangi lebih cepat                                                                            |
+| Fisik    | Strength     | Lebih berat saat adu badan                                                                                                         |
+| Fisik    | Stamina      | Sprint lebih lama, pemulihan lebih cepat                                                                                           |
+| Mental   | Anticipation | Membaca bola lebih cepat, jangkauan awareness lebih luas, AI bereaksi lebih cepat saat lawan mengoper                              |
+| Mental   | Positioning  | Hanya AI: penjaga menutup jalur operan dan melapisi rekan yang terlewati                                                           |
+| Mental   | Off the ball | Hanya AI: rekan tanpa bola mencari ruang; rendah tidak memperhitungkan lawan                                                       |
+| Mental   | Vision       | Sudut pandang dan jangkauan operan lebih luas (pelari harus terlihat untuk through ball), gerak lawan diperhitungkan saat mengoper |
+| Mental   | Composure    | Awareness dan akurasi tidak banyak turun saat ditekan                                                                              |
+| Mental   | Decision     | Hanya AI: berani menembak dari jauh dan lewat celah sempit, menutup bola dari jauh, waktu tekel, hemat tenaga                      |
 
 Untuk pemain manusia, **Decision, Positioning, dan Off the ball tidak berpengaruh**: keputusan dan posisi ada di
 tangan pemain. Semuanya tetap berlaku pada lawan dan rekan yang digerakkan AI.

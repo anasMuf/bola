@@ -17,6 +17,12 @@ export type GameEvent =
       distance: number
       through: boolean // dibidik ke ruang di depan penerima
       pressed: boolean // lawan dalam 1,8 m dari pengoper
+      clearance: number // jarak lawan terdekat ke jalur bola sebenarnya (m), gerak lawan dihitung
+      from: Vec // posisi bola saat dilepas
+      aim: Vec // titik yang dibidik
+      players: Vec[] // posisi semua pemain saat dilepas
+      react: number[] // detik sampai tiap pemain mengubah keputusan geraknya setelah operan, diisi `Recorder`
+      closest: number[] // jarak terdekat tiap pemain ke bola selama meluncur, diisi `Recorder`
       result: PassResult | null // diisi `Recorder` setelah operan selesai
       receiver: number | null // pemain yang menguasai bola sesudahnya
     }
@@ -30,6 +36,11 @@ export type GameEvent =
       pressure: number // 0..1, ditekan lawan
     }
   | { type: 'tekel'; by: number; menang: boolean }
+  | { type: 'tekelMulai'; by: number; terhalang: boolean } // menerjang walau badan lawan menghalangi
+  | { type: 'penguasaan'; by: number; hilang: boolean } // akhir satu penguasaan, diisi `Recorder`
+  | { type: 'pilihanOperan'; by: number; ada: boolean } // cuplikan, diisi `Recorder`
+  | { type: 'penutupTerakhir'; by: number; jarak: number } // cuplikan, diisi `Recorder`
+  | { type: 'tenaga'; by: number; energi: number } // cuplikan berkala, diisi `Recorder`
   | { type: 'tekanMulai'; by: number; carrier: number }
   | { type: 'rebut'; by: number; carrier: number }
   | { type: 'kontrol'; by: number; bersih: boolean }

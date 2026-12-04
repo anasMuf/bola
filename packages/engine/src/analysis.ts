@@ -6,26 +6,112 @@
 import { TUNING } from './config/tuning'
 import type { MatchState } from './entities/match'
 import type { EventLog, GameEvent } from './events'
+import { type Input, NO_INPUT } from './input'
+import { distanceToSegment, type Vec } from './math'
+import { isRunningForward, passTarget } from './systems/pass'
+
+const differs = (a: Input, b: Input) =>
+  a.up !== b.up ||
+  a.down !== b.down ||
+  a.left !== b.left ||
+  a.right !== b.right ||
+  a.sprint !== b.sprint
 
 export type Recorder = {
   log: EventLog
   /** Panggil setelah tiap `step` dengan state sebelum dan sesudahnya. */
-  observe: (before: MatchState, after: MatchState) => void
+  observe: (before: MatchState, after: MatchState, inputs?: Input[]) => void
 }
 
 export const createRecorder = (): Recorder => {
   const log: EventLog = []
   let open: Extract<GameEvent, { type: 'operan' }> | null = null
   let seen = 0
+  let frame = 0
+  let openFrame = 0
+  let lastHolder: number | null = null
+  let baseline: Input[] | null = null
   return {
     log,
-    observe: (_before, after) => {
+    observe: (before, after, inputs) => {
+      // akhir tiap penguasaan bola: dioper/dipertahankan atau direbut lawan
+      const teamOf = (index: number) => index >> 1
+      if (before.controller !== null && after.controller !== before.controller) {
+        if (after.controller === null) lastHolder = before.controller
+        else if (teamOf(after.controller) !== teamOf(before.controller))
+          log.push({ type: 'penguasaan', by: before.controller, hilang: true })
+      }
+      if (lastHolder !== null && after.controller !== null) {
+        log.push({
+          type: 'penguasaan',
+          by: lastHolder,
+          hilang: teamOf(after.controller) !== teamOf(lastHolder),
+        })
+        lastHolder = null
+      }
+      if (after.pause > 0) lastHolder = null
+      // tenaga dicuplik tiap setengah detik
+      if (frame++ % 30 === 0)
+        for (const [by, player] of after.players.entries())
+          log.push({ type: 'tenaga', by, energi: player.energy })
+      // pembawa bola: apakah ada rekan berlari yang terlihat untuk through ball
+      if (frame % 30 === 3 && after.controller !== null) {
+        const carrier = after.players[after.controller]
+        const runner = carrier && passTarget(after, carrier, { ...NO_INPUT, through: true })
+        if (carrier)
+          log.push({
+            type: 'pilihanOperan',
+            by: after.controller,
+            ada: !!runner && isRunningForward(runner, carrier),
+          })
+      }
+      // penutup terakhir: seberapa dekat ia ke garis antara bola dan gawangnya
+      if (frame % 30 === 2 && after.controller !== null && after.possession)
+        for (const [by, player] of after.players.entries()) {
+          if (by >> 1 === after.controller >> 1) continue
+          const mate = after.players[by ^ 1]
+          const homeSide = by < 2
+          const goal = { x: homeSide ? 0 : TUNING.pitch.length, y: TUNING.pitch.width / 2 }
+          const ball = after.ball.position
+          const toGoal = { x: goal.x - ball.x, y: goal.y - ball.y }
+          const goalSide = (p: Vec) => (p.x - ball.x) * toGoal.x + (p.y - ball.y) * toGoal.y > 0
+          if (!mate || goalSide(mate.position)) continue
+          log.push({
+            type: 'penutupTerakhir',
+            by,
+            jarak: distanceToSegment(player.position, ball, goal),
+          })
+        }
+      // kapan tiap pemain mulai mengubah keputusan geraknya setelah operan dilepas
+      if (inputs && open && !open.result) {
+        if (!baseline) baseline = inputs.map((input) => ({ ...input }))
+        for (const [index, input] of inputs.entries()) {
+          const was = baseline[index]
+          if (!was || (open.react[index] ?? 0) < Number.POSITIVE_INFINITY) continue
+          if (differs(was, input)) open.react[index] = (frame - openFrame) / 60
+        }
+      }
+      // jarak terdekat tiap pemain ke bola selama operan meluncur
+      if (
+        open &&
+        !open.result &&
+        Math.hypot(open.aim.x - after.ball.position.x, open.aim.y - after.ball.position.y) > 1.5
+      )
+        for (const [index, player] of after.players.entries()) {
+          const gap = Math.hypot(
+            player.position.x - after.ball.position.x,
+            player.position.y - after.ball.position.y,
+          )
+          open.closest[index] = Math.min(open.closest[index] ?? gap, gap)
+        }
       // operan baru selalu menutup operan sebelumnya yang belum selesai
       for (; seen < log.length; seen++) {
         const event = log[seen]
         if (event?.type === 'operan') {
           if (open && !open.result) open.result = 'lepas'
           open = event
+          openFrame = frame
+          baseline = null
         }
       }
       if (!open || open.result) return
@@ -43,6 +129,19 @@ export const createRecorder = (): Recorder => {
       open = null
     },
   }
+}
+
+/** Jarak pemain ke garis dari bola sampai titik bidik sebuah operan. */
+const distanceToLine = (point: Vec, pass: { from: Vec; aim: Vec }) => {
+  const dx = pass.aim.x - pass.from.x
+  const dy = pass.aim.y - pass.from.y
+  const total = Math.hypot(dx, dy)
+  // ujung dekat penerima tidak dihitung: menempel penerima bukan menutup jalur
+  const keep = Math.max(0, total - 1.5) / (total || 1)
+  return distanceToSegment(point, pass.from, {
+    x: pass.from.x + dx * keep,
+    y: pass.from.y + dy * keep,
+  })
 }
 
 export type Samples = Record<string, number[]>
@@ -84,16 +183,31 @@ export const summarize = (log: readonly GameEvent[], me: number): Samples => {
         add('operan sampai', done)
         add('operan galat (derajat)', degrees(event.actual - event.ideal))
         if (event.pressed) add('operan sampai saat ditekan', done)
+        add('jalur operan terbuka (m)', Math.min(event.clearance, 6))
         if (event.through) add('through ball sampai', done)
         add('through ball dicoba', event.through ? 1 : 0)
       }
       if (event.to === me) add('operan ke dia sampai', done)
       // operan tim lawan: berapa yang dicegat pemain ini
-      if (Math.floor(event.by / 2) !== Math.floor(me / 2))
+      if (Math.floor(event.by / 2) !== Math.floor(me / 2)) {
+        const mine = event.players[me]
+        if (mine) {
+          add(
+            'jarak ke jalur operan lawan saat dilepas (m)',
+            Math.min(distanceToLine(mine, event), 8),
+          )
+        }
+        const reacted = event.react[me]
+        if (reacted !== undefined)
+          add('jeda bereaksi pada operan lawan (s)', Math.min(reacted, 1.5))
+        const near = event.closest[me]
+        if (near !== undefined && Number.isFinite(near))
+          add('jarak terdekat ke operan lawan (m)', Math.min(near, 8))
         add(
           'operan lawan dicegat dia',
           event.receiver === me && event.result === 'dipotong' ? 1 : 0,
         )
+      }
     } else if (event.type === 'tembak' && event.by === me) {
       add('tembakan on target', onTarget(event) ? 1 : 0)
       add('tembakan galat (derajat)', degrees(event.actual - event.ideal))
@@ -108,6 +222,16 @@ export const summarize = (log: readonly GameEvent[], me: number): Samples => {
         add('tembakan galat saat ditekan (derajat)', degrees(event.actual - event.ideal))
     } else if (event.type === 'tekel' && event.by === me) {
       add('tekel menang', event.menang ? 1 : 0)
+    } else if (event.type === 'penguasaan' && event.by === me) {
+      add('penguasaan berakhir hilang bola', event.hilang ? 1 : 0)
+    } else if (event.type === 'pilihanOperan' && event.by === me) {
+      add('pelari terlihat saat membawa bola', event.ada ? 1 : 0)
+    } else if (event.type === 'penutupTerakhir' && event.by === me) {
+      add('jarak penutup terakhir ke garis bola-gawang (m)', Math.min(event.jarak, 8))
+    } else if (event.type === 'tekelMulai' && event.by === me) {
+      add('tekel tanpa terhalang badan', event.terhalang ? 0 : 1)
+    } else if (event.type === 'tenaga' && event.by === me) {
+      add('tenaga tidak habis', event.energi > 0.1 ? 1 : 0)
     } else if (event.type === 'tekanMulai') {
       if (event.by === me) press.started++
       if (event.carrier === me) hold.started++

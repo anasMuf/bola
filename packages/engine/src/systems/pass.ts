@@ -6,6 +6,7 @@ import type { EventLog } from '../events'
 import { type Input, NO_INPUT } from '../input'
 import { clamp, distanceToSegment, fromAngle, length, type Vec } from '../math'
 import { goalTarget } from './aim'
+import { awarenessOf } from './awareness'
 import { phaseOf, releaseBall } from './possession'
 import { nextNoise } from './rng'
 
@@ -87,6 +88,28 @@ export const laneClearance = (ball: Vec, aim: Vec, rival: Player, foresight: num
 }
 
 /**
+ * Rekan hanya terlihat jika ada dalam sudut pandang pengoper (Vision), yang menyempit saat
+ * ditekan menurut Composure. Rekan yang sangat dekat selalu terlihat.
+ */
+const inView = (player: Player, mate: Player, rivals: Player[]) => {
+  const dx = mate.position.x - player.position.x
+  const dy = mate.position.y - player.position.y
+  if (length({ x: dx, y: dy }) <= TUNING.awareness.contact) return true
+  const nearest = rivals.reduce<Player | null>(
+    (best, rival) =>
+      !best ||
+      length({ x: rival.position.x - player.position.x, y: rival.position.y - player.position.y }) <
+        length({ x: best.position.x - player.position.x, y: best.position.y - player.position.y })
+        ? rival
+        : best,
+    null,
+  )
+  const { angle } = awarenessOf(player, nearest ? nearest.position : { x: 1e3, y: 1e3 })
+  const diff = Math.atan2(dy, dx) - player.facing
+  return Math.abs(Math.atan2(Math.sin(diff), Math.cos(diff))) <= angle / 2
+}
+
+/**
  * Sasaran operan terbaik: jalur paling terbuka, maju ke gawang, cocok dengan arah
  * tombol, dan jarak yang wajar. Vision menentukan jarak jangkauan dan seberapa tepat
  * jalur dinilai (akurasi tendangannya diatur Passing): pemain ber-Vision tinggi memperhitungkan gerak lawan.
@@ -107,6 +130,7 @@ export const passTarget = (match: MatchState, player: Player, input: Input): Pla
     const toMate = { x: mate.position.x - ball.x, y: mate.position.y - ball.y }
     const distance = length(toMate)
     if (distance < TUNING.pass.minDistance || distance > stats.passRange) continue
+    if (input.through && !inView(player, mate, rivals)) continue
 
     const aim = aimPoint(mate, player, input.through)
     let lane = Number.POSITIVE_INFINITY
@@ -198,6 +222,16 @@ export const tryPass = (
           y: rival.position.y - player.position.y,
         }) < 1.8,
     ),
+    clearance: Math.min(
+      ...match.players
+        .filter((rival) => rival.team !== player.team)
+        .map((rival) => laneClearance(ball.position, aimAt, rival, 1, stats.passPace)),
+    ),
+    from: { ...ball.position },
+    aim: aimAt,
+    players: match.players.map((other) => ({ ...other.position })),
+    react: match.players.map(() => Number.POSITIVE_INFINITY),
+    closest: match.players.map(() => Number.POSITIVE_INFINITY),
     result: null,
     receiver: null,
   })

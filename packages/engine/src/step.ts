@@ -3,7 +3,7 @@ import { cloneMatch, kickoff, type Lineup, type MatchState } from './entities/ma
 import { isBusy, otherTeam, type Player } from './entities/player'
 import type { EventLog } from './events'
 import { type Input, NO_INPUT } from './input'
-import { length } from './math'
+import { distanceToSegment, length } from './math'
 import { chooseController, dribble, shoot } from './systems/action'
 import { collide, moveBall, popLoose } from './systems/ball'
 import { separate } from './systems/contact'
@@ -82,7 +82,22 @@ export const step = (
     readBall(player, state.ball, dt)
     // tekel hanya saat bertahan atau bola lepas
     if (phase === 'attack') player.tackleHeld = input.tackle
-    else startTackle(player, input, state.ball)
+    else {
+      const before = player.state
+      startTackle(player, input, state.ball)
+      if (log && before !== 'tackle' && player.state === 'tackle') {
+        const carrier = state.controller !== null ? state.players[state.controller] : undefined
+        log.push({
+          type: 'tekelMulai',
+          by: index,
+          terhalang:
+            !!carrier &&
+            carrier.team !== player.team &&
+            distanceToSegment(carrier.position, player.position, state.ball.position) <
+              TUNING.player.radius * 0.85,
+        })
+      }
+    }
     if (isBusy(player)) {
       const lunging = player.state === 'tackle'
       moveBusy(player, state.ball, dt)

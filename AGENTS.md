@@ -19,17 +19,17 @@ dibutuhkan agent agar tidak menebak.
 
 ## Perintah
 
-| Perintah         | Fungsi                                                         |
-| ---------------- | -------------------------------------------------------------- |
-| `pnpm dev`       | Jalankan game                                                  |
-| `pnpm test`      | Tes engine (Vitest)                                            |
-| `pnpm typecheck` | `tsc` semua paket                                              |
-| `pnpm lint`      | `biome check .`                                                |
-| `pnpm format`    | `biome check --write .`                                        |
-| `pnpm build`     | Build web                                                      |
-| `pnpm sim`       | Simulasi keseimbangan (sekitar 30 menit)                       |
-| `pnpm sim:cepat` | Simulasi cepat, hasil kasar (maksimal 1 menit)                 |
-| `pnpm sim:aksi`  | Ujian aksi per atribut dari catatan kejadian (sekitar 1 menit) |
+| Perintah         | Fungsi                                                          |
+| ---------------- | --------------------------------------------------------------- |
+| `pnpm dev`       | Jalankan game                                                   |
+| `pnpm test`      | Tes engine (Vitest)                                             |
+| `pnpm typecheck` | `tsc` semua paket                                               |
+| `pnpm lint`      | `biome check .`                                                 |
+| `pnpm format`    | `biome check --write .`                                         |
+| `pnpm build`     | Build web                                                       |
+| `pnpm sim`       | Simulasi keseimbangan (sekitar 30 menit)                        |
+| `pnpm sim:cepat` | Simulasi cepat, hasil kasar (maksimal 1 menit)                  |
+| `pnpm sim:aksi`  | Ujian aksi per atribut dari catatan kejadian (sekitar 70 detik) |
 
 Paket tunggal: `pnpm --filter @bola/engine test`, `pnpm --filter @bola/web typecheck`.
 

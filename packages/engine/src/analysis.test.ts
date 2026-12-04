@@ -73,4 +73,37 @@ describe('pencatat kejadian', () => {
     expect(summarize(log, 0)['tekanan berujung rebut bola']).toEqual([1, 0])
     expect(summarize(log, 2)['bola dipertahankan dari tekanan']).toEqual([0, 1])
   })
+
+  it('cuplikan dan akhir penguasaan diringkas per pemain', () => {
+    const log = [
+      { type: 'penutupTerakhir', by: 0, jarak: 1.5 },
+      { type: 'penutupTerakhir', by: 1, jarak: 9 },
+      { type: 'pilihanOperan', by: 0, ada: true },
+      { type: 'penguasaan', by: 0, hilang: true },
+      { type: 'tekelMulai', by: 0, terhalang: true },
+    ] as const
+    const out = summarize(log, 0)
+    expect(out['jarak penutup terakhir ke garis bola-gawang (m)']).toEqual([1.5])
+    expect(out['pelari terlihat saat membawa bola']).toEqual([1])
+    expect(out['penguasaan berakhir hilang bola']).toEqual([1])
+    expect(out['tekel tanpa terhalang badan']).toEqual([0])
+  })
+
+  it('Recorder mencatat kapan pemain mengubah keputusan geraknya setelah operan', () => {
+    const recorder = createRecorder()
+    const before = setup()
+    const still = Array.from({ length: 4 }, () => ({ ...NO_INPUT }))
+    const moving = still.map((input, index) => (index === 2 ? { ...input, left: true } : input))
+    let current = before
+    for (let frame = 0; frame < 12; frame++) {
+      const prior = current
+      const inputs = frame < 6 ? still : moving
+      const first = frame === 0 ? [{ ...NO_INPUT, pass: true }, ...still.slice(1)] : inputs
+      current = step(current, first as never, 1 / 60, recorder.log)
+      recorder.observe(prior, current, inputs)
+    }
+    const pass = recorder.log.find((event) => event.type === 'operan')
+    expect(pass?.type === 'operan' && pass.react[2]).toBeCloseTo(6 / 60, 5)
+    expect(pass?.type === 'operan' && pass.react[3]).toBe(Number.POSITIVE_INFINITY)
+  })
 })
