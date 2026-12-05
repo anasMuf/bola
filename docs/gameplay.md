@@ -7,10 +7,13 @@ dan 2). Manusia mengendalikan satu pemain per tim; rekannya digerakkan AI.
 
 ## Ganti pemain
 
-- Kendali pindah otomatis saat pemain lain di tim Anda menguasai bola, misalnya setelah operan
-  diterima. Selama bola operan meluncur, AI yang menjemputnya.
-- **Q** (orang kedua: **H**) pindah ke rekan kapan saja, termasuk untuk menjemput operan sendiri
-  atau menggerakkan pemain tanpa bola. Pilihan ini bertahan sampai pembawa bola berganti.
+- Kendali pindah otomatis saat pemain lain di tim Anda menguasai bola. Saat operan dilepas,
+  kendali **langsung** pindah ke penerima (cincin berpindah tanpa menunggu bola sampai). Selama
+  bola meluncur, penerima digerakkan AI menyongsong bola, dan baru bisa Anda gerakkan setelah
+  bola menempel padanya, supaya tidak kabur dari bola.
+- **Q** (orang kedua: **H**) pindah ke rekan **hanya saat bertahan atau bola lepas**. Saat tim
+  Anda menyerang (menguasai bola atau operannya meluncur), Q diabaikan dan kendali diatur
+  otomatis. Pilihan ini bertahan sampai pembawa bola berganti.
 - Pindah manual diabaikan saat sedang mengisi tembakan.
 - Tombol operan, tembak, dan tekel yang masih ditahan saat berpindah harus dilepas lalu ditekan
   lagi. Arah, sprint, dan bayangi langsung berlaku.
@@ -28,9 +31,10 @@ dan 2). Manusia mengendalikan satu pemain per tim; rekannya digerakkan AI.
 | Operan                   | S                | ;         | menyerang                                                          |
 | Bidik operan             | S + arah         | ; + arah  | menyerang                                                          |
 | Through ball             | W                | Y         | menyerang (operan ke ruang di depan rekan yang berlari)            |
+| Tipuan (Flair)           | F                | H         | menyerang (mengelak dari lawan yang menekan)                       |
 | Bayangi                  | S                | ;         | bertahan atau bola lepas                                           |
 | Press                    | S + E            | ; + U     | bertahan atau bola lepas (merebut hanya dari lawan yang menguasai) |
-| Ganti pemain             | Q                | H         | selalu                                                             |
+| Ganti pemain             | Q                | H         | bertahan atau bola lepas                                           |
 | Pause                    | Esc              | Esc       | selalu                                                             |
 
 Lainnya: **M** ganti mode (lawan AI, tonton AI, dua manusia), **R** ulang, **V** lihat area
@@ -65,8 +69,16 @@ Tombol yang tidak berlaku diredupkan di layar.
   menjauh dulu saat dijaga dekat. Rencana dipegang sebentar (diatur Decision). Off the ball
   menentukan seberapa besar lawan diperhitungkan. Rekan juga sadar kalau pembawa bola (atau posisinya sebentar lagi) terlalu dekat: ia
   mengganti tujuan ke ruang lain. Kesadaran ini tidak bergantung pada Off the ball.
+- **Operan kapan saja**: operan (S atau W) selalu bisa dilakukan, tidak menunggu jalur terbuka.
+  Garis putus-putus putih berarti jalurnya layak, **merah** berarti berisiko dipotong lawan.
+  Sampai atau dicegat ditentukan fisika, bukan syarat tombol. AI tetap hanya mengoper lewat
+  jalur yang layak.
+- **Tipuan (F / H)**: pembawa bola bergeser ke samping, dan sesaat bola tak bisa direbut (tekel
+  dan press lawan lewat begitu saja). Flair tinggi: lebih lama, lebih jauh, dan jarang gagal. Tipuan
+  yang gagal membuat bola terlepas dari kaki. Jeda 2,5 detik. AI baru berani menipu jika
+  Flair 70 ke atas; Decision 55 ke atas membaca tipuan dan menunggu, tidak menerjang.
 - **Through ball** (tombol W / Y): jika rekan berlari ke gawang lawan, bola dibidik ke ruang di
-  depannya, bukan ke kakinya. Operan biasa (S) tetap ke kaki. AI memilih sendiri. Vision tinggi membidik cukup jauh dan mengenali jalur yang menembus di antara
+  depannya, bukan ke kakinya. Penerima langsung dikendalikan Anda dan AI penerima berlari menyongsong titik jalur bola. Lingkaran kecil menandai titik sasarannya. Operan biasa (S) tetap ke kaki. AI memilih sendiri. Vision tinggi membidik cukup jauh dan mengenali jalur yang menembus di antara
   dua lawan; Vision rendah tetap membidik dekat kaki sehingga bola tertinggal. Passing menentukan
   seberapa akurat bolanya sampai.
 - **Blok AI**: tanpa pemicu, kedua pemain bertahan segaris di sisi gawang dari bola (2,6 m, jarak
@@ -104,4 +116,4 @@ Tombol yang tidak berlaku diredupkan di layar.
 | Busur kuning mengelilingi pemain | Kemajuan press, penuh berarti bola direbut          |
 | Cincin putih                     | Pemain yang digerakkan tombol utama                 |
 | Cincin kuning                    | Pemain yang digerakkan orang kedua                  |
-| Garis putus-putus                | Sasaran operan; tidak ada garis berarti tidak aman  |
+| Garis putus-putus                | Sasaran operan: putih = layak, merah = berisiko     |

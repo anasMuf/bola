@@ -4,7 +4,7 @@ Prototipe game bola yang pemainnya dikendalikan langsung. Prinsipnya: **tidak ad
 Sulit atau mudahnya pertandingan datang dari atribut pemain dan lawan yang dipilih.
 
 Isi saat ini: 2 lawan 2 di lapangan kecil (20 x 12 m, gawang 1,5 m, tanpa kiper), dribble,
-tembakan, operan, tekel, press, lindungi bola, awareness, stamina, 16 atribut, dan AI per pemain.
+tembakan, operan, tekel, press, lindungi bola, awareness, stamina, 17 atribut, dan AI per pemain.
 Manusia bisa berganti pemain; kendali pindah otomatis ke penerima bola.
 
 ## Menjalankan

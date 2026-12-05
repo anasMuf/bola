@@ -14,6 +14,7 @@ const none: Input = {
   defend: false,
   pass: false,
   through: false,
+  skill: false,
 }
 
 const run = (state: MatchState, input: Partial<Input>, seconds: number) => {

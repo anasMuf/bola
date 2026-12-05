@@ -5,7 +5,7 @@ import { isBusy, type Player, type Team } from '../entities/player'
 import type { Input } from '../input'
 import { distanceToSegment, fromAngle, length, type Vec } from '../math'
 import { keepInside } from './movement'
-import { spendTackle } from './stamina'
+import { fatigueStun, spendTackle } from './stamina'
 
 const angleTo = (player: Player, point: Vec) => {
   const wanted = Math.atan2(point.y - player.position.y, point.x - player.position.x)
@@ -68,7 +68,7 @@ export const moveBusy = (player: Player, ball: Ball, dt: number) => {
   else if (player.state === 'tackle') {
     // terjangan habis tanpa menyentuh bola
     player.state = 'stunned'
-    player.timer = statsOf(player.attributes).missStun
+    player.timer = statsOf(player.attributes).missStun * fatigueStun(player)
   } else {
     player.state = 'idle'
   }

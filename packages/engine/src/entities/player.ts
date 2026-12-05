@@ -32,6 +32,9 @@ export type Player = {
   exhausted: boolean // tenaga habis, belum bisa sprint
   tackleHeld: boolean // agar tekel hanya sekali per tekan
   passHeld: boolean // agar operan hanya sekali per tekan
+  skillHeld: boolean // agar tipuan hanya sekali per tekan
+  skillTime: number // sisa waktu mengelak: tekel dan press lawan tidak bisa merebut bola
+  skillCooldown: number // jeda sebelum bisa menipu lagi
 }
 
 export const createPlayer = (
@@ -60,6 +63,9 @@ export const createPlayer = (
   exhausted: false,
   tackleHeld: false,
   passHeld: false,
+  skillHeld: false,
+  skillTime: 0,
+  skillCooldown: 0,
 })
 
 export const isBusy = ({ state }: Player) =>

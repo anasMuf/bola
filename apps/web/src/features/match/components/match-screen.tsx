@@ -13,6 +13,7 @@ const CONTROLS = [
   { action: 'shield', key: 'Tab', label: 'Lindungi bola', when: 'attack' },
   { action: 'pass', key: 'S', label: 'Operan ke kaki', when: 'attack' },
   { action: 'through', key: 'W', label: 'Operan ke ruang (through ball)', when: 'attack' },
+  { action: 'skill', key: 'F', label: 'Tipuan (mengelak lawan yang menekan)', when: 'attack' },
   { action: 'tackle', key: 'A', label: 'Tekel', when: 'defend' },
   { action: 'defend', key: 'S', label: 'Bayangi (+E: press)', when: 'defend' },
   { action: '', key: 'Q', label: 'Ganti pemain' },

@@ -14,6 +14,7 @@ const none: Input = {
   defend: false,
   pass: false,
   through: false,
+  skill: false,
 }
 
 /** Tembak dari posisi tertentu, kembalikan posisi y bola saat gol (null jika tidak gol). */

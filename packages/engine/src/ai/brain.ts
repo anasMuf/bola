@@ -23,6 +23,9 @@ export type AiMemory = {
   engage: number // sisa waktu tetap merebut setelah terpicu
   plan: SupportPlan | null // rencana gerak tanpa bola saat tim menyerang
   seen: (Vec | null)[] // posisi tiap lawan yang terakhir disadari, diindeks seperti `players`
+  urgent: boolean // keadaan mendesak: sprint boleh meski tenaga menipis
+  hadBall: boolean // timnya memegang bola pada keputusan sebelumnya
+  winded: boolean // berhenti sprint karena lelah sampai tenaga pulih
 }
 
 export const createAiMemory = (): AiMemory => ({
@@ -38,6 +41,9 @@ export const createAiMemory = (): AiMemory => ({
   engage: 0,
   plan: null,
   seen: [null, null, null, null],
+  urgent: false,
+  hadBall: false,
+  winded: false,
 })
 
 type Known = { player: Player; position: Vec }
@@ -125,6 +131,14 @@ const attack = (state: MatchState, me: Player, memory: AiMemory): Input => {
       memory.shield = cfg.shieldTime
       memory.shieldCooldown = cfg.shieldCooldown
     }
+    // pemain yang berani menipu lawan yang menekan dari depan
+    if (
+      stats.skillDaring >= cfg.skillMinFlair &&
+      gap < cfg.skillGap &&
+      me.skillCooldown === 0 &&
+      me.energy > cfg.tackleMinEnergy
+    )
+      return { ...steer(forward), skill: true }
     // lewati di sisi yang berlawanan dengan lawan, pilih sisi yang lebih lapang jika lurus
     const cross = forward.x * toOpponent.y - forward.y * toOpponent.x
     const roomier = (TUNING.pitch.width / 2 - me.position.y) * forward.x
@@ -178,10 +192,28 @@ const meetingPoint = (state: MatchState, player: Player): Vec => {
 }
 
 /** Operan tim sendiri: yang paling dekat ke lintasan menjemput, sisanya membuka ruang. */
+/**
+ * Titik pertama di jalur bola yang bisa dicapai pemain sebelum bola lewat; jika tidak ada,
+ * titik jalur terdekat. Untuk terobosan, titik ini ada di ruang di depan penerima.
+ */
+const runOntoPoint = (state: MatchState, player: Player): Vec => {
+  const { position, velocity } = state.ball
+  const speed = length(velocity)
+  if (speed < 0.5) return meetingPoint(state, player)
+  const heading = unit(velocity)
+  const reach = (speed * speed) / (2 * TUNING.ball.friction)
+  for (let along = 0.5; along <= reach; along += 0.5) {
+    const point = { x: position.x + heading.x * along, y: position.y + heading.y * along }
+    if (length(sub(point, player.position)) / TUNING.player.sprintSpeed <= along / speed)
+      return point
+  }
+  return meetingPoint(state, player)
+}
+
 const receive = (state: MatchState, me: Player, memory: AiMemory): Input => {
-  const offLine = (player: Player) => length(sub(meetingPoint(state, player), player.position))
+  const offLine = (player: Player) => length(sub(runOntoPoint(state, player), player.position))
   if (closestMate(state, me, offLine) !== me) return support(state, me, memory)
-  const toSpot = sub(meetingPoint(state, me), me.position)
+  const toSpot = sub(runOntoPoint(state, me), me.position)
   // sudah di jalur: diam menunggu bola
   if (length(toSpot) < 0.35) return { ...NO_INPUT }
   return { ...steer(toSpot), sprint: length(toSpot) > 1.2 }
@@ -438,7 +470,8 @@ const defend = (state: MatchState, me: Player, memory: AiMemory): Input => {
   const blocked =
     distanceToSegment(opponent.position, me.position, ball) < TUNING.player.radius * 0.85
 
-  const worthIt = !blocked || stats.tacklesBlindly
+  const feinting = !!carrier && carrier.skillTime > 0 && stats.readsFeint
+  const worthIt = (!blocked || stats.tacklesBlindly) && !feinting
   // bola yang sedang kabur cepat sulit dijangkau: tunggu terbuka daripada menerjang.
   const ballSpeed = length(state.ball.velocity)
   const towardMe =
@@ -446,7 +479,14 @@ const defend = (state: MatchState, me: Player, memory: AiMemory): Input => {
       (me.position.y - ball.y) * state.ball.velocity.y >
     0
   const reachable = ballSpeed < cfg.tackleBallSpeed || towardMe
-  if (owns && gap < stats.tackleRange && worthIt && reachable && memory.tackleCooldown === 0) {
+  if (
+    owns &&
+    gap < stats.tackleRange &&
+    worthIt &&
+    reachable &&
+    memory.tackleCooldown === 0 &&
+    me.energy >= cfg.tackleMinEnergy
+  ) {
     memory.tackleCooldown = cfg.tackleCooldown
     return { ...steer(toBall), tackle: true }
   }
@@ -533,6 +573,10 @@ export const think = (state: MatchState, playerIndex: number, previous: AiMemory
     const carrying = state.controller !== null && state.players[state.controller] === me
     if (state.possession !== me.team || carrying) memory.plan = null
 
+    // baru kehilangan bola: atur napas dulu sebelum menerjang balik
+    if (memory.hadBall && state.possession !== me.team)
+      memory.tackleCooldown = Math.max(memory.tackleCooldown, TUNING.ai.regroup)
+    memory.hadBall = state.possession === me.team
     if (state.possession === me.team) {
       memory.engage = 0
       if (carrying) {
@@ -551,8 +595,22 @@ export const think = (state: MatchState, playerIndex: number, previous: AiMemory
     } else {
       memory.input = defend(state, me, memory)
     }
+    const ownGoal = goalTarget(otherTeam(me.team), NO_INPUT)
+    memory.urgent =
+      memory.engage > 0 ||
+      state.controller === null ||
+      (carrying &&
+        length(sub(nearestKnown(state, me, memory).position, me.position)) < TUNING.ai.paceGap) ||
+      length(sub(ownGoal, state.ball.position)) < TUNING.ai.press.dangerDistance
   }
   // AI yang cermat menyimpan sebagian tenaganya
-  const tired = me.energy < statsOf(me.attributes).staminaReserve
-  return { input: tired ? { ...memory.input, sprint: false } : memory.input, memory }
+  const reserve = statsOf(me.attributes).staminaReserve
+  if (me.energy < reserve) memory.winded = true
+  else if (me.energy > reserve + TUNING.ai.sprintResume) memory.winded = false
+  // hemat tenaga: tanpa desakan, sprint hanya saat masih segar
+  const pace = !memory.urgent && me.energy < TUNING.ai.paceEnergy
+  return {
+    input: memory.winded || pace ? { ...memory.input, sprint: false } : memory.input,
+    memory,
+  }
 }

@@ -121,3 +121,21 @@ describe('operan', () => {
     expect(tryPass(state, state.players[0], { ...NO_INPUT, pass: true })).toBe(false)
   })
 })
+
+describe('operan kapan saja', () => {
+  it('operan tetap dilepas walau jalurnya dijaga lawan; AI tidak memilihnya', () => {
+    const state = createMatch()
+    state.players[0].position = { x: 6, y: 6 }
+    state.players[1].position = { x: 11, y: 6 }
+    state.players[2].position = { x: 8.5, y: 6 }
+    state.players[3].position = { x: 16, y: 11 }
+    state.ball.position = { x: 6.7, y: 6 }
+    state.possession = 'home'
+    state.controller = 0
+    expect(passTarget(state, state.players[0], NO_INPUT)).toBeNull()
+    expect(passTarget(state, state.players[0], NO_INPUT, false)).toBe(state.players[1])
+    const next = step(state, [{ ...NO_INPUT, pass: true }, NO_INPUT, NO_INPUT, NO_INPUT], 1 / 60)
+    expect(next.passTeam).toBe('home')
+    expect(next.ball.velocity.x).toBeGreaterThan(5)
+  })
+})

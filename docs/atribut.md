@@ -22,7 +22,8 @@ memakai seed yang bisa diulang.
 | Mental   | Off the ball | Hanya AI: rekan tanpa bola mencari ruang; rendah tidak memperhitungkan lawan                                                       |
 | Mental   | Vision       | Sudut pandang dan jangkauan operan lebih luas (pelari harus terlihat untuk through ball), gerak lawan diperhitungkan saat mengoper |
 | Mental   | Composure    | Awareness dan akurasi tidak banyak turun saat ditekan                                                                              |
-| Mental   | Decision     | Hanya AI: berani menembak dari jauh dan lewat celah sempit, menutup bola dari jauh, waktu tekel, hemat tenaga                      |
+| Mental   | Decision     | Hanya AI: berani menembak dari jauh dan lewat celah sempit, menutup bola dari jauh, waktu tekel, membaca tipuan, hemat tenaga      |
+| Mental   | Flair        | Tipuan (F): lebih lama, lebih jauh, jarang gagal. AI baru berani menipu di Flair 70 ke atas                                        |
 
 Untuk pemain manusia, **Decision, Positioning, dan Off the ball tidak berpengaruh**: keputusan dan posisi ada di
 tangan pemain. Semuanya tetap berlaku pada lawan dan rekan yang digerakkan AI.
@@ -31,14 +32,16 @@ tangan pemain. Semuanya tetap berlaku pada lawan dan rekan yang digerakkan AI.
 
 Tenaga tiap pemain 0 sampai 100%.
 
-| Kejadian                          | Efek                                                                         |
-| --------------------------------- | ---------------------------------------------------------------------------- |
-| Sprint atau press sambil bergerak | Berkurang; dari penuh habis dalam 3,5 s (Stamina 1) sampai 10 s (Stamina 99) |
-| Tekel                             | Berkurang 7%                                                                 |
-| Diam                              | Pulih 11% per detik, dikali faktor Stamina (0,7 sampai 1,2)                  |
-| Lari, membayangi, lindungi bola   | Pulih 3,5% per detik, dikali faktor yang sama                                |
-| Di bawah 30%                      | Kecepatan turun bertahap sampai 85%                                          |
-| Habis                             | Tidak bisa sprint; press menjadi bayangi; berlaku sampai tenaga 25%          |
-| Setelah gol                       | Tenaga terbawa ke kickoff, ditambah 25%                                      |
+| Kejadian                          | Efek                                                                                |
+| --------------------------------- | ----------------------------------------------------------------------------------- |
+| Sprint atau press sambil bergerak | Berkurang; dari penuh habis dalam 3,5 s (Stamina 1) sampai 10 s (Stamina 99)        |
+| Tekel                             | Berkurang 7%                                                                        |
+| Diam                              | Pulih 11% per detik, dikali faktor Stamina (0,7 sampai 1,2)                         |
+| Lari, membayangi, lindungi bola   | Pulih 3,5% per detik, dikali faktor yang sama                                       |
+| Di bawah 30%                      | Kecepatan turun bertahap sampai 85%                                                 |
+| Habis                             | Tidak bisa sprint; press menjadi bayangi; berlaku sampai tenaga 25%                 |
+| Lelah (di bawah 30%)              | Galat operan dan tembakan naik sampai 60%; jeda setelah tekel gagal naik sampai 60% |
+| Tipuan                            | Berkurang 4%                                                                        |
+| Setelah gol                       | Tenaga terbawa ke kickoff, ditambah 25%                                             |
 
 Mengulang pertandingan (R) mengisi penuh tenaga.

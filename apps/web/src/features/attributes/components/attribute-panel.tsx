@@ -24,6 +24,7 @@ const LABEL: Record<AttributeKey, string> = {
   vision: 'Vision',
   composure: 'Composure',
   decision: 'Decision (AI)',
+  flair: 'Flair',
 }
 
 const PRESETS = [

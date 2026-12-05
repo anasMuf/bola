@@ -10,6 +10,7 @@ import { aimOffset, goalTarget, shotCost } from './aim'
 import { pressureOn } from './awareness'
 import { releaseBall } from './possession'
 import { nextNoise } from './rng'
+import { fatigueError } from './stamina'
 
 const distance = (player: Player, ball: Ball) =>
   length({ x: ball.position.x - player.position.x, y: ball.position.y - player.position.y })
@@ -25,7 +26,9 @@ const kick = (
   if (distance(player, ball) > TUNING.shot.reach) return
   const stats = statsOf(player.attributes)
   // Shooting menentukan melencengnya, Composure menambahnya saat ditekan
-  const spread = stats.shotError + stats.pressureError * pressureOn(player, opponent.position)
+  const spread =
+    (stats.shotError + stats.pressureError * pressureOn(player, opponent.position)) *
+    fatigueError(player)
   const ideal = Math.atan2(shot.target.y - ball.position.y, shot.target.x - ball.position.x)
   const angle = ideal + nextNoise(match) * spread
   const aim = fromAngle(angle)

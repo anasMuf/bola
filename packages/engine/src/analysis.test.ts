@@ -84,7 +84,7 @@ describe('pencatat kejadian', () => {
     ] as const
     const out = summarize(log, 0)
     expect(out['jarak penutup terakhir ke garis bola-gawang (m)']).toEqual([1.5])
-    expect(out['pelari terlihat saat membawa bola']).toEqual([1])
+    expect(out['pelari terlihat saat ada rekan berlari']).toEqual([1])
     expect(out['penguasaan berakhir hilang bola']).toEqual([1])
     expect(out['tekel tanpa terhalang badan']).toEqual([0])
   })

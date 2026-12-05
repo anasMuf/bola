@@ -6,9 +6,9 @@
 import { TUNING } from './config/tuning'
 import type { MatchState } from './entities/match'
 import type { EventLog, GameEvent } from './events'
-import { type Input, NO_INPUT } from './input'
+import type { Input } from './input'
 import { distanceToSegment, type Vec } from './math'
-import { isRunningForward, passTarget } from './systems/pass'
+import { inView, isRunningForward } from './systems/pass'
 
 const differs = (a: Input, b: Input) =>
   a.up !== b.up ||
@@ -57,13 +57,16 @@ export const createRecorder = (): Recorder => {
       // pembawa bola: apakah ada rekan berlari yang terlihat untuk through ball
       if (frame % 30 === 3 && after.controller !== null) {
         const carrier = after.players[after.controller]
-        const runner = carrier && passTarget(after, carrier, { ...NO_INPUT, through: true })
-        if (carrier)
+        const mate = carrier && after.players[after.controller ^ 1]
+        // hanya saat memang ada rekan yang berlari ke depan: apakah pengoper melihatnya
+        if (carrier && mate && isRunningForward(mate, carrier)) {
+          const rivals = after.players.filter((rival) => rival.team !== carrier.team)
           log.push({
             type: 'pilihanOperan',
             by: after.controller,
-            ada: !!runner && isRunningForward(runner, carrier),
+            ada: inView(carrier, mate, rivals),
           })
+        }
       }
       // penutup terakhir: seberapa dekat ia ke garis antara bola dan gawangnya
       if (frame % 30 === 2 && after.controller !== null && after.possession)
@@ -222,10 +225,12 @@ export const summarize = (log: readonly GameEvent[], me: number): Samples => {
         add('tembakan galat saat ditekan (derajat)', degrees(event.actual - event.ideal))
     } else if (event.type === 'tekel' && event.by === me) {
       add('tekel menang', event.menang ? 1 : 0)
+    } else if (event.type === 'tipuan' && event.by === me) {
+      add('tipuan bersih', event.bersih ? 1 : 0)
     } else if (event.type === 'penguasaan' && event.by === me) {
       add('penguasaan berakhir hilang bola', event.hilang ? 1 : 0)
     } else if (event.type === 'pilihanOperan' && event.by === me) {
-      add('pelari terlihat saat membawa bola', event.ada ? 1 : 0)
+      add('pelari terlihat saat ada rekan berlari', event.ada ? 1 : 0)
     } else if (event.type === 'penutupTerakhir' && event.by === me) {
       add('jarak penutup terakhir ke garis bola-gawang (m)', Math.min(event.jarak, 8))
     } else if (event.type === 'tekelMulai' && event.by === me) {

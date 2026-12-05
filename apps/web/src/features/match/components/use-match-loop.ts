@@ -117,8 +117,9 @@ export const useMatchLoop = (
             }
           }
           controls = [home.control, away.control]
-          if (mode !== 'watch') inputs[home.control.index] = home.input
-          if (mode === 'humans') inputs[away.control.index] = away.input
+          // penerima operan digerakkan AI sampai bola menempel, supaya tidak kabur dari bola
+          if (mode !== 'watch' && !home.locked) inputs[home.control.index] = home.input
+          if (mode === 'humans' && !away.locked) inputs[away.control.index] = away.input
           state = step(state, inputs, DT)
           accumulator -= DT
         }
@@ -141,13 +142,21 @@ export const useMatchLoop = (
                 { index: homeControl.index, input: primary },
                 { index: awayControl.index, input: secondary },
               ]
-      // garis bantu ke sasaran operan; tidak ada garis berarti tidak ada jalur yang aman
+      // garis bantu ke sasaran operan; operan selalu bisa, garis merah berarti jalurnya berisiko
       const passLines = humans.flatMap(({ index, input }) => {
         const from = state.players[index]
         if (!from || state.controller !== index) return []
-        const to = passTarget(state, from, input)
+        const safeTarget = passTarget(state, from, input)
+        const to = safeTarget ?? passTarget(state, from, input, false)
         return to
-          ? [{ from: from.position, to: input.through ? aimPoint(to, from, true) : to.position }]
+          ? [
+              {
+                from: from.position,
+                to: input.through ? aimPoint(to, from, true) : to.position,
+                safe: safeTarget !== null,
+                through: input.through,
+              },
+            ]
           : []
       })
       draw(ctx, state, width / VIEW.width, {

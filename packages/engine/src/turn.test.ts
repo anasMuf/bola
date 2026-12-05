@@ -14,6 +14,7 @@ const none: Input = {
   defend: false,
   pass: false,
   through: false,
+  skill: false,
 }
 type Keys = Partial<Input>
 

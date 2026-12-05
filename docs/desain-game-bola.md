@@ -12,8 +12,8 @@
 - Prototipe 2v2 arena latihan (dalam pengembangan): gerak, dribble, tembak, operan, tekel,
   bayangi, press, lindungi bola, awareness, stamina, out, kickoff, pause, ganti pemain, dan AI
   per pemain.
-- 16 atribut: Dribbling, First touch, Passing, Shooting, Tackling, Speed, Acceleration, Agility,
-  Strength, Stamina, Anticipation, Positioning (hanya AI), Off the ball (hanya AI), Vision, Composure, Decision (hanya AI).
+- 17 atribut: Dribbling, First touch, Passing, Shooting, Tackling, Speed, Acceleration, Agility,
+  Strength, Stamina, Anticipation, Positioning (hanya AI), Off the ball (hanya AI), Vision, Composure, Decision (hanya AI), Flair.
 - Demo lama (masih 1v1): https://claude.ai/artifact/HHqzrkYzGKaZ5ZX4oWynAt
 - Repo: https://github.com/anasMuf/bola
 

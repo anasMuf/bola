@@ -12,6 +12,7 @@ import { movePlayer } from './systems/movement'
 import { tryPass } from './systems/pass'
 import { phaseOf, releaseBall, updatePossession } from './systems/possession'
 import { keepDistance } from './systems/restart'
+import { trySkill } from './systems/skill'
 import { updateStamina } from './systems/stamina'
 import { moveBusy, resolveTackles, startTackle } from './systems/tackle'
 import { heavyTouch } from './systems/touch'
@@ -78,6 +79,8 @@ export const step = (
   for (const { player, index, opponent, input } of turns) {
     player.touchCooldown = Math.max(0, player.touchCooldown - dt)
     player.lock = Math.max(0, player.lock - dt)
+    player.skillTime = Math.max(0, player.skillTime - dt)
+    player.skillCooldown = Math.max(0, player.skillCooldown - dt)
     const phase = phaseOf(state, player.team)
     readBall(player, state.ball, dt)
     // tekel hanya saat bertahan atau bola lepas
@@ -129,10 +132,14 @@ export const step = (
       const wants = input.pass || input.through
       const passed = wants && !player.passHeld && tryPass(state, player, input, log)
       player.passHeld = wants
-      if (!passed) shoot(state, player, opponent, input, dt, log)
+      const skilled =
+        input.skill && !player.skillHeld && trySkill(state, player, opponent, input, log)
+      player.skillHeld = input.skill
+      if (!passed && !skilled) shoot(state, player, opponent, input, dt, log)
     } else {
       // tombol yang sudah ditahan sebelum menguasai bola tidak dihitung sebagai operan baru
       player.passHeld = input.pass || input.through
+      player.skillHeld = input.skill
       player.charging = false
       player.charge = 0
       player.pending = null
@@ -140,7 +147,11 @@ export const step = (
   }
 
   const holder = state.controller !== null ? state.players[state.controller] : undefined
-  const tackled = resolveTackles(state.players, state.ball, holder ?? null, state.restartTeam)
+  // selama tipuan, bola tak bisa direbut: terjangan lawan lewat begitu saja
+  const evading = !!holder && holder.skillTime > 0
+  const tackled = evading
+    ? null
+    : resolveTackles(state.players, state.ball, holder ?? null, state.restartTeam)
   if (tackled) {
     if (tackled.winner)
       log?.push({ type: 'tekel', by: state.players.indexOf(tackled.winner), menang: true })
@@ -158,7 +169,7 @@ export const step = (
         continue
       }
       const began = player.pressTime === 0
-      const won = resolvePress(player, carrier, state.ball, dt)
+      const won = carrier.skillTime > 0 ? false : resolvePress(player, carrier, state.ball, dt)
       const by = state.players.indexOf(player)
       const holder = state.players.indexOf(carrier)
       if (began && (player.pressTime > 0 || won))

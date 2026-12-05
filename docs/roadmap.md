@@ -215,6 +215,7 @@ berarti selisihnya belum bisa dibedakan dari kebisingan. Hasil terakhir:
 
 ### Yang diubah agar terukur
 
+- **Flair** (atribut ke-17): tipuan (F/H). AI di bawah Flair 70 tidak menipu, jadi 40 melawan 90 terukur dari bola yang dipertahankan. Tipuan di Flair 65 untuk semua AI membuat gol naik 2,6 kali dan dibatalkan.
 - **Vision**: pelari harus ada dalam sudut pandang pengoper agar bisa dioper ke ruang (through
   ball). Sudut pandang menyempit saat ditekan menurut Composure. Operan biasa ke kaki tidak dibatasi:
   percobaan membatasinya juga membuat Vision tinggi kalah di sim:cepat karena lebih banyak
@@ -231,9 +232,12 @@ berarti selisihnya belum bisa dibedakan dari kebisingan. Hasil terakhir:
 
 - **Off the ball** dan **Composure pada operan** belum terbaca; efeknya kecil dan jumlah
   sampel operan sedikit.
-- Operan yang dipilih AI umumnya tidak lebih baik dari membawa bola (60 persen penguasaan
-  berakhir hilang bola). Selama itu belum membaik, atribut yang menambah jumlah operan
-  (Vision, Decision) tampak merugikan di hasil akhir. Perlu perbaikan pemilihan operan AI.
+- Penyebab hilang bola, dari 40 pertandingan (60 detik, semua atribut 65), per pertandingan:
+  22 operan (16 sampai, 4,5 dipotong, 1 kembali ke pengoper), 6,6 tembakan, dan **30 tekel
+  menang** (88 persen tekel berhasil). Dari 28,5 kali bola berpindah tangan, sekitar 84 persen
+  karena tekel, hanya sekitar 16 persen karena operan dipotong. Jadi pemilihan operan AI bukan
+  penyebab utamanya (dugaan awal salah). Yang menentukan adalah laju tekel: bola berpindah
+  tangan rata-rata tiap 2 detik. Itu keputusan rasa permainan, belum diubah.
 - Through ball dengan Vision tinggi tidak lebih sering sampai ke penerima AI (jumlah
   percobaan Vision rendah dan tinggi tidak sebanding, jadi belum dijadikan ukuran).
 
@@ -247,3 +251,16 @@ berarti selisihnya belum bisa dibedakan dari kebisingan. Hasil terakhir:
 | B. 2v2        | Operan, Vision, ganti pemain, AI rekan (lihat `docs/2v2.md`)                | Tahap 1 - 5 selesai |
 | C. Pelatih    | Atribut taktik dan mental pelatih, kecocokan dengan pemain, pilih tim lawan | Rencana             |
 | D. Backend    | Hono, Prisma, PostgreSQL, Zod, Hono RPC client                              | Rencana             |
+
+## Putaran 4 Desember 2026
+
+- **Tekel lebih jarang**: jeda terjang AI 1,1 menjadi 2,4 detik, ditambah jeda 1,8 detik setelah
+  baru kehilangan bola (regroup). Tekel menang turun dari sekitar 29 ke 11 per menit.
+- **Stamina**: AI sprint hanya jika mendesak saat tenaga di bawah 55 persen, berhenti sprint saat
+  lelah sampai pulih 25 persen (hysteresis), dan tidak menerjang di bawah tenaga 20 persen. Tenaga
+  rata-rata naik dari 0,43 ke 0,56; waktu di bawah 30 persen turun dari 40 ke 5 persen. Lelah kini
+  menambah galat operan, tembakan, dan jeda gagal tekel.
+- **Kendali pindah saat operan dilepas**, **operan kapan saja** (garis merah untuk jalur berisiko),
+  dan **penerima terobosan berlari menyongsong** titik jalur bola.
+- Vision sulit terbaca di 2v2: hanya ada satu rekan, jadi sudut pandang jarang menentukan.
+  Perlu tim lebih besar untuk mengujinya.

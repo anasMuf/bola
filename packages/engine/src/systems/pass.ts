@@ -9,6 +9,7 @@ import { goalTarget } from './aim'
 import { awarenessOf } from './awareness'
 import { phaseOf, releaseBall } from './possession'
 import { nextNoise } from './rng'
+import { fatigueError } from './stamina'
 
 const unit = (v: Vec): Vec => {
   const size = length(v) || 1
@@ -91,7 +92,7 @@ export const laneClearance = (ball: Vec, aim: Vec, rival: Player, foresight: num
  * Rekan hanya terlihat jika ada dalam sudut pandang pengoper (Vision), yang menyempit saat
  * ditekan menurut Composure. Rekan yang sangat dekat selalu terlihat.
  */
-const inView = (player: Player, mate: Player, rivals: Player[]) => {
+export const inView = (player: Player, mate: Player, rivals: Player[]) => {
   const dx = mate.position.x - player.position.x
   const dy = mate.position.y - player.position.y
   if (length({ x: dx, y: dy }) <= TUNING.awareness.contact) return true
@@ -114,7 +115,17 @@ const inView = (player: Player, mate: Player, rivals: Player[]) => {
  * tombol, dan jarak yang wajar. Vision menentukan jarak jangkauan dan seberapa tepat
  * jalur dinilai (akurasi tendangannya diatur Passing): pemain ber-Vision tinggi memperhitungkan gerak lawan.
  */
-export const passTarget = (match: MatchState, player: Player, input: Input): Player | null => {
+/**
+ * Rekan yang dituju. `strict` untuk AI: hanya rekan yang terlihat, terjangkau, dan jalurnya
+ * layak. Tanpa `strict` (pemain manusia) operan bisa dilakukan kapan saja: rekan terbaik tetap
+ * dipilih, dan fisika yang menentukan bola sampai atau dicegat lawan.
+ */
+export const passTarget = (
+  match: MatchState,
+  player: Player,
+  input: Input,
+  strict = true,
+): Player | null => {
   if (phaseOf(match, player.team) !== 'attack') return null
   const stats = statsOf(player.attributes)
   const ball = match.ball.position
@@ -129,15 +140,17 @@ export const passTarget = (match: MatchState, player: Player, input: Input): Pla
     if (mate === player || mate.team !== player.team) continue
     const toMate = { x: mate.position.x - ball.x, y: mate.position.y - ball.y }
     const distance = length(toMate)
-    if (distance < TUNING.pass.minDistance || distance > stats.passRange) continue
-    if (input.through && !inView(player, mate, rivals)) continue
+    if (strict) {
+      if (distance < TUNING.pass.minDistance || distance > stats.passRange) continue
+      if (input.through && !inView(player, mate, rivals)) continue
+    }
 
     const aim = aimPoint(mate, player, input.through)
     let lane = Number.POSITIVE_INFINITY
     for (const rival of rivals) {
       lane = Math.min(lane, laneClearance(ball, aim, rival, stats.passForesight, stats.passPace))
     }
-    if (lane < TUNING.pass.safeGap) continue
+    if (strict && lane < TUNING.pass.safeGap) continue
 
     const toMateUnit = unit(toMate)
     const forwardness = toMateUnit.x * forward.x + toMateUnit.y * forward.y
@@ -184,14 +197,15 @@ export const tryPass = (
   })
   if (gap > TUNING.pass.reach) return false
 
-  const target = passTarget(match, player, input)
+  // AI hanya mengoper bila jalurnya layak; manusia bisa mengoper kapan saja
+  const target = passTarget(match, player, input) ?? passTarget(match, player, input, false)
   if (!target) return false
 
   const stats = statsOf(player.attributes)
   const aimAt = aimPoint(target, player, input.through)
   const toAim = { x: aimAt.x - ball.position.x, y: aimAt.y - ball.position.y }
   const ideal = Math.atan2(toAim.y, toAim.x)
-  const angle = ideal + nextNoise(match) * stats.passError
+  const angle = ideal + nextNoise(match) * stats.passError * fatigueError(player)
   const aim = fromAngle(angle)
   const distance = length(toAim)
   const speed = passSpeed(distance, stats.passPace)

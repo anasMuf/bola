@@ -77,6 +77,12 @@ export const TUNING = {
   restart: {
     distance: 1.5, // jarak minimal lawan dari bola saat tim lain berhak memulai lagi
   },
+  skill: {
+    cooldown: 2.5, // jeda antar tipuan
+    cost: 0.04, // tenaga yang terpakai
+    unlock: 0.3, // setelah gagal, pemain tidak bisa mengontrol bola selama ini
+    botchSpeed: 3.5, // kecepatan bola yang terlepas saat tipuan gagal
+  },
   stamina: {
     restRecovery: 0.11, // bagian tenaga per detik saat diam
     activeRecovery: 0.035, // saat lari, membayangi, atau melindungi bola
@@ -85,6 +91,8 @@ export const TUNING = {
     tiredBelow: 0.3, // kecepatan mulai turun di bawah tenaga ini
     tiredSpeed: 0.85, // pengali kecepatan saat tenaga nol
     goalRecovery: 0.25, // tambahan tenaga saat jeda gol
+    tiredError: 0.6, // galat operan dan tembakan bertambah sebesar ini saat tenaga nol
+    tiredStun: 0.6, // jeda gagal tekel bertambah sebesar ini saat tenaga nol
   },
   awareness: {
     contact: 1, // sedekat ini lawan selalu terasa
@@ -94,7 +102,14 @@ export const TUNING = {
   ai: {
     shootCharge: 0.3, // lama menahan tombol tembak
     pressure: 1.5, // lawan sedekat ini dianggap menekan
-    tackleCooldown: 1.1,
+    tackleCooldown: 2.4, // jeda antar terjangan AI; makin lama, makin jarang bola berpindah lewat tekel
+    regroup: 1.8, // jeda menerjang setelah baru kehilangan bola, agar bola tidak bolak-balik tiap detik
+    skillGap: 1.5, // pembawa bola menipu jika lawan sedekat ini di depannya
+    skillMinFlair: 0.7, // di bawah ini (skala 0..1) AI tidak berani menipu
+    paceEnergy: 0.55, // di bawah tenaga ini AI hanya sprint jika mendesak
+    paceGap: 4.5, // pembawa bola yang lawannya sedekat ini dianggap terdesak
+    tackleMinEnergy: 0.2, // terlalu lelah untuk menerjang
+    sprintResume: 0.25, // setelah berhenti sprint karena lelah, lanjut lagi setelah pulih sebanyak ini
     // bola yang menjauh lebih cepat dari ini sulit dijangkau: tunggu terbuka
     tackleBallSpeed: 3,
     // bentuk dasar tanpa bola: dua pemain segaris di sisi gawang dari bola

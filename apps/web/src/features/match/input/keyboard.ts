@@ -13,6 +13,7 @@ export const PRIMARY_KEYS: KeyMap = {
   Tab: 'shield',
   KeyS: ['pass', 'defend'],
   KeyW: 'through',
+  KeyF: 'skill',
 }
 
 export const SECONDARY_KEYS: KeyMap = {
@@ -26,6 +27,7 @@ export const SECONDARY_KEYS: KeyMap = {
   BracketLeft: 'shield',
   Semicolon: ['pass', 'defend'],
   KeyY: 'through',
+  KeyH: 'skill',
 }
 
 export const emptyInput = (): Input => ({ ...NO_INPUT })

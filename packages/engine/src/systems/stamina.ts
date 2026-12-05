@@ -25,6 +25,19 @@ export const updateStamina = (player: Player, dt: number) => {
 }
 
 export const spendTackle = (player: Player) => drain(player, TUNING.stamina.tackleCost)
+export const spendSkill = (player: Player) => drain(player, TUNING.skill.cost)
+
+/** Pengali galat operan dan tembakan: lelah membuat kaki kurang terkendali. */
+export const fatigueError = ({ energy }: Player) => {
+  const { tiredBelow, tiredError } = TUNING.stamina
+  return 1 + tiredError * (1 - clamp(energy / tiredBelow, 0, 1))
+}
+
+/** Pengali jeda setelah tekel gagal. */
+export const fatigueStun = ({ energy }: Player) => {
+  const { tiredBelow, tiredStun } = TUNING.stamina
+  return 1 + tiredStun * (1 - clamp(energy / tiredBelow, 0, 1))
+}
 
 /** Pengali kecepatan saat tenaga menipis. */
 export const fatigueFactor = ({ energy }: Player) => {

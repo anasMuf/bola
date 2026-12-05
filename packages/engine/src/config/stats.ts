@@ -65,7 +65,12 @@ const computeStats = (a: Attributes) => {
     shootRange: map(a.decision, 4.5, 8),
     laneGap: map(a.decision, 1.05, 0.35),
     tackleRange: map(a.decision, 2.1, 1.4),
+    skillWindow: map(a.flair, 0.15, 0.4), // detik bola tak bisa direbut selama tipuan
+    skillDodge: map(a.flair, 0.35, 0.8), // meter bergeser saat menipu
+    skillBotch: map(a.flair, 0.45, 0.05), // peluang tipuan gagal dan bola terlepas
+    skillDaring: clamp((a.flair - 1) / 98, 0, 1), // AI hanya menipu jika cukup berani
     staminaReserve: map(a.decision, 0.02, 0.3), // AI berhenti sprint di bawah tenaga ini
+    readsFeint: a.decision >= 55, // menunggu tipuan selesai, tidak menerjang saat bola dilindungi
     tacklesBlindly: a.decision < 40, // tetap menekel walau terhalang badan
   }
 }

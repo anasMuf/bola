@@ -138,7 +138,7 @@ export const draw = (
   scale: number,
   options: {
     controlled: readonly number[] // indeks pemain manusia, urut: tombol utama, orang kedua
-    passLines: readonly { from: Vec; to: Vec }[]
+    passLines: readonly { from: Vec; to: Vec; safe: boolean; through: boolean }[]
     showAwareness: boolean
   },
 ) => {
@@ -178,11 +178,20 @@ export const draw = (
   ctx.setLineDash([0.25, 0.2])
   ctx.strokeStyle = '#ffffff88'
   ctx.lineWidth = 0.05
-  for (const { from, to } of options.passLines) {
+  for (const { from, to, safe, through } of options.passLines) {
+    ctx.strokeStyle = safe ? '#ffffff88' : '#f8717199'
     ctx.beginPath()
     ctx.moveTo(from.x, from.y)
     ctx.lineTo(to.x, to.y)
     ctx.stroke()
+    // terobosan: titik tujuan di ruang kosong ditandai
+    if (through) {
+      ctx.setLineDash([])
+      ctx.beginPath()
+      ctx.arc(to.x, to.y, 0.35, 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.setLineDash([0.25, 0.2])
+    }
   }
   ctx.restore()
 

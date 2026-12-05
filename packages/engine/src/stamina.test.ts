@@ -93,3 +93,16 @@ describe('indikator press', () => {
     expect(pressProgress({ ...a, pressTime: 9 }, b)).toBe(1)
   })
 })
+
+describe('lelah menurunkan ketepatan', () => {
+  it('galat operan dan jeda gagal tekel membesar saat tenaga habis', async () => {
+    const { fatigueError, fatigueStun } = await import('./systems/stamina')
+    const player = createMatch().players[0]
+    player.energy = 1
+    expect(fatigueError(player)).toBe(1)
+    expect(fatigueStun(player)).toBe(1)
+    player.energy = 0
+    expect(fatigueError(player)).toBeCloseTo(1.6, 5)
+    expect(fatigueStun(player)).toBeCloseTo(1.6, 5)
+  })
+})

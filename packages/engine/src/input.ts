@@ -10,6 +10,7 @@ export type Input = {
   defend: boolean
   pass: boolean
   through: boolean // operan ke ruang di depan rekan yang berlari
+  skill: boolean // tipuan: mengelak dari lawan yang menekan sambil membawa bola
 }
 
 export const NO_INPUT: Readonly<Input> = {
@@ -24,4 +25,5 @@ export const NO_INPUT: Readonly<Input> = {
   defend: false,
   pass: false,
   through: false,
+  skill: false,
 }

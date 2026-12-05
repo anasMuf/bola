@@ -88,4 +88,53 @@ describe('ganti pemain', () => {
     expect(control.index).toBe(1)
     expect(passes).toBe(1)
   })
+
+  it('kendali langsung pindah ke penerima saat operan dilepas, tanpa menunggu bola sampai', () => {
+    const start = updateControl(createControl('home'), playing(0), NO_INPUT, false)
+    const flying = playing(null)
+    flying.passTeam = 'home'
+    const next = updateControl(start.control, flying, NO_INPUT, false)
+    expect(next.control.index).toBe(1)
+    // tidak melompat bolak-balik selama bola masih meluncur
+    const again = updateControl(next.control, flying, NO_INPUT, false)
+    expect(again.control.index).toBe(1)
+  })
+
+  it('penerima terkunci (digerakkan AI) sampai bola menempel, lalu bisa digerakkan', () => {
+    const start = updateControl(createControl('home'), playing(0), NO_INPUT, false)
+    expect(start.locked).toBe(false)
+    const flying = playing(null)
+    flying.passTeam = 'home'
+    const next = updateControl(start.control, flying, NO_INPUT, false)
+    expect(next.control.index).toBe(1)
+    expect(next.locked).toBe(true)
+    const stillFlying = updateControl(next.control, flying, NO_INPUT, false)
+    expect(stillFlying.locked).toBe(true)
+    const received = updateControl(stillFlying.control, playing(1), NO_INPUT, false)
+    expect(received.locked).toBe(false)
+  })
+
+  it('Q hanya berlaku saat bertahan atau bola lepas, tidak saat menyerang', () => {
+    const control = createControl('home')
+    const attacking = playing(0)
+    attacking.possession = 'home'
+    expect(updateControl(control, attacking, NO_INPUT, true).control.index).toBe(0)
+
+    const flying = playing(null)
+    flying.passTeam = 'home'
+    flying.possession = 'home'
+    const switched = updateControl(
+      updateControl(control, attacking, NO_INPUT, false).control,
+      flying,
+      NO_INPUT,
+      false,
+    )
+    expect(updateControl(switched.control, flying, NO_INPUT, true).control.index).toBe(1)
+
+    const defending = playing(2)
+    defending.possession = 'away'
+    expect(updateControl(control, defending, NO_INPUT, true).control.index).toBe(1)
+    const loose = playing(null)
+    expect(updateControl(control, loose, NO_INPUT, true).control.index).toBe(1)
+  })
 })

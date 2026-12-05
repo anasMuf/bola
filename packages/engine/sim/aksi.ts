@@ -23,7 +23,7 @@ declare const process: { env: Record<string, string | undefined> }
 
 export const MATCHES = Number(process.env.AKSI_MATCHES ?? 100)
 /** Efeknya kecil dan kejadiannya jarang, jadi butuh lebih banyak pertandingan agar terbaca. */
-const EXTRA: Record<string, number> = { vision: 250 }
+const EXTRA: Record<string, number> = { vision: 250, decision: 250, passing: 200 }
 const ONLY = process.env.AKSI_ONLY?.split(',')
 const DT = 1 / 60
 const SUBJECT = 0
@@ -38,14 +38,8 @@ export const PLAN: Record<string, [metric: string, better: 1 | -1][]> = {
     ['tembakan on target', 1],
     ['tembakan galat (derajat)', -1],
   ],
-  vision: [
-    ['pelari terlihat saat membawa bola', 1],
-    ['through ball dicoba', 1],
-  ],
-  tackling: [
-    ['tekel menang', 1],
-    ['tekanan berujung rebut bola', 1],
-  ],
+  vision: [['pelari terlihat saat ada rekan berlari', 1]],
+  tackling: [['tekanan berujung rebut bola', 1]],
   dribbling: [['bola dipertahankan dari tekanan', 1]],
   strength: [
     ['bola dipertahankan dari tekanan', 1],
@@ -56,6 +50,7 @@ export const PLAN: Record<string, [metric: string, better: 1 | -1][]> = {
   positioning: [['jarak penutup terakhir ke garis bola-gawang (m)', -1]],
   offTheBall: [['operan ke dia sampai', 1]],
   decision: [['tekel menang', 1]],
+  flair: [['bola dipertahankan dari tekanan', 1]],
   composure: [
     ['operan sampai saat ditekan', 1],
     ['tembakan galat saat ditekan (derajat)', -1],

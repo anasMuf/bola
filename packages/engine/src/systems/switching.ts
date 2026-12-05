@@ -7,7 +7,7 @@ import type { Team } from '../entities/player'
 import type { Input } from '../input'
 
 /** Tombol aksi yang, jika masih ditahan saat pindah pemain, harus ditekan ulang. */
-const LATCHABLE = ['pass', 'through', 'shoot', 'tackle'] as const
+const LATCHABLE = ['pass', 'through', 'shoot', 'tackle', 'skill'] as const
 
 export type Control = {
   index: number // indeks pemain yang dikendalikan dalam `players`
@@ -30,22 +30,38 @@ const teammateOf = (state: MatchState, index: number) => {
 /**
  * Pindah otomatis saat rekan setim baru menguasai bola, atau manual lewat `requested`.
  * Pilihan manual bertahan sampai pembawa bola berganti. `input` yang dikembalikan sudah
- * menahan tombol aksi yang belum dilepas sejak perpindahan.
+ * menahan tombol aksi yang belum dilepas sejak perpindahan. `locked` benar selama operan
+ * timnya meluncur dan pemain terpilih adalah penerima: penerima digerakkan AI sampai bola
+ * menempel padanya, supaya tidak bisa kabur dari bola.
  */
 export const updateControl = (
   previous: Control,
   state: MatchState,
   input: Input,
   requested: boolean,
-): { control: Control; input: Input } => {
+): { control: Control; input: Input; locked: boolean } => {
   const team = state.players[previous.index]?.team
   let { index, lastCarrier } = previous
 
   const current = state.players[index]
   // saat sedang mengisi tembakan, pindah manual diabaikan agar tembakan tidak lepas sendiri
-  if (requested && current && !current.charging && !current.pending) {
+  // pindah manual hanya saat bertahan atau bola lepas; saat tim menyerang (menguasai bola atau
+  // operannya meluncur) kendali diatur otomatis
+  const attacking = state.possession === team || state.passTeam === team
+  if (requested && !attacking && current && !current.charging && !current.pending) {
     index = teammateOf(state, index)
   }
+
+  // operan dilepas: kendali langsung pindah ke penerima, tidak menunggu bola sampai
+  const passer = state.players[index]
+  if (
+    state.pause === 0 &&
+    state.controller === null &&
+    state.passTeam === team &&
+    lastCarrier === index &&
+    passer?.team === team
+  )
+    index = teammateOf(state, index)
 
   if (state.pause > 0) lastCarrier = null
   else if (state.controller !== null && state.controller !== lastCarrier) {
@@ -60,5 +76,11 @@ export const updateControl = (
   const filtered = { ...input }
   for (const key of latched) filtered[key] = false
 
-  return { control: { index, lastCarrier, latched }, input: filtered }
+  const locked =
+    state.pause === 0 &&
+    state.controller === null &&
+    state.passTeam === team &&
+    lastCarrier !== null &&
+    index !== lastCarrier
+  return { control: { index, lastCarrier, latched }, input: filtered, locked }
 }

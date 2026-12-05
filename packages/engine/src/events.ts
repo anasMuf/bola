@@ -36,6 +36,7 @@ export type GameEvent =
       pressure: number // 0..1, ditekan lawan
     }
   | { type: 'tekel'; by: number; menang: boolean }
+  | { type: 'tipuan'; by: number; bersih: boolean }
   | { type: 'tekelMulai'; by: number; terhalang: boolean } // menerjang walau badan lawan menghalangi
   | { type: 'penguasaan'; by: number; hilang: boolean } // akhir satu penguasaan, diisi `Recorder`
   | { type: 'pilihanOperan'; by: number; ada: boolean } // cuplikan, diisi `Recorder`
