@@ -1,6 +1,6 @@
 /** Semua angka "rasa main" ada di sini. Satuan: meter, detik. */
 export const TUNING = {
-  pitch: { length: 20, width: 12, goalWidth: 1.5 },
+  pitch: { length: 20, width: 12, goalWidth: 1.5, postRadius: 0.08 }, // tiang gawang memantulkan bola
   player: {
     radius: 0.4,
     runSpeed: 3.6,
@@ -28,7 +28,7 @@ export const TUNING = {
     instantAngle: 110, // sampai sudut ini (derajat) tembakan langsung dilepas
     maxTurnTime: 0.3, // jeda berbalik saat membelakangi gawang penuh, detik
     anglePenalty: 0.3, // pengurangan tenaga maksimum akibat sudut badan
-    postMargin: 0.1, // jarak aman sasaran dari tiang, meter
+    postMargin: 0.2, // jarak aman sasaran dari tiang, meter (tiang kini memantulkan bola)
   },
   tackle: {
     aimRange: 2.5, // bola sedekat ini membuat badan diputar ke arahnya
@@ -168,6 +168,8 @@ export const TUNING = {
       weight: { lane: 3, path: 1.5, lead: 0.8, hidden: 1.5, behind: 1, crowding: 1.5 },
       crowdGap: 3, // sedekat ini dari pembawa (atau posisinya sebentar lagi) dianggap menumpuk
       crowdWeight: 8,
+      mateGap: 4, // titik sedekat ini dari rekan pendukung lain dianggap menumpuk
+      mateWeight: 6,
       lookAhead: 0.8, // detik perkiraan gerak pembawa
       advanceWeight: 0.4,
       advanceNear: 0.1,

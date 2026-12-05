@@ -2,9 +2,59 @@ import { TUNING } from '../config/tuning'
 import type { Ball } from '../entities/ball'
 import type { MatchState } from '../entities/match'
 import type { Player, Team } from '../entities/player'
-import { length } from '../math'
+import { length, type Vec } from '../math'
 
 export type BallEvent = { goal: Team | null; out: boolean }
+
+/** Empat tiang gawang: dua di tiap garis gawang, di tepi mulut gawang. */
+const posts = (): Vec[] => {
+  const { length: maxX, width: maxY, goalWidth } = TUNING.pitch
+  return [0, maxX].flatMap((x) => [
+    { x, y: maxY / 2 - goalWidth / 2 },
+    { x, y: maxY / 2 + goalWidth / 2 },
+  ])
+}
+
+/**
+ * Bola yang menyentuh tiang gawang memantul (sisa kecepatan sebesar `restitution`).
+ * Lintasan satu langkah diperiksa penuh agar bola cepat tidak menembus tiang.
+ */
+const bounceOffPosts = (ball: Ball, from: Vec, dt: number) => {
+  const reach = TUNING.ball.radius + TUNING.pitch.postRadius
+  const move = { x: ball.position.x - from.x, y: ball.position.y - from.y }
+  const span = move.x * move.x + move.y * move.y
+  for (const post of posts()) {
+    // saat pertama bola menyentuh tiang: |dari + gerak * t - tiang| = jangkauan, t di [0, 1]
+    const rel = { x: from.x - post.x, y: from.y - post.y }
+    const c = rel.x * rel.x + rel.y * rel.y - reach * reach
+    const b = 2 * (rel.x * move.x + rel.y * move.y)
+    let t = 0
+    if (c >= 0) {
+      const disc = b * b - 4 * span * c
+      if (span === 0 || disc < 0) continue
+      t = (-b - Math.sqrt(disc)) / (2 * span)
+      if (t < 0 || t > 1) continue
+    }
+    const hit = { x: rel.x + move.x * t, y: rel.y + move.y * t }
+    const size = length(hit)
+    const speed = length(ball.velocity)
+    // bola tepat di pusat tiang dilempar mundur sepanjang geraknya
+    const normal =
+      size > 0
+        ? { x: hit.x / size, y: hit.y / size }
+        : { x: -ball.velocity.x / (speed || 1), y: -ball.velocity.y / (speed || 1) }
+    const closing = ball.velocity.x * normal.x + ball.velocity.y * normal.y
+    if (closing < 0) {
+      const bounce = (1 + TUNING.ball.restitution) * closing
+      ball.velocity.x -= bounce * normal.x
+      ball.velocity.y -= bounce * normal.y
+    }
+    // sisa langkah dijalani setelah memantul
+    const rest = 1 - t
+    ball.position.x = post.x + hit.x + ball.velocity.x * (rest * dt)
+    ball.position.y = post.y + hit.y + ball.velocity.y * (rest * dt)
+  }
+}
 
 /**
  * Gerakkan bola, lalu laporkan gol atau keluar lapangan.
@@ -20,8 +70,10 @@ export const moveBall = (ball: Ball, dt: number): BallEvent => {
     ball.velocity.x *= factor
     ball.velocity.y *= factor
   }
+  const from = { x: ball.position.x, y: ball.position.y }
   ball.position.x += ball.velocity.x * dt
   ball.position.y += ball.velocity.y * dt
+  bounceOffPosts(ball, from, dt)
 
   // posisi y saat lintasan bola memotong garis gawang, agar tembakan menyudut dinilai tepat
   const line = ball.position.x > maxX / 2 ? maxX : 0

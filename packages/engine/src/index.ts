@@ -9,7 +9,7 @@ export {
 } from './entities/attributes'
 export type { Ball } from './entities/ball'
 export type { Lineup } from './entities/match'
-export { createMatch, type MatchState } from './entities/match'
+export { createMatch, defaultLineup, type MatchState } from './entities/match'
 export type { Player, PlayerState, Team } from './entities/player'
 export type { EventLog, GameEvent } from './events'
 export { type Input, NO_INPUT } from './input'

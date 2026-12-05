@@ -272,10 +272,6 @@ const markOf = (state: MatchState, me: Player, memory: AiMemory, ownGoal: Vec) =
   return mark
 }
 
-/** Rekan satu tim selain diri sendiri. */
-const mateOf = (state: MatchState, me: Player) =>
-  state.players.find((player) => player !== me && player.team === me.team)
-
 /** Gerak ke posisi bertahan: jalan biasa untuk hemat tenaga, sprint hanya jika diminta. */
 const moveTo = (me: Player, spot: Vec, arrive: number, sprint = false): Input => {
   const toSpot = sub(spot, me.position)
@@ -318,19 +314,18 @@ const block = (state: MatchState, me: Player, memory: AiMemory): Input => {
   const lineX = ownGoal.x + inward * lineDepth
   const centre = ownGoal.y + (ball.y - ownGoal.y) * cfg.shift
 
-  const mate = mateOf(state, me)
-  const upper = (player: Player, other: Player) =>
-    player.position.y < other.position.y ||
-    (player.position.y === other.position.y && state.players.indexOf(player) % 2 === 0)
-  const side = mate && !upper(me, mate) ? 1 : -1
-  const half = cfg.spacing / 2
+  // bagi lebar blok di antara semua pemain bertahan, urut dari atas ke bawah
+  const line = state.players
+    .filter((player) => player.team === me.team)
+    .sort(
+      (a, b) => a.position.y - b.position.y || state.players.indexOf(a) - state.players.indexOf(b),
+    )
+  const rank = line.indexOf(me)
+  const count = line.length
+  const side = rank - (count - 1) / 2
   const slot = {
     x: lineX,
-    y: clamp(
-      centre + side * half,
-      side < 0 ? 1 : 1 + cfg.spacing,
-      side < 0 ? TUNING.pitch.width - 1 - cfg.spacing : TUNING.pitch.width - 1,
-    ),
+    y: clamp(centre + side * cfg.spacing, 1, TUNING.pitch.width - 1),
   }
   // rekan terlewati: tinggal saya, jadi tutup garis antara bola dan gawang
   if (isLastCover(state, me, ownGoal)) return lastCover(state, me, memory, ownGoal)
@@ -340,7 +335,14 @@ const block = (state: MatchState, me: Player, memory: AiMemory): Input => {
   const mark = markOf(state, me, memory, ownGoal)
   // yang mengurus lawan tanpa bola: yang berada di sisinya
   const nearSide =
-    mark && (!mate || (mark.position.y - (me.position.y + mate.position.y) / 2) * side >= 0)
+    mark &&
+    state.players
+      .filter((player) => player.team === me.team)
+      .every(
+        (other) =>
+          other === me ||
+          Math.abs(other.position.y - mark.position.y) >= Math.abs(me.position.y - mark.position.y),
+      )
   if (!mark || !nearSide) return moveTo(me, slot, cfg.arrive, recover)
 
   const markDepth = Math.abs(mark.position.x - ownGoal.x)
@@ -378,14 +380,17 @@ const cover = (state: MatchState, me: Player, memory: AiMemory): Input => {
 
   if (isLastCover(state, me, ownGoal)) return lastCover(state, me, memory, ownGoal)
 
-  const mate = mateOf(state, me)
   const pressed =
     state.possession !== null &&
     state.possession !== me.team &&
-    mate !== undefined &&
-    (mate.state === 'press' ||
-      mate.state === 'tackle' ||
-      length(sub(ball, mate.position)) < TUNING.ai.press.mateNear)
+    state.players.some(
+      (mate) =>
+        mate !== me &&
+        mate.team === me.team &&
+        (mate.state === 'press' ||
+          mate.state === 'tackle' ||
+          length(sub(ball, mate.position)) < TUNING.ai.press.mateNear),
+    )
   if (!pressed) return block(state, me, memory)
 
   const behind = dropPoint(ball, ownGoal, cfg.depth)

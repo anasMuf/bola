@@ -1,9 +1,4 @@
-import {
-  ATTRIBUTE_GROUPS,
-  type AttributeKey,
-  type Attributes,
-  createAttributes,
-} from '@bola/engine'
+import { ATTRIBUTE_GROUPS, type AttributeKey, createAttributes } from '@bola/engine'
 import { useAtom } from 'jotai'
 import { lineupAtom } from '../store/attributes'
 
@@ -43,12 +38,8 @@ export function AttributePanel() {
 
   const change = (side: 0 | 1, key: AttributeKey, value: number) =>
     setLineup((previous) => {
-      const playersOfSide = previous[side]
-      // panel masih per tim: kedua pemain satu tim memakai nilai yang sama
-      const updated: [Attributes, Attributes] = [
-        { ...playersOfSide[0], [key]: value },
-        { ...playersOfSide[1], [key]: value },
-      ]
+      // panel masih per tim: semua pemain satu tim memakai nilai yang sama
+      const updated = previous[side].map((attributes) => ({ ...attributes, [key]: value }))
       return [side === 0 ? updated : previous[0], side === 1 ? updated : previous[1]]
     })
 
@@ -63,9 +54,9 @@ export function AttributePanel() {
             className="cursor-pointer rounded border border-neutral-700 px-3 py-1 hover:border-neutral-400"
             onClick={(event) => {
               const [home, away] = preset.values
-              setLineup([
-                [createAttributes(home), createAttributes(home)],
-                [createAttributes(away), createAttributes(away)],
+              setLineup((previous) => [
+                previous[0].map(() => createAttributes(home)),
+                previous[1].map(() => createAttributes(away)),
               ])
               event.currentTarget.blur() // agar keyboard kembali ke permainan
             }}
@@ -90,13 +81,13 @@ export function AttributePanel() {
                       type="range"
                       min={1}
                       max={99}
-                      value={lineup[side.index][0][key]}
+                      value={lineup[side.index][0]?.[key] ?? 0}
                       className={`min-w-0 flex-1 ${side.accent}`}
                       onChange={(e) => change(side.index, key, Number(e.target.value))}
                       onPointerUp={(e) => e.currentTarget.blur()}
                     />
                     <span className="w-6 text-right font-mono tabular-nums">
-                      {lineup[side.index][0][key]}
+                      {lineup[side.index][0]?.[key]}
                     </span>
                   </label>
                 ))}

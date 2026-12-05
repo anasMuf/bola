@@ -33,6 +33,7 @@ type Scene = {
   ball: Vec
   carrier: Player | null
   rivals: Vec[]
+  mates: Vec[] // rekan lain tanpa bola (posisi saat ini)
   goal: Vec
   toGoal: 1 | -1 // arah serang pada sumbu panjang lapangan
 }
@@ -46,6 +47,9 @@ const sceneOf = (state: MatchState, me: Player, rivals: Vec[]): Scene => {
     ball: state.ball.position,
     carrier,
     rivals,
+    mates: state.players
+      .filter((p) => p.team === me.team && p !== me && p !== carrier)
+      .map((p) => p.position),
     goal,
     toGoal: goal.x > TUNING.pitch.length / 2 ? 1 : -1,
   }
@@ -66,6 +70,10 @@ const crowdOf = (point: Vec, scene: Scene) => {
   const gap = Math.min(length(sub(point, carrier.position)), length(sub(point, ahead)))
   return clamp(1 - gap / TUNING.ai.support.crowdGap, 0, 1)
 }
+
+/** Seberapa menumpuk sebuah titik dengan rekan pendukung lain (0 = lega, 1 = menempel). */
+const mateCrowdOf = (point: Vec, { mates }: Scene) =>
+  clamp(1 - nearestGap(point, mates) / TUNING.ai.support.mateGap, 0, 1)
 
 const nearestGap = (point: Vec, others: Vec[]) =>
   others.reduce(
@@ -135,7 +143,8 @@ const scoreSpot = (
   return (
     (reading - crowding) * spaceRead -
     // sadar menumpuk dengan rekan: tidak bergantung pada Off the ball
-    crowdOf(spot, scene) * cfg.crowdWeight +
+    crowdOf(spot, scene) * cfg.crowdWeight -
+    mateCrowdOf(spot, scene) * cfg.mateWeight +
     advance * (intent === 'datang' ? cfg.advanceNear : cfg.advanceWeight) -
     travel * cfg.travelWeight -
     drift

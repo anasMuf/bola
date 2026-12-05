@@ -1,5 +1,6 @@
 import {
   aimPoint,
+  type Control,
   createAiMemory,
   createControl,
   createMatch,
@@ -38,17 +39,18 @@ export const useMatchLoop = (
     let accumulator = 0
     let frame = 0
     // satu kendali per tim; pada mode tonton hanya dipakai untuk status di layar
-    let controls = [createControl('home'), createControl('away')] as const
+    const homeCount = () => store.get(lineupAtom)[0].length
+    let controls: [Control, Control] = [createControl('home'), createControl('away', homeCount())]
     let requested = [false, false]
     const resetControls = () => {
-      controls = [createControl('home'), createControl('away')]
+      controls = [createControl('home'), createControl('away', homeCount())]
       requested = [false, false]
     }
     let mode: Mode = 'ai'
     let showAwareness = false
-    let memories = [createAiMemory(), createAiMemory(), createAiMemory(), createAiMemory()]
+    let memories = state.players.map(() => createAiMemory())
     const forget = () => {
-      memories = [createAiMemory(), createAiMemory(), createAiMemory(), createAiMemory()]
+      memories = state.players.map(() => createAiMemory())
     }
     const restart = () => {
       state = createMatch(
@@ -93,15 +95,13 @@ export const useMatchLoop = (
           const lineup = store.get(lineupAtom)
           for (const player of state.players) {
             const teamIndex = player.team === 'home' ? 0 : 1
-            player.attributes = lineup[teamIndex][player.slot]
+            player.attributes = lineup[teamIndex]?.[player.slot] ?? player.attributes
           }
           const results = state.players.map((_, index) =>
             think(state, index, memories[index] ?? createAiMemory(), DT),
           )
-          const [h0, h1, a0, a1] = results
-          if (!h0 || !h1 || !a0 || !a1) break
-          memories = [h0.memory, h1.memory, a0.memory, a1.memory]
-          const inputs: [Input, Input, Input, Input] = [h0.input, h1.input, a0.input, a1.input]
+          memories = results.map((result) => result.memory)
+          const inputs: Input[] = results.map((result) => result.input)
           const pads = [
             mode === 'watch' ? NO_INPUT : primary,
             mode === 'humans' ? secondary : NO_INPUT,
@@ -166,7 +166,7 @@ export const useMatchLoop = (
       })
 
       const homePlayer = state.players[homeControl.index] ?? state.players[0]
-      const awayPlayer = state.players[awayControl.index] ?? state.players[2]
+      const awayPlayer = state.players[awayControl.index] ?? homePlayer
 
       const next = {
         ...state.score,

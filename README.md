@@ -1,9 +1,10 @@
-# Bola: arena latihan 2v2
+# Bola: arena latihan 2v2 dan 3v2
 
 Prototipe game bola yang pemainnya dikendalikan langsung. Prinsipnya: **tidak ada level kesulitan**.
 Sulit atau mudahnya pertandingan datang dari atribut pemain dan lawan yang dipilih.
 
-Isi saat ini: 2 lawan 2 di lapangan kecil (20 x 12 m, gawang 1,5 m, tanpa kiper), dribble,
+Isi saat ini: 3 lawan 2 (biru 3, merah 2; engine mendukung jumlah lain, tes dan sim memakai 2v2)
+di lapangan kecil (20 x 12 m, gawang 1,5 m, tanpa kiper, tiang gawang memantulkan bola), dribble,
 tembakan, operan, tekel, press, lindungi bola, awareness, stamina, 17 atribut, dan AI per pemain.
 Manusia bisa berganti pemain; kendali pindah otomatis ke penerima bola.
 

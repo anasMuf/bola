@@ -36,14 +36,14 @@ const nearestOpponent = (state: MatchState, player: Player): Player => {
 }
 
 const lineupOf = (state: MatchState): Lineup => [
-  [state.players[0].attributes, state.players[1].attributes],
-  [state.players[2].attributes, state.players[3].attributes],
+  state.players.filter((player) => player.team === 'home').map((player) => player.attributes),
+  state.players.filter((player) => player.team === 'away').map((player) => player.attributes),
 ]
 
-/** Murni: state lama tidak diubah. Urutan input: [home 0, home 1, away 0, away 1]. */
+/** Murni: state lama tidak diubah. Urutan input sama dengan `state.players`: pemain home dulu, lalu away. */
 export const step = (
   previous: MatchState,
-  inputs: readonly [Input, Input, Input, Input],
+  inputs: readonly Input[],
   dt: number,
   log?: EventLog,
 ): MatchState => {
@@ -224,14 +224,20 @@ export const step = (
     state.restartTeam = otherTeam(ballEvent.goal)
     state.ball.velocity = { x: 0, y: 0 }
   } else if (ballEvent.out) {
-    // bola keluar: kembali ke tengah, dimulai oleh tim yang tidak terakhir menyentuh
-    state.ball.position = { x: TUNING.pitch.length / 2, y: TUNING.pitch.width / 2 }
-    state.ball.velocity = { x: 0, y: 0 }
-    state.controller = null
-    state.possession = null
-    state.looseTime = 0
-    state.passTeam = null
-    state.restartTeam = state.lastTouch ? otherTeam(state.lastTouch) : null
+    // bola keluar: bola dan semua pemain kembali ke posisi awal; tim yang tidak terakhir
+    // menyentuh bola memegangnya. Tenaga tetap terbawa, tanpa pemulihan tambahan.
+    const restartTeam = state.lastTouch ? otherTeam(state.lastTouch) : null
+    const energy = state.players.map((player) => ({
+      energy: player.energy,
+      exhausted: player.exhausted,
+    }))
+    Object.assign(state, kickoff(lineupOf(state), restartTeam))
+    for (const [i, old] of energy.entries()) {
+      const player = state.players[i]
+      if (!player || !old) continue
+      player.energy = old.energy
+      player.exhausted = old.exhausted
+    }
   }
   return state
 }

@@ -77,16 +77,22 @@ describe('step', () => {
     expect(after.restartTeam).toBeNull()
   })
 
-  it('bola keluar diberikan ke tim yang tidak terakhir menyentuh', () => {
+  it('bola keluar: semua kembali ke posisi awal, bola dipegang tim yang tidak terakhir menyentuh', () => {
     const state = soloMatch()
     state.lastTouch = 'home'
+    state.players[1].position = { x: 3, y: 2 }
     state.ball = { position: { x: 19, y: 2 }, velocity: { x: 10, y: 0 } }
     const next = run(state, {}, 0.5)
     expect(next.score.home).toBe(0)
-    expect(next.restartTeam).toBe('away')
-    expect(next.ball.velocity).toEqual({ x: 0, y: 0 })
-    expect(next.ball.position).toEqual({
-      x: TUNING.pitch.length / 2,
+    expect(next.possession).toBe('away')
+    expect(next.controller).toBe(2)
+    // semua pemain kembali ke posisi awal, bukan hanya bola
+    expect(next.players[1].position).toEqual({
+      x: TUNING.pitch.length * 0.4,
+      y: TUNING.pitch.width * 0.68,
+    })
+    expect(next.players[0].position).toEqual({
+      x: TUNING.pitch.length * 0.3,
       y: TUNING.pitch.width / 2,
     })
   })

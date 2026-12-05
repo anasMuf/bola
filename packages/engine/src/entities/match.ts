@@ -1,10 +1,14 @@
 import { TUNING } from '../config/tuning'
+import type { Vec } from '../math'
 import { type Attributes, createAttributes } from './attributes'
 import { type Ball, createBall } from './ball'
 import { createPlayer, type Player, type Team } from './player'
 
+/** Minimal empat pemain (2v2); tim bisa lebih besar, misalnya 3v2. */
+export type Roster = [Player, Player, Player, Player, ...Player[]]
+
 export type MatchState = {
-  players: [Player, Player, Player, Player] // [home 0, home 1, away 0, away 1]
+  players: Roster // semua pemain home dulu (urut slot), lalu away
   ball: Ball
   controller: number | null // indeks pemain yang sedang menguasai bola
   possession: Team | null // tim yang sedang menyerang, null = bola lepas
@@ -18,18 +22,24 @@ export type MatchState = {
   seed: number // sumber acak yang bisa diulang, untuk melencengnya tembakan
 }
 
-export type Lineup = [
-  [Attributes, Attributes], // home 0, home 1
-  [Attributes, Attributes], // away 0, away 1
+/** Atribut tiap pemain, per tim. Jumlah pemain tiap tim bisa berbeda (misalnya 3v2). */
+export type Lineup = [Attributes[], Attributes[]]
+
+export const defaultLineup = (home = 2, away = 2): Lineup => [
+  Array.from({ length: home }, () => createAttributes()),
+  Array.from({ length: away }, () => createAttributes()),
 ]
 
-export const defaultLineup = (): Lineup => [
-  [createAttributes(), createAttributes()],
-  [createAttributes(), createAttributes()],
+/** Posisi awal tiap pemain tim penyerang ke kanan (home); tim lawan dicerminkan titik. */
+const START_SPOTS = [
+  { x: 0.3, y: 0.5 },
+  { x: 0.4, y: 0.68 },
+  { x: 0.4, y: 0.32 },
+  { x: 0.5, y: 0.5 },
 ]
 
 export const kickoff = (
-  [[home0, home1], [away0, away1]]: Lineup,
+  [homeLine, awayLine]: Lineup,
   startingTeam: Team | null = null,
 ): Pick<
   MatchState,
@@ -43,15 +53,25 @@ export const kickoff = (
   | 'passTeam'
 > => {
   const { length, width } = TUNING.pitch
-  const homeFirst = createPlayer('home', 0, { x: length * 0.3, y: width / 2 }, home0)
-  const homeSecond = createPlayer('home', 1, { x: length * 0.4, y: width * 0.68 }, home1)
-  const awayFirst = createPlayer('away', 0, { x: length * 0.7, y: width / 2 }, away0)
-  const awaySecond = createPlayer('away', 1, { x: length * 0.6, y: width * 0.32 }, away1)
+  const spot = (team: Team, slot: number): Vec => {
+    const base = START_SPOTS[slot % START_SPOTS.length] ?? START_SPOTS[0]
+    if (!base) return { x: length / 2, y: width / 2 }
+    return team === 'home'
+      ? { x: length * base.x, y: width * base.y }
+      : { x: length * (1 - base.x), y: width * (1 - base.y) }
+  }
+  const home = homeLine.map((attributes, slot) =>
+    createPlayer('home', slot, spot('home', slot), attributes),
+  )
+  const away = awayLine.map((attributes, slot) =>
+    createPlayer('away', slot, spot('away', slot), attributes),
+  )
+  const players = [...home, ...away] as Roster
   // tim yang memulai langsung memegang bola di depannya; tanpa pilihan, bola di tengah
-  const starter = startingTeam === 'home' ? homeFirst : startingTeam === 'away' ? awayFirst : null
-  const controller = startingTeam === 'home' ? 0 : startingTeam === 'away' ? 2 : null
+  const controller = startingTeam === 'home' ? 0 : startingTeam === 'away' ? home.length : null
+  const starter = controller === null ? undefined : players[controller]
   return {
-    players: [homeFirst, homeSecond, awayFirst, awaySecond],
+    players,
     ball: starter
       ? createBall({
           x: starter.position.x + (startingTeam === 'home' ? 0.7 : -0.7),
@@ -90,12 +110,7 @@ const clonePlayer = (player: Player): Player => ({
 export const cloneMatch = ({ players, ball, score, ...rest }: MatchState): MatchState => ({
   ...rest,
   score: { ...score },
-  players: [
-    clonePlayer(players[0]),
-    clonePlayer(players[1]),
-    clonePlayer(players[2]),
-    clonePlayer(players[3]),
-  ],
+  players: players.map(clonePlayer) as Roster,
   ball: { position: { ...ball.position }, velocity: { ...ball.velocity } },
 })
 

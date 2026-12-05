@@ -8,8 +8,8 @@ export type Hud = {
   home: number
   away: number
   seconds: number
-  homeSlot: 0 | 1 // pemain biru yang dikendalikan atau ditampilkan
-  awaySlot: 0 | 1
+  homeSlot: number // pemain biru yang dikendalikan atau ditampilkan
+  awaySlot: number
   homeState: PlayerState
   awayState: PlayerState
   goal: boolean

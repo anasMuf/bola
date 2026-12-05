@@ -35,7 +35,7 @@ export const createRecorder = (): Recorder => {
     log,
     observe: (before, after, inputs) => {
       // akhir tiap penguasaan bola: dioper/dipertahankan atau direbut lawan
-      const teamOf = (index: number) => index >> 1
+      const teamOf = (index: number) => after.players[index]?.team
       if (before.controller !== null && after.controller !== before.controller) {
         if (after.controller === null) lastHolder = before.controller
         else if (teamOf(after.controller) !== teamOf(before.controller))
@@ -57,9 +57,14 @@ export const createRecorder = (): Recorder => {
       // pembawa bola: apakah ada rekan berlari yang terlihat untuk through ball
       if (frame % 30 === 3 && after.controller !== null) {
         const carrier = after.players[after.controller]
-        const mate = carrier && after.players[after.controller ^ 1]
+        const mate =
+          carrier &&
+          after.players.find(
+            (other) =>
+              other !== carrier && other.team === carrier.team && isRunningForward(other, carrier),
+          )
         // hanya saat memang ada rekan yang berlari ke depan: apakah pengoper melihatnya
-        if (carrier && mate && isRunningForward(mate, carrier)) {
+        if (carrier && mate) {
           const rivals = after.players.filter((rival) => rival.team !== carrier.team)
           log.push({
             type: 'pilihanOperan',
@@ -71,14 +76,16 @@ export const createRecorder = (): Recorder => {
       // penutup terakhir: seberapa dekat ia ke garis antara bola dan gawangnya
       if (frame % 30 === 2 && after.controller !== null && after.possession)
         for (const [by, player] of after.players.entries()) {
-          if (by >> 1 === after.controller >> 1) continue
-          const mate = after.players[by ^ 1]
-          const homeSide = by < 2
+          if (player.team === after.players[after.controller]?.team) continue
+          const mates = after.players.filter(
+            (other) => other !== player && other.team === player.team,
+          )
+          const homeSide = player.team === 'home'
           const goal = { x: homeSide ? 0 : TUNING.pitch.length, y: TUNING.pitch.width / 2 }
           const ball = after.ball.position
           const toGoal = { x: goal.x - ball.x, y: goal.y - ball.y }
           const goalSide = (p: Vec) => (p.x - ball.x) * toGoal.x + (p.y - ball.y) * toGoal.y > 0
-          if (!mate || goalSide(mate.position)) continue
+          if (mates.some((mate) => goalSide(mate.position))) continue
           log.push({
             type: 'penutupTerakhir',
             by,

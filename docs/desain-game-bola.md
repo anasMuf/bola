@@ -9,7 +9,8 @@
 
 ## Status (30 November 2026)
 
-- Prototipe 2v2 arena latihan (dalam pengembangan): gerak, dribble, tembak, operan, tekel,
+- Prototipe 2v2 / 3v2 arena latihan (dalam pengembangan; tampilan web 3 biru lawan 2 merah,
+  tiang gawang memantul, bola out mengembalikan semua pemain ke posisi awal): gerak, dribble, tembak, operan, tekel,
   bayangi, press, lindungi bola, awareness, stamina, out, kickoff, pause, ganti pemain, dan AI
   per pemain.
 - 17 atribut: Dribbling, First touch, Passing, Shooting, Tackling, Speed, Acceleration, Agility,

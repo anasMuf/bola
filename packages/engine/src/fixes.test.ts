@@ -168,7 +168,8 @@ describe('out dan restart', () => {
     state.players[2].state = 'stunned'
     state.players[2].timer = 5
     const next = run(state, idle, 60)
-    expect(next.restartTeam).toBe('home')
+    expect(next.possession).toBe('home')
+    expect(next.controller).toBe(0)
   })
 
   const waiting = () => {

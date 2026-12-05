@@ -4,7 +4,7 @@ import { type Attributes, createAttributes } from './attributes'
 
 export type Team = 'home' | 'away'
 export const otherTeam = (team: Team): Team => (team === 'home' ? 'away' : 'home')
-export type Slot = 0 | 1
+export type Slot = number // urutan dalam tim, mulai dari 0
 export type ControlState = 'idle' | 'run' | 'sprint' | 'shield' | 'turn' | 'shadow' | 'press'
 export type PlayerState = ControlState | 'aim' | 'tackle' | 'stunned'
 
