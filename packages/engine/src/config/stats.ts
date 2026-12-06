@@ -35,7 +35,7 @@ const computeStats = (a: Attributes) => {
     dribbleDistance: map(a.dribbling, 1.35, 0.82), // pengali jarak bola dari kaki
     dribbleGrip: map(a.dribbling, 0.5, 1.27), // pengali daya lengket
     carryFactor: map(a.dribbling, 0.8, 0.92),
-    touchLimit: map(a.firstTouch, 2.5, 12), // kecepatan bola yang masih bisa diredam
+    touchLimit: map(a.firstTouch, 5, 22), // kecepatan bola yang masih bisa diredam
     touchBounce: map(a.firstTouch, 0.7, 0.25),
     touchLock: map(a.firstTouch, 0.3, 0.08),
     shotError: shotSpread(a.shooting),
@@ -49,20 +49,20 @@ const computeStats = (a: Attributes) => {
     readDelay: map(a.anticipation, 0.4, 0.05), // jeda membaca gerak bola saat bertahan
     // mental
     fieldOfView: map(a.vision, 120, 230), // derajat sudut pandang
-    passRange: map(a.vision, 8, 12), // jarak operan yang masih terlihat
+    passRange: map(a.vision, 16, 26), // jarak operan yang masih terlihat
     // AI tanpa bola: seberapa lawan diperhitungkan saat mencari ruang (1 pada atribut 65)
     spaceRead: (clamp(a.offTheBall - 1, 0, 98) / 64) ** 3,
     planHold: map(a.decision, 1.6, 0.7), // detik rekan tanpa bola memegang satu rencana
     coverSkill: map(a.positioning, 0, 1), // AI: 0 menempel lawan, 1 tepat di jalur dan melapisi
     passForesight: map(a.vision, 0, 1), // seberapa gerak lawan diperhitungkan saat menilai jalur
-    awarenessRadius: map(a.anticipation, 3, 9),
+    awarenessRadius: map(a.anticipation, 6, 18),
     reaction: map(a.anticipation, 0.32, 0.1),
     pressureShrink: map(a.composure, 0.5, 0.05),
     pressureError: map(a.composure, degrees(14), 0),
     // Decision tinggi membaca peluang: berani menembak dari jauh dan lewat celah sempit, serta
     // menutup bola dari lebih jauh. Rendah ragu-ragu. (Arah sebaliknya terbukti merugikan.)
-    pressReach: map(a.decision, 1, 2.1), // AI merebut tanpa pemicu jika bola sedekat ini
-    shootRange: map(a.decision, 4.5, 8),
+    pressReach: map(a.decision, 1.4, 3), // AI merebut tanpa pemicu jika bola sedekat ini
+    shootRange: map(a.decision, 12, 22),
     laneGap: map(a.decision, 1.05, 0.35),
     tackleRange: map(a.decision, 2.1, 1.4),
     skillWindow: map(a.flair, 0.15, 0.4), // detik bola tak bisa direbut selama tipuan

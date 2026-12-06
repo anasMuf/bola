@@ -16,14 +16,17 @@ const run = (state: MatchState, home: Partial<Input>, away: Partial<Input>, fram
 const controllerTeam = (state: MatchState) =>
   state.controller !== null ? (state.players[state.controller]?.team ?? null) : null
 
+const MID = TUNING.pitch.width / 2
+const GOAL_Y = TUNING.pitch.width * TUNING.pitch.miniGoalSpots[0] // gawang kecil atas
+
 /** Home di kiri, bola di depan away yang ada di kanan. */
 const faceOff = () => {
   const state = createMatch()
-  state.players[0].position = { x: 8, y: 6 }
-  state.players[2].position = { x: 10.2, y: 6 }
-  state.players[1].position = { x: 1, y: 1 }
-  state.players[3].position = { x: 1, y: 11 }
-  state.ball.position = { x: 9.45, y: 6 }
+  state.players[0].position = { x: 8, y: MID }
+  state.players[2].position = { x: 10.2, y: MID }
+  state.players[1].position = { x: 1, y: MID - 10 }
+  state.players[3].position = { x: 1, y: MID + 10 }
+  state.ball.position = { x: 9.45, y: MID }
   return state
 }
 
@@ -87,7 +90,7 @@ describe('duel', () => {
 
   it('badan tidak saling menembus', () => {
     const state = createMatch()
-    state.ball.position = { x: 1, y: 1 }
+    state.ball.position = { x: 1, y: MID - 10 }
     const next = run(state, { right: true }, { left: true }, 180)
     expect(spacing(next)).toBeGreaterThanOrEqual(TUNING.player.radius * 2 - 0.01)
   })
@@ -95,7 +98,7 @@ describe('duel', () => {
   it('pemain yang melindungi bola lebih sulit didorong', () => {
     const push = (shield: boolean) => {
       const state = faceOff()
-      state.ball.position = { x: 1, y: 1 }
+      state.ball.position = { x: 1, y: MID - 10 }
       let next = state
       for (let i = 0; i < 90; i++) {
         next.possession = 'away' // lindungi bola hanya berlaku saat menguasai bola
@@ -106,13 +109,13 @@ describe('duel', () => {
     expect(push(true)).toBeLessThan(push(false) - 0.3)
   })
 
-  it('away mencetak gol ke gawang kiri', () => {
+  it('away mencetak gol ke gawang kecil di garis tengah', () => {
     const state = createMatch()
-    state.players[0].position = { x: 10, y: 1 }
-    state.players[2].position = { x: 5, y: 6 }
-    state.players[1].position = { x: 1, y: 1 }
-    state.players[3].position = { x: 1, y: 11 }
-    state.ball.position = { x: 4.3, y: 6 }
+    state.players[0].position = { x: 10, y: MID + 20 }
+    state.players[2].position = { x: 5, y: GOAL_Y }
+    state.players[1].position = { x: 1, y: MID - 10 }
+    state.players[3].position = { x: 1, y: MID + 10 }
+    state.ball.position = { x: 4.3, y: GOAL_Y }
     const next = run(run(state, {}, { shoot: true }, 42), {}, {}, 60)
     expect(next.score.away).toBe(1)
   })
@@ -127,7 +130,7 @@ describe('bertahan', () => {
 
   it('bayangi: menjaga jarak di sisi gawang sendiri, menghadap bola, tanpa merebut', () => {
     const start = faceOff()
-    start.players[0].position = { x: 6, y: 3 }
+    start.players[0].position = { x: 6, y: MID - 3 }
     const next = run(start, { defend: true }, {}, 180)
     const [home] = next.players
     expect(home.state).toBe('shadow')

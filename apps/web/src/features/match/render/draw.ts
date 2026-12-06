@@ -2,6 +2,7 @@ import {
   awarenessOf,
   isAware,
   type MatchState,
+  mouthsOf,
   type Player,
   pressProgress,
   type Team,
@@ -10,11 +11,14 @@ import {
 } from '@bola/engine'
 
 /** Ruang di kiri-kanan lapangan untuk gawang, dalam meter. */
-export const MARGIN = 1
+export const MARGIN = 1.5
 export const VIEW = {
   width: TUNING.pitch.length + MARGIN * 2,
   height: TUNING.pitch.width + MARGIN * 2,
 }
+
+/** Pemain dan bola digambar sedikit lebih besar dari ukuran aslinya agar terbaca di lapangan besar. */
+const SHOW = { player: 1.4, ball: 2.2, ballMin: 0.28 }
 
 const circle = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number) => {
   ctx.beginPath()
@@ -30,7 +34,7 @@ const COLORS: Record<Team, { base: string; shield: string }> = {
 const RINGS = ['#ffffff', '#facc15']
 
 const drawPlayer = (ctx: CanvasRenderingContext2D, player: Player, ring: string | null) => {
-  const r = TUNING.player.radius
+  const r = TUNING.player.radius * SHOW.player
   const { x, y } = player.position
   ctx.strokeStyle = '#ffffff'
   ctx.lineWidth = 0.06
@@ -111,7 +115,7 @@ const drawPress = (ctx: CanvasRenderingContext2D, player: Player, carrier: Playe
   ctx.beginPath()
   const start = -Math.PI / 2
   const { x, y } = player.position
-  ctx.arc(x, y, TUNING.player.radius + 0.32, start, start + progress * Math.PI * 2)
+  ctx.arc(x, y, TUNING.player.radius * SHOW.player + 0.32, start, start + progress * Math.PI * 2)
   ctx.stroke()
 }
 
@@ -142,7 +146,7 @@ export const draw = (
     showAwareness: boolean
   },
 ) => {
-  const { length, width, goalWidth } = TUNING.pitch
+  const { length, width } = TUNING.pitch
   const { ball } = state
 
   ctx.setTransform(scale, 0, 0, scale, 0, 0)
@@ -158,15 +162,21 @@ export const draw = (
   ctx.moveTo(length / 2, 0)
   ctx.lineTo(length / 2, width)
   ctx.stroke()
-  circle(ctx, length / 2, width / 2, 2)
+  circle(ctx, length / 2, width / 2, 5)
   ctx.stroke()
 
-  const top = (width - goalWidth) / 2
-  for (const x of [-0.7, length]) {
-    ctx.fillStyle = '#ffffff22'
-    ctx.fillRect(x, top, 0.7, goalWidth)
-    ctx.strokeRect(x, top, 0.7, goalWidth)
+  // gawang besar (milik merah, diserang biru) dan dua gawang kecil di garis tengah (diserang merah)
+  for (const team of ['home', 'away'] as const) {
+    for (const mouth of mouthsOf(team)) {
+      const depth = team === 'home' ? 1.2 : 0.8
+      const x = team === 'home' ? mouth.x : mouth.x - depth
+      ctx.fillStyle = team === 'home' ? '#ffffff22' : '#ef444433'
+      ctx.fillRect(x, mouth.low, depth, mouth.high - mouth.low)
+      ctx.strokeStyle = team === 'home' ? '#d8ead0' : '#ef4444'
+      ctx.strokeRect(x, mouth.low, depth, mouth.high - mouth.low)
+    }
   }
+  ctx.strokeStyle = '#d8ead0'
 
   if (options.showAwareness) {
     for (const player of state.players) {
@@ -207,6 +217,11 @@ export const draw = (
   }
 
   ctx.fillStyle = '#fbbf24'
-  circle(ctx, ball.position.x, ball.position.y, TUNING.ball.radius)
+  circle(
+    ctx,
+    ball.position.x,
+    ball.position.y,
+    Math.max(SHOW.ballMin, TUNING.ball.radius * SHOW.ball),
+  )
   ctx.fill()
 }

@@ -56,7 +56,9 @@ describe('rekan tanpa bola', () => {
     const state = attacking()
     state.players[0].facing = Math.PI
     state.ball.position = { x: 6.3, y: 6 }
-    state.players[3].position = { x: 8.6, y: 9.1 }
+    // rekan dijaga dekat, tetapi pembawa sendiri tidak ditekan
+    state.players[1].position = { x: 12, y: 10 }
+    state.players[3].position = { x: 12.6, y: 10.4 }
     const first = think(state, 1, createAiMemory(), DT).memory
     expect(first.plan?.intent).toBe('tipu')
     // menjauh dari penjaga

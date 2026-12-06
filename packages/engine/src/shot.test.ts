@@ -17,14 +17,17 @@ const none: Input = {
   skill: false,
 }
 
+const mid = TUNING.pitch.width / 2
+const far = TUNING.pitch.length - 12 // 12 m dari garis gawang
+
 /** Tembak dari posisi tertentu, kembalikan posisi y bola saat gol (null jika tidak gol). */
 const shootFrom = (y: number, facing: number, keys: Partial<Input>) => {
   let state = soloMatch()
-  state.players[0].position = { x: 15, y }
+  state.players[0].position = { x: far, y }
   state.players[0].facing = facing
   state.players[0].charge = 0.8
   state.players[0].charging = true
-  state.ball.position = { x: 15 + Math.cos(facing) * 0.7, y: y + Math.sin(facing) * 0.7 }
+  state.ball.position = { x: far + Math.cos(facing) * 0.7, y: y + Math.sin(facing) * 0.7 }
   state = step(state, [{ ...none, ...keys }, none, none, none], 1 / 60)
   for (let i = 0; i < 90; i++) {
     state = step(state, [none, none, none, none], 1 / 60)
@@ -33,12 +36,10 @@ const shootFrom = (y: number, facing: number, keys: Partial<Input>) => {
   return null
 }
 
-const mid = TUNING.pitch.width / 2
-
 describe.each([
-  ['atas', 3],
-  ['tengah', 6],
-  ['bawah', 9],
+  ['atas', mid - 3],
+  ['tengah', mid],
+  ['bawah', mid + 3],
 ])('tembakan dari posisi %s', (_, y) => {
   it.each([0, Math.PI / 2, -Math.PI / 2, Math.PI])(
     'mengarah ke gawang, arah hadap %s',
@@ -60,12 +61,12 @@ describe.each([
 describe('membelakangi gawang', () => {
   const release = (facing: number) => {
     const state = soloMatch()
-    state.players[0].position = { x: 15, y: mid }
+    state.players[0].position = { x: far, y: mid }
     state.players[0].facing = facing
     state.players[0].charge = 0.8
     state.players[0].charging = true
     state.possession = 'home'
-    state.ball.position = { x: 15 + Math.cos(facing) * 0.7, y: mid }
+    state.ball.position = { x: far + Math.cos(facing) * 0.7, y: mid }
     return step(state, [none, none, none, none], 1 / 60)
   }
 

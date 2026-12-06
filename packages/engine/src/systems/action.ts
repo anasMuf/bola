@@ -78,7 +78,7 @@ export const shoot = (
 
   if (distance(player, match.ball) <= cfg.reach) {
     // arah tombol dibaca saat tombol tembak dilepas
-    const target = goalTarget(player.team, input)
+    const target = goalTarget(player.team, input, player.position)
     const { delay, power } = shotCost(aimOffset(player.facing, match.ball.position, target))
     const speed = lerp(cfg.minSpeed, cfg.maxSpeed, player.charge) * power
     const timeLeft = delay * statsOf(player.attributes).turnTimeScale

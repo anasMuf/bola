@@ -3,11 +3,11 @@
  * `Recorder` melengkapi hasil operan dengan memperhatikan pemain yang menguasai bola berikutnya;
  * `summarize` mengubah catatan menjadi sampel per aksi untuk pemain tertentu.
  */
-import { TUNING } from './config/tuning'
 import type { MatchState } from './entities/match'
 import type { EventLog, GameEvent } from './events'
 import type { Input } from './input'
 import { distanceToSegment, type Vec } from './math'
+import { defendedCentre, mouthsOf } from './systems/goals'
 import { inView, isRunningForward } from './systems/pass'
 
 const differs = (a: Input, b: Input) =>
@@ -80,8 +80,7 @@ export const createRecorder = (): Recorder => {
           const mates = after.players.filter(
             (other) => other !== player && other.team === player.team,
           )
-          const homeSide = player.team === 'home'
-          const goal = { x: homeSide ? 0 : TUNING.pitch.length, y: TUNING.pitch.width / 2 }
+          const goal = defendedCentre(player.team)
           const ball = after.ball.position
           const toGoal = { x: goal.x - ball.x, y: goal.y - ball.y }
           const goalSide = (p: Vec) => (p.x - ball.x) * toGoal.x + (p.y - ball.y) * toGoal.y > 0
@@ -162,14 +161,24 @@ const degrees = (radians: number) => {
 }
 
 /** Tembakan mengarah ke dalam gawang jika garis geraknya memotong garis gawang di antara tiang. */
+/** Jarak dari titik tembak ke gawang sasaran yang terdekat (tengah mulutnya). */
+const distanceToGoal = (shot: Extract<GameEvent, { type: 'tembak' }>) => {
+  const mouths = mouthsOf(shot.velocity.x > 0 ? 'home' : 'away')
+  return Math.min(
+    ...mouths.map((mouth) =>
+      Math.hypot(mouth.x - shot.from.x, (mouth.low + mouth.high) / 2 - shot.from.y),
+    ),
+  )
+}
+
 const onTarget = (shot: Extract<GameEvent, { type: 'tembak' }>) => {
-  const { length, width, goalWidth } = TUNING.pitch
-  const goalX = shot.velocity.x > 0 ? length : 0
+  const mouths = mouthsOf(shot.velocity.x > 0 ? 'home' : 'away')
+  const goalX = mouths[0]?.x ?? 0
   if (shot.velocity.x === 0) return false
   const time = (goalX - shot.from.x) / shot.velocity.x
   if (time <= 0) return false
   const y = shot.from.y + shot.velocity.y * time
-  return Math.abs(y - width / 2) <= goalWidth / 2
+  return mouths.some((mouth) => y >= mouth.low && y <= mouth.high)
 }
 
 /**
@@ -221,13 +230,7 @@ export const summarize = (log: readonly GameEvent[], me: number): Samples => {
     } else if (event.type === 'tembak' && event.by === me) {
       add('tembakan on target', onTarget(event) ? 1 : 0)
       add('tembakan galat (derajat)', degrees(event.actual - event.ideal))
-      add(
-        'jarak tembak (m)',
-        Math.hypot(
-          TUNING.pitch.length * (event.velocity.x > 0 ? 1 : 0) - event.from.x,
-          TUNING.pitch.width / 2 - event.from.y,
-        ),
-      )
+      add('jarak tembak (m)', distanceToGoal(event))
       if (event.pressure > 0.3)
         add('tembakan galat saat ditekan (derajat)', degrees(event.actual - event.ideal))
     } else if (event.type === 'tekel' && event.by === me) {

@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'vitest'
+import { TUNING } from './config/tuning'
 import { createMatch, NO_INPUT, step } from './index'
 import { chooseController } from './systems/action'
 import { laneClearance, passTarget, tryPass } from './systems/pass'
 
+const MID = TUNING.pitch.width / 2
+
 /** Home 0 memegang bola, rekan di depan, lawan jauh. */
 const setup = () => {
   const state = createMatch()
-  state.players[0].position = { x: 8, y: 6 }
-  state.players[1].position = { x: 12, y: 7 }
-  state.players[2].position = { x: 18, y: 1 }
-  state.players[3].position = { x: 18, y: 11 }
-  state.ball.position = { x: 8.7, y: 6 }
+  state.players[0].position = { x: 8, y: MID }
+  state.players[1].position = { x: 12, y: MID + 1 }
+  state.players[2].position = { x: 18, y: MID - 5 }
+  state.players[3].position = { x: 18, y: MID + 5 }
+  state.ball.position = { x: 8.7, y: MID }
   state.possession = 'home'
   state.controller = 0
   return state
@@ -33,8 +36,8 @@ describe('operan', () => {
 
   it('arah tombol membiaskan pilihan rekan', () => {
     const state = setup()
-    state.players[1].position = { x: 12, y: 3 }
-    state.players[2] = { ...state.players[2], team: 'home', position: { x: 12, y: 9 } }
+    state.players[1].position = { x: 12, y: MID - 3 }
+    state.players[2] = { ...state.players[2], team: 'home', position: { x: 12, y: MID + 3 } }
     const up = passTarget(state, state.players[0], { ...NO_INPUT, up: true })
     const down = passTarget(state, state.players[0], { ...NO_INPUT, down: true })
     expect(up).toBe(state.players[1])
@@ -84,10 +87,10 @@ describe('operan', () => {
     const target = (vision: number) => {
       const state = setup()
       state.players[0].attributes.vision = vision
-      state.players[1].position = { x: 13, y: 6 }
+      state.players[1].position = { x: 13, y: MID }
       // lawan masih di luar jalur, tetapi sedang berlari memotongnya
-      state.players[2].position = { x: 11, y: 8.2 }
-      state.players[2].velocity = { x: 0, y: -4.5 }
+      state.players[2].position = { x: 11, y: MID + 2.2 }
+      state.players[2].velocity = { x: 0, y: -7 }
       return passTarget(state, state.players[0], NO_INPUT)
     }
     expect(target(1)).not.toBeNull()
@@ -96,9 +99,9 @@ describe('operan', () => {
 
   it('lawan yang diam di jalur selalu dihitung', () => {
     const rival = setup().players[2]
-    rival.position = { x: 10, y: 6.2 }
+    rival.position = { x: 10, y: MID + 0.2 }
     for (const foresight of [0, 1]) {
-      expect(laneClearance({ x: 8, y: 6 }, { x: 13, y: 6 }, rival, foresight)).toBeCloseTo(0.2)
+      expect(laneClearance({ x: 8, y: MID }, { x: 13, y: MID }, rival, foresight)).toBeCloseTo(0.2)
     }
   })
 
@@ -108,7 +111,7 @@ describe('operan', () => {
       state.controller = null
       state.possession = null
       state.passTeam = 'home'
-      state.ball.position = { x: 12, y: 7 - offset }
+      state.ball.position = { x: 12, y: MID + 1 - offset }
       return chooseController(state)?.slot ?? null
     }
     expect(receiver(1)).toBeNull()
@@ -125,11 +128,11 @@ describe('operan', () => {
 describe('operan kapan saja', () => {
   it('operan tetap dilepas walau jalurnya dijaga lawan; AI tidak memilihnya', () => {
     const state = createMatch()
-    state.players[0].position = { x: 6, y: 6 }
-    state.players[1].position = { x: 11, y: 6 }
-    state.players[2].position = { x: 8.5, y: 6 }
-    state.players[3].position = { x: 16, y: 11 }
-    state.ball.position = { x: 6.7, y: 6 }
+    state.players[0].position = { x: 6, y: MID }
+    state.players[1].position = { x: 11, y: MID }
+    state.players[2].position = { x: 8.5, y: MID }
+    state.players[3].position = { x: 16, y: MID + 5 }
+    state.ball.position = { x: 6.7, y: MID }
     state.possession = 'home'
     state.controller = 0
     expect(passTarget(state, state.players[0], NO_INPUT)).toBeNull()

@@ -54,7 +54,7 @@ describe('pencatat kejadian', () => {
       ({
         type: 'tembak',
         by: 0,
-        from: { x: 17, y: 6 },
+        from: { x: 40, y: 34 },
         velocity: { x: 10, y },
         ideal: 0,
         actual: 0,

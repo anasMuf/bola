@@ -11,10 +11,13 @@ const run = (state: MatchState, home: Partial<Input>, frames: number) => {
 /** Biru memegang bola, merah jauh. */
 const holding = () => {
   const state = createMatch()
-  state.players[1].position = { x: 0.5, y: 11 }
-  state.players[2].position = { x: 18, y: 1 }
-  state.players[3].position = { x: 18, y: 11 }
-  state.ball.position = { x: state.players[0].position.x + 0.7, y: 6 }
+  state.players[1].position = { x: 0.5, y: 1 }
+  state.players[2].position = { x: 45, y: 1 }
+  state.players[3].position = { x: 45, y: 67 }
+  state.ball.position = {
+    x: state.players[0].position.x + 0.7,
+    y: state.players[0].position.y,
+  }
   return run(state, {}, 2)
 }
 

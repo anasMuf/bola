@@ -30,13 +30,24 @@ export const defaultLineup = (home = 2, away = 2): Lineup => [
   Array.from({ length: away }, () => createAttributes()),
 ]
 
-/** Posisi awal tiap pemain tim penyerang ke kanan (home); tim lawan dicerminkan titik. */
-const START_SPOTS = [
-  { x: 0.3, y: 0.5 },
-  { x: 0.4, y: 0.68 },
-  { x: 0.4, y: 0.32 },
-  { x: 0.5, y: 0.5 },
-]
+/**
+ * Posisi awal (bagian dari panjang dan lebar). Biru memulai dekat garis tengah untuk menyerang
+ * gawang besar; merah menunggu di depan gawang besar sebagai pemain bertahan.
+ */
+const START_SPOTS = {
+  home: [
+    { x: 0.12, y: 0.5 },
+    { x: 0.2, y: 0.32 },
+    { x: 0.2, y: 0.68 },
+    { x: 0.3, y: 0.5 },
+  ],
+  away: [
+    { x: 0.78, y: 0.42 },
+    { x: 0.78, y: 0.58 },
+    { x: 0.7, y: 0.5 },
+    { x: 0.66, y: 0.3 },
+  ],
+} as const
 
 export const kickoff = (
   [homeLine, awayLine]: Lineup,
@@ -54,11 +65,9 @@ export const kickoff = (
 > => {
   const { length, width } = TUNING.pitch
   const spot = (team: Team, slot: number): Vec => {
-    const base = START_SPOTS[slot % START_SPOTS.length] ?? START_SPOTS[0]
-    if (!base) return { x: length / 2, y: width / 2 }
-    return team === 'home'
-      ? { x: length * base.x, y: width * base.y }
-      : { x: length * (1 - base.x), y: width * (1 - base.y) }
+    const spots = START_SPOTS[team]
+    const base = spots[slot % spots.length] ?? spots[0]
+    return { x: length * base.x, y: width * base.y }
   }
   const home = homeLine.map((attributes, slot) =>
     createPlayer('home', slot, spot('home', slot), attributes),

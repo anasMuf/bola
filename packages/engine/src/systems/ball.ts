@@ -3,17 +3,11 @@ import type { Ball } from '../entities/ball'
 import type { MatchState } from '../entities/match'
 import type { Player, Team } from '../entities/player'
 import { length, type Vec } from '../math'
+import { allPosts, mouthsOf } from './goals'
 
 export type BallEvent = { goal: Team | null; out: boolean }
 
-/** Empat tiang gawang: dua di tiap garis gawang, di tepi mulut gawang. */
-const posts = (): Vec[] => {
-  const { length: maxX, width: maxY, goalWidth } = TUNING.pitch
-  return [0, maxX].flatMap((x) => [
-    { x, y: maxY / 2 - goalWidth / 2 },
-    { x, y: maxY / 2 + goalWidth / 2 },
-  ])
-}
+const posts = allPosts
 
 /**
  * Bola yang menyentuh tiang gawang memantul (sisa kecepatan sebesar `restitution`).
@@ -62,7 +56,7 @@ const bounceOffPosts = (ball: Ball, from: Vec, dt: number) => {
  */
 export const moveBall = (ball: Ball, dt: number): BallEvent => {
   const { radius, friction } = TUNING.ball
-  const { length: maxX, width: maxY, goalWidth } = TUNING.pitch
+  const { length: maxX, width: maxY } = TUNING.pitch
 
   const speed = length(ball.velocity)
   if (speed > 0) {
@@ -81,8 +75,11 @@ export const moveBall = (ball: Ball, dt: number): BallEvent => {
   const crossY = vx === 0 ? ball.position.y : ball.position.y + (vy / vx) * (line - ball.position.x)
 
   if (ball.position.x > maxX || ball.position.x < 0) {
-    const inMouth = Math.abs(crossY - maxY / 2) < goalWidth / 2 - radius
-    if (inMouth) return { goal: ball.position.x > maxX ? 'home' : 'away', out: false }
+    const scorer = ball.position.x > maxX ? 'home' : 'away'
+    const inMouth = mouthsOf(scorer).some(
+      (mouth) => crossY > mouth.low + radius && crossY < mouth.high - radius,
+    )
+    if (inMouth) return { goal: scorer, out: false }
     return { goal: null, out: true }
   }
 

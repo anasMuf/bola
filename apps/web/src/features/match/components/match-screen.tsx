@@ -2,6 +2,7 @@ import type { PlayerState } from '@bola/engine'
 import { useAtom, useAtomValue } from 'jotai'
 import { useRef, useState } from 'react'
 import { AttributePanel } from '../../attributes/components/attribute-panel'
+import { VIEW } from '../render/draw'
 import { hudAtom, type Mode, startingTeamAtom } from '../store/hud'
 import { useMatchLoop } from './use-match-loop'
 
@@ -53,10 +54,6 @@ export function MatchScreen() {
     <section className="mx-auto flex max-w-4xl flex-col gap-3">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="font-semibold text-lg">Arena latihan</h1>
-        <p className="font-mono text-2xl tabular-nums">
-          <span className="text-blue-400">{hud.home}</span> -{' '}
-          <span className="text-red-400">{hud.away}</span>
-        </p>
         <p className="font-mono text-neutral-400 tabular-nums">{clock}</p>
       </header>
 
@@ -85,7 +82,11 @@ export function MatchScreen() {
       <div className="relative">
         <canvas
           ref={canvasRef}
-          className="block aspect-[22/14] w-full rounded-lg bg-neutral-900"
+          className="mx-auto block rounded-lg bg-neutral-900"
+          style={{
+            aspectRatio: `${VIEW.width} / ${VIEW.height}`,
+            width: `min(100%, calc(80vh * ${VIEW.width / VIEW.height}))`,
+          }}
           aria-label="Lapangan latihan"
         />
         {hud.goal && (
@@ -99,8 +100,9 @@ export function MatchScreen() {
       </div>
 
       <p className="text-neutral-400 text-sm">
-        Klik lapangan dulu agar keyboard aktif. Biru menyerang ke kanan, merah ke kiri.{' '}
-        {MODE_LABEL[hud.mode]}{' '}
+        Klik lapangan dulu agar keyboard aktif. Setengah lapangan: biru (3) menyerang gawang besar
+        di kanan; merah (2) bertahan, dan jika merebut bola menyerang salah satu dari dua gawang
+        kecil di garis tengah (kiri). {MODE_LABEL[hud.mode]}{' '}
         {hud.mode !== 'watch' &&
           'Kendali pindah otomatis ke pemain tim yang menguasai bola. Garis putus-putus menunjukkan sasaran operan.'}{' '}
         R untuk mengulang, Esc untuk pause.

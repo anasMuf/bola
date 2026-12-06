@@ -2,18 +2,37 @@ import { TUNING } from '../config/tuning'
 import type { Team } from '../entities/player'
 import type { Input } from '../input'
 import { clamp, lerp, type Vec } from '../math'
+import { mouthsOf } from './goals'
 
 /**
- * Titik sasaran di gawang lawan (home ke kanan, away ke kiri).
- * Atas = sisi tiang atas, bawah = sisi tiang bawah, selain itu = tengah.
- * Dekat atau jauhnya tiang otomatis mengikuti posisi pemain.
+ * Titik sasaran tim (biru ke gawang besar di kanan, merah ke gawang kecil di garis tengah).
+ * Atas = sisi tiang atas, bawah = sisi tiang bawah, selain itu = tengah gawang.
+ * Untuk merah, gawang kecil yang dipilih: atas/bawah mengikuti tombol, selain itu yang terdekat
+ * dari `from`; tanpa `from` hasilnya titik tengah garis tengah (cukup untuk arah dan kedalaman).
  */
-export const goalTarget = (team: Team, input: Input): Vec => {
-  const { length, width, goalWidth } = TUNING.pitch
+export const goalTarget = (team: Team, input: Input, from?: Vec): Vec => {
   const { radius } = TUNING.ball
+  const mouths = mouthsOf(team)
+  const [first] = mouths
+  if (!first) return { x: 0, y: TUNING.pitch.width / 2 }
+  let mouth = first
+  if (mouths.length > 1) {
+    if (!from) return { x: first.x, y: TUNING.pitch.width / 2 }
+    const sorted = [...mouths].sort((a, b) => a.low - b.low)
+    const top = sorted[0] ?? first
+    const bottom = sorted[sorted.length - 1] ?? first
+    const middle = (a: { low: number; high: number }) => (a.low + a.high) / 2
+    mouth = input.up
+      ? top
+      : input.down
+        ? bottom
+        : Math.abs(middle(top) - from.y) <= Math.abs(middle(bottom) - from.y)
+          ? top
+          : bottom
+  }
   const side = Number(input.down) - Number(input.up)
-  const offset = goalWidth / 2 - radius - TUNING.shot.postMargin
-  return { x: team === 'home' ? length : 0, y: width / 2 + side * offset }
+  const offset = (mouth.high - mouth.low) / 2 - radius - TUNING.shot.postMargin
+  return { x: mouth.x, y: (mouth.low + mouth.high) / 2 + side * offset }
 }
 
 /** Selisih sudut terpendek dari arah hadap ke sasaran, dalam radian. */
