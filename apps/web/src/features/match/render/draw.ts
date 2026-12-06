@@ -18,7 +18,7 @@ export const VIEW = {
 }
 
 /** Pemain dan bola digambar sedikit lebih besar dari ukuran aslinya agar terbaca di lapangan besar. */
-const SHOW = { player: 1.4, ball: 2.2, ballMin: 0.28 }
+const SHOW = { player: 1.2, ball: 2, ballMin: 0.22 }
 
 const circle = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number) => {
   ctx.beginPath()
@@ -158,11 +158,21 @@ export const draw = (
   ctx.strokeStyle = '#d8ead0'
   ctx.lineWidth = 0.06
   ctx.strokeRect(0, 0, length, width)
+  // garis tengah ada di tepi kiri (x = 0): hanya separuh lingkaran tengah yang terlihat
   ctx.beginPath()
-  ctx.moveTo(length / 2, 0)
-  ctx.lineTo(length / 2, width)
+  ctx.arc(0, width / 2, 9.15, -Math.PI / 2, Math.PI / 2)
   ctx.stroke()
-  circle(ctx, length / 2, width / 2, 5)
+  // kotak penalti (40,32 x 16,5 m), kotak 6 yard (18,32 x 5,5 m), titik dan busur penalti di gawang besar
+  const box = (depth: number, span: number) => {
+    ctx.strokeRect(length - depth, (width - span) / 2, depth, span)
+  }
+  box(16.5, 40.32)
+  box(5.5, 18.32)
+  circle(ctx, length - 11, width / 2, 0.15)
+  ctx.fill()
+  ctx.beginPath()
+  const arcAngle = Math.acos((16.5 - 11) / 9.15)
+  ctx.arc(length - 11, width / 2, 9.15, Math.PI - arcAngle, Math.PI + arcAngle)
   ctx.stroke()
 
   // gawang besar (milik merah, diserang biru) dan dua gawang kecil di garis tengah (diserang merah)
