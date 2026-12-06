@@ -3,6 +3,8 @@
  * `Recorder` melengkapi hasil operan dengan memperhatikan pemain yang menguasai bola berikutnya;
  * `summarize` mengubah catatan menjadi sampel per aksi untuk pemain tertentu.
  */
+
+import { TUNING } from './config/tuning'
 import type { MatchState } from './entities/match'
 import type { EventLog, GameEvent } from './events'
 import type { Input } from './input'
@@ -201,6 +203,9 @@ export const summarize = (log: readonly GameEvent[], me: number): Samples => {
       if (event.by === me) {
         add('operan sampai', done)
         add('operan galat (derajat)', degrees(event.actual - event.ideal))
+        const weight = Math.abs(event.speed / event.idealSpeed - 1) * 100
+        add('bobot operan galat (%)', weight)
+        if (event.pressed) add('bobot operan galat saat ditekan (%)', weight)
         if (event.pressed) add('operan sampai saat ditekan', done)
         add('jalur operan terbuka (m)', Math.min(event.clearance, 6))
         if (event.through) add('through ball sampai', done)
@@ -231,6 +236,12 @@ export const summarize = (log: readonly GameEvent[], me: number): Samples => {
       add('tembakan on target', onTarget(event) ? 1 : 0)
       add('tembakan galat (derajat)', degrees(event.actual - event.ideal))
       add('jarak tembak (m)', distanceToGoal(event))
+      // tenaga yang keluar dari muatan yang sama: kaki kuat, badan searah, tidak lelah
+      const { minSpeed, maxSpeed } = TUNING.shot
+      add(
+        'tenaga tembakan (pengali)',
+        event.speed / (minSpeed + (maxSpeed - minSpeed) * event.charge),
+      )
       if (event.pressure > 0.3)
         add('tembakan galat saat ditekan (derajat)', degrees(event.actual - event.ideal))
     } else if (event.type === 'tekel' && event.by === me) {

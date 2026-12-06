@@ -8,6 +8,7 @@ import type { Input } from '../input'
 import { fromAngle, length, lerp, rotateTowards } from '../math'
 import { aimOffset, goalTarget, shotCost } from './aim'
 import { pressureOn } from './awareness'
+import { carryAlong, fatiguePower, kickSpread, stancePower } from './kick'
 import { releaseBall } from './possession'
 import { nextNoise } from './rng'
 import { fatigueError } from './stamina'
@@ -25,15 +26,21 @@ const kick = (
   const { ball } = match
   if (distance(player, ball) > TUNING.shot.reach) return
   const stats = statsOf(player.attributes)
-  // Shooting menentukan melencengnya, Composure menambahnya saat ditekan
+  const pressure = pressureOn(player, opponent.position)
+  // galat memakai sudut badan saat menendang: berbalik dulu sudah mengurangi akibatnya
+  const stance = Math.abs(aimOffset(player.facing, ball.position, shot.target)) / Math.PI
+  // Shooting menentukan melencengnya; tekanan (Composure), sudut badan, berlari (Agility),
+  // dan tenaga besar menambahnya
   const spread =
-    (stats.shotError + stats.pressureError * pressureOn(player, opponent.position)) *
+    kickSpread(player, 'tembak', stats.shotError, pressure, stance, shot.charge) *
     fatigueError(player)
   const ideal = Math.atan2(shot.target.y - ball.position.y, shot.target.x - ball.position.x)
   const angle = ideal + nextNoise(match) * spread
   const aim = fromAngle(angle)
   const from = { ...ball.position }
-  ball.velocity = { x: aim.x * shot.speed, y: aim.y * shot.speed }
+  // tenaga dari kaki, ditambah gerak pemain searah tendangan
+  const speed = Math.max(0, shot.speed + carryAlong(player, aim))
+  ball.velocity = { x: aim.x * speed, y: aim.y * speed }
   log?.push({
     type: 'tembak',
     by: match.players.indexOf(player),
@@ -41,7 +48,10 @@ const kick = (
     velocity: { ...ball.velocity },
     ideal,
     actual: angle,
-    pressure: pressureOn(player, opponent.position),
+    pressure,
+    speed,
+    charge: shot.charge,
+    stance,
   })
   player.touchCooldown = 0.35
   match.lastTouch = player.team
@@ -79,10 +89,18 @@ export const shoot = (
   if (distance(player, match.ball) <= cfg.reach) {
     // arah tombol dibaca saat tombol tembak dilepas
     const target = goalTarget(player.team, input, player.position)
-    const { delay, power } = shotCost(aimOffset(player.facing, match.ball.position, target))
-    const speed = lerp(cfg.minSpeed, cfg.maxSpeed, player.charge) * power
-    const timeLeft = delay * statsOf(player.attributes).turnTimeScale
-    const shot = { target, speed, timeLeft }
+    const offset = aimOffset(player.facing, match.ball.position, target)
+    const { delay } = shotCost(offset)
+    const stance = Math.abs(offset) / Math.PI
+    const stats = statsOf(player.attributes)
+    // tenaga: muatan, sudut badan, kekuatan kaki (Strength, Shooting), dan lelah
+    const speed =
+      lerp(cfg.minSpeed, cfg.maxSpeed, player.charge) *
+      stancePower('tembak', stance) *
+      stats.shotPower *
+      fatiguePower(player)
+    const timeLeft = delay * stats.turnTimeScale
+    const shot = { target, speed, timeLeft, charge: player.charge, stance }
     if (timeLeft > 0) player.pending = shot
     else kick(match, player, opponent, shot, log)
   }

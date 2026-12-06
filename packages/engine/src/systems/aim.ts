@@ -1,7 +1,7 @@
 import { TUNING } from '../config/tuning'
 import type { Team } from '../entities/player'
 import type { Input } from '../input'
-import { clamp, lerp, type Vec } from '../math'
+import { clamp, type Vec } from '../math'
 import { mouthsOf } from './goals'
 
 /**
@@ -41,12 +41,9 @@ export const aimOffset = (facing: number, from: Vec, target: Vec) => {
   return Math.atan2(Math.sin(wanted - facing), Math.cos(wanted - facing))
 }
 
-/** Makin besar sudut badan: jeda berbalik makin lama dan tembakan makin lemah. */
+/** Makin besar sudut badan, makin lama jeda berbalik sebelum tembakan dilepas. */
 export const shotCost = (offset: number) => {
-  const { instantAngle, maxTurnTime, anglePenalty } = TUNING.shot
+  const { instantAngle, maxTurnTime } = TUNING.shot
   const degrees = (Math.abs(offset) * 180) / Math.PI
-  return {
-    delay: maxTurnTime * clamp((degrees - instantAngle) / (180 - instantAngle), 0, 1),
-    power: lerp(1, 1 - anglePenalty, degrees / 180),
-  }
+  return { delay: maxTurnTime * clamp((degrees - instantAngle) / (180 - instantAngle), 0, 1) }
 }

@@ -63,16 +63,6 @@ describe('operan', () => {
     expect(error(40)).toBeGreaterThan(error(90) * 1.5)
   })
 
-  it('Passing tinggi mengirim bola lebih cepat', () => {
-    const speed = (passing: number) => {
-      const state = setup()
-      state.players[0].attributes.passing = passing
-      tryPass(state, state.players[0], NO_INPUT)
-      return Math.hypot(state.ball.velocity.x, state.ball.velocity.y)
-    }
-    expect(speed(90)).toBeGreaterThan(speed(40) * 1.1)
-  })
-
   it('Vision tidak mengubah arah dan kecepatan operan', () => {
     const velocity = (vision: number) => {
       const state = setup()

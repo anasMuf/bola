@@ -36,8 +36,18 @@ export const TUNING = {
     chargeTime: 0.7,
     instantAngle: 110, // sampai sudut ini (derajat) tembakan langsung dilepas
     maxTurnTime: 0.3, // jeda berbalik saat membelakangi gawang penuh, detik
-    anglePenalty: 0.3, // pengurangan tenaga maksimum akibat sudut badan
-    postMargin: 0.2, // jarak aman sasaran dari tiang, meter (tiang kini memantulkan bola)
+    postMargin: 0.35, // jarak aman sasaran dari tiang, meter (tiang kini memantulkan bola)
+  },
+  // fisika tendangan bersama untuk operan dan tembakan
+  kick: {
+    carry: 0.35, // bagian kecepatan pemain searah tendangan yang menular ke bola
+    stancePenalty: { tembak: 0.3, operan: 0.25 }, // pengurangan tenaga saat badan membelakangi arah (180 derajat)
+    stanceError: 14, // derajat galat tambahan saat badan membelakangi arah, pada teknik terburuk
+    runError: 5, // derajat galat tambahan saat berlari sprint penuh, pada keseimbangan terburuk
+    powerError: 5, // derajat galat tambahan pada tenaga tembakan penuh, pada teknik terburuk
+    tiredPower: 0.85, // tenaga tendangan saat energi habis
+    weightError: 0.2, // galat bobot operan (pecahan kecepatan) pada Passing 1
+    pressureWeight: 2, // seberapa tekanan lawan menambah galat bobot (pada Composure 1)
   },
   tackle: {
     aimRange: 2.5, // bola sedekat ini membuat badan diputar ke arahnya
@@ -57,9 +67,15 @@ export const TUNING = {
   },
   pass: {
     reach: 1.5, // jarak bola agar bisa mengoper
-    minSpeed: 9,
-    maxSpeed: 19,
-    speedFactor: 1.0, // kecepatan operan per meter jarak
+    // bobot operan dihitung dari fisika: kecepatan rata-rata yang diinginkan menurut jarak
+    // (operan pendek pelan, panjang kencang), lalu kecepatan awal agar bola tiba sesuai
+    // perlambatannya. Tenaga pengoper membatasi kecepatan awal.
+    basePace: 6, // kecepatan rata-rata operan sangat pendek (m/s)
+    pacePerMeter: 0.35, // tambahan kecepatan rata-rata per meter jarak
+    minPace: 7,
+    maxPace: 16,
+    minSpeed: 6,
+    maxSpeed: 19, // kecepatan awal tertinggi pada tenaga operan 1
     lead: 0.25, // detik perkiraan gerak penerima
     cooldown: 0.3, // jeda sebelum bisa mengontrol bola lagi
     flightReach: 0.7, // jangkauan siapa pun untuk menerima atau memotong operan yang meluncur
@@ -109,7 +125,7 @@ export const TUNING = {
   },
   // reaksi, jarak tembak, dan pilihan tekel diturunkan dari atribut (config/stats.ts)
   ai: {
-    shootCharge: 0.3, // lama menahan tombol tembak
+    shootFlight: 0.8, // detik: lama terbang yang dibidik; tenaga tembakan dipilih agar bola tiba sekitar itu
     pressure: 1.5, // lawan sedekat ini dianggap menekan
     tackleCooldown: 2.4, // jeda antar terjangan AI; makin lama, makin jarang bola berpindah lewat tekel
     regroup: 1.8, // jeda menerjang setelah baru kehilangan bola, agar bola tidak bolak-balik tiap detik

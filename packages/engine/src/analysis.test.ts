@@ -59,6 +59,9 @@ describe('pencatat kejadian', () => {
         ideal: 0,
         actual: 0,
         pressure: 0,
+        speed: 20,
+        charge: 0.5,
+        stance: 0,
       }) as const
     expect(summarize([event(0)], 0)['tembakan on target']).toEqual([1])
     expect(summarize([event(8)], 0)['tembakan on target']).toEqual([0])

@@ -6,7 +6,17 @@ import type { EventLog } from '../events'
 import { type Input, NO_INPUT } from '../input'
 import { clamp, distanceToSegment, fromAngle, length, type Vec } from '../math'
 import { goalTarget } from './aim'
-import { awarenessOf } from './awareness'
+import { awarenessOf, pressureOn } from './awareness'
+import {
+  carryAlong,
+  fatiguePower,
+  kickSpread,
+  neededPassSpeed,
+  passCap,
+  passSpeed,
+  stanceOf,
+  stancePower,
+} from './kick'
 import { phaseOf, releaseBall } from './possession'
 import { nextNoise } from './rng'
 import { fatigueError } from './stamina'
@@ -20,10 +30,6 @@ const direction = (input: Input): Vec => ({
   x: Number(input.right) - Number(input.left),
   y: Number(input.down) - Number(input.up),
 })
-
-/** Kecepatan operan mengikuti jarak, dikali tenaga operan pengumpan. */
-const passSpeed = (distance: number, pace: number) =>
-  clamp(distance * TUNING.pass.speedFactor, TUNING.pass.minSpeed, TUNING.pass.maxSpeed) * pace
 
 /** Rekan sedang berlari ke gawang lawan sehingga operan ke ruang di depannya masuk akal. */
 export const isRunningForward = (mate: Player, passer: Player) => {
@@ -70,9 +76,9 @@ const splitsDefenders = (ball: Vec, aim: Vec, rivals: Player[]) => {
 
 /**
  * Jarak terdekat lawan ke jalur bola. `foresight` 0 hanya melihat posisi lawan sekarang,
- * 1 memperhitungkan posisinya saat bola lewat di dekatnya. `pace` adalah pengali kecepatan operan.
+ * 1 memperhitungkan posisinya saat bola lewat di dekatnya. `power` adalah tenaga operan pengumpan.
  */
-export const laneClearance = (ball: Vec, aim: Vec, rival: Player, foresight: number, pace = 1) => {
+export const laneClearance = (ball: Vec, aim: Vec, rival: Player, foresight: number, power = 1) => {
   const total = length({ x: aim.x - ball.x, y: aim.y - ball.y })
   const heading = unit({ x: aim.x - ball.x, y: aim.y - ball.y })
   const along = clamp(
@@ -80,7 +86,7 @@ export const laneClearance = (ball: Vec, aim: Vec, rival: Player, foresight: num
     0,
     total,
   )
-  const time = (along / passSpeed(total, pace)) * foresight
+  const time = (along / passSpeed(total, power)) * foresight
   const expected = {
     x: rival.position.x + rival.velocity.x * time,
     y: rival.position.y + rival.velocity.y * time,
@@ -148,7 +154,7 @@ export const passTarget = (
     const aim = aimPoint(mate, player, input.through)
     let lane = Number.POSITIVE_INFINITY
     for (const rival of rivals) {
-      lane = Math.min(lane, laneClearance(ball, aim, rival, stats.passForesight, stats.passPace))
+      lane = Math.min(lane, laneClearance(ball, aim, rival, stats.passForesight, stats.passPower))
     }
     if (strict && lane < TUNING.pass.safeGap) continue
 
@@ -180,6 +186,23 @@ export const passTarget = (
   return best?.player ?? null
 }
 
+const nearestRival = (match: MatchState, player: Player): Player | null => {
+  let best: Player | null = null
+  let bestGap = Number.POSITIVE_INFINITY
+  for (const rival of match.players) {
+    if (rival.team === player.team) continue
+    const gap = length({
+      x: rival.position.x - player.position.x,
+      y: rival.position.y - player.position.y,
+    })
+    if (gap < bestGap) {
+      best = rival
+      bestGap = gap
+    }
+  }
+  return best
+}
+
 /** Operan sekali tekan. Kembalikan true jika bola dilepas. */
 export const tryPass = (
   match: MatchState,
@@ -205,10 +228,27 @@ export const tryPass = (
   const aimAt = aimPoint(target, player, input.through)
   const toAim = { x: aimAt.x - ball.position.x, y: aimAt.y - ball.position.y }
   const ideal = Math.atan2(toAim.y, toAim.x)
-  const angle = ideal + nextNoise(match) * stats.passError * fatigueError(player)
-  const aim = fromAngle(angle)
   const distance = length(toAim)
-  const speed = passSpeed(distance, stats.passPace)
+  const nearest = nearestRival(match, player)
+  const pressure = nearest ? pressureOn(player, nearest.position) : 0
+  const stance = stanceOf(player.facing, ideal)
+  // galat arah: teknik (Passing), tekanan (Composure), sudut badan, berlari (Agility)
+  const spread =
+    kickSpread(player, 'operan', stats.passError, pressure, stance) * fatigueError(player)
+  const angle = ideal + nextNoise(match) * spread
+  const aim = fromAngle(angle)
+  // bobot: kecepatan yang pas untuk jarak itu, dibatasi tenaga dan sudut badan, dengan galat bobot
+  // yang membesar saat ditekan atau lelah
+  const idealSpeed = neededPassSpeed(distance)
+  const weight =
+    1 +
+    nextNoise(match) *
+      TUNING.kick.weightError *
+      stats.weightError *
+      (1 + TUNING.kick.pressureWeight * stats.pressureWeight * pressure) *
+      fatigueError(player)
+  const cap = passCap(player) * stancePower('operan', stance) * fatiguePower(player)
+  const speed = Math.max(0, Math.min(idealSpeed * weight, cap) + carryAlong(player, aim))
 
   ball.velocity = { x: aim.x * speed, y: aim.y * speed }
   player.touchCooldown = TUNING.pass.cooldown
@@ -225,6 +265,9 @@ export const tryPass = (
     ideal,
     actual: angle,
     distance,
+    speed,
+    idealSpeed,
+    stance,
     through:
       input.through &&
       length({ x: aimAt.x - target.position.x, y: aimAt.y - target.position.y }) > 1,
@@ -239,7 +282,7 @@ export const tryPass = (
     clearance: Math.min(
       ...match.players
         .filter((rival) => rival.team !== player.team)
-        .map((rival) => laneClearance(ball.position, aimAt, rival, 1, stats.passPace)),
+        .map((rival) => laneClearance(ball.position, aimAt, rival, 1, stats.passPower)),
     ),
     from: { ...ball.position },
     aim: aimAt,

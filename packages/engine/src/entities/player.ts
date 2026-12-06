@@ -9,7 +9,13 @@ export type ControlState = 'idle' | 'run' | 'sprint' | 'shield' | 'turn' | 'shad
 export type PlayerState = ControlState | 'aim' | 'tackle' | 'stunned'
 
 /** Tembakan yang menunggu pemain selesai berbalik. */
-export type PendingShot = { timeLeft: number; speed: number; target: Vec }
+export type PendingShot = {
+  timeLeft: number
+  speed: number
+  target: Vec
+  charge: number // 0..1, muatan tenaga saat dilepas
+  stance: number // 0..1, sudut badan terhadap sasaran saat dilepas
+}
 
 export type Player = {
   team: Team

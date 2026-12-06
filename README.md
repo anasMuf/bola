@@ -44,3 +44,5 @@ Pre-commit (Husky) menjalankan Biome pada berkas yang di-stage, lalu typecheck.
 - [Arsitektur](docs/arsitektur.md)
 - [Keseimbangan dan roadmap](docs/roadmap.md)
 - [Rencana 2v2](docs/2v2.md)
+
+Fisika tendangan: [docs/fisika-tendangan.md](docs/fisika-tendangan.md). Bertahan sebagai unit: [docs/bertahan.md](docs/bertahan.md).

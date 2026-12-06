@@ -15,6 +15,9 @@ export type GameEvent =
       ideal: number // arah ke sasaran (radian)
       actual: number // arah bola sebenarnya, sudah dengan galat
       distance: number
+      speed: number // kecepatan awal bola
+      idealSpeed: number // kecepatan yang pas untuk jarak itu (bobot ideal)
+      stance: number // 0..1, sudut badan terhadap arah operan
       through: boolean // dibidik ke ruang di depan penerima
       pressed: boolean // lawan dalam 1,8 m dari pengoper
       clearance: number // jarak lawan terdekat ke jalur bola sebenarnya (m), gerak lawan dihitung
@@ -34,6 +37,9 @@ export type GameEvent =
       ideal: number
       actual: number
       pressure: number // 0..1, ditekan lawan
+      speed: number // kecepatan awal bola
+      charge: number // 0..1, muatan tenaga
+      stance: number // 0..1, sudut badan terhadap arah tembakan
     }
   | { type: 'tekel'; by: number; menang: boolean }
   | { type: 'tipuan'; by: number; bersih: boolean }

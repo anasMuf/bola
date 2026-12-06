@@ -40,7 +40,13 @@ const computeStats = (a: Attributes) => {
     touchLock: map(a.firstTouch, 0.3, 0.08),
     shotError: shotSpread(a.shooting),
     passError: map(a.passing, degrees(28), 0), // galat arah operan
-    passPace: map(a.passing, 0.85, 1.1), // pengali kecepatan operan
+    // tenaga tendangan: kaki yang kuat dan teknik yang baik
+    shotPower: map(a.strength * 0.6 + a.shooting * 0.4, 0.82, 1.12),
+    passPower: map(a.strength * 0.4 + a.passing * 0.6, 0.75, 1.15),
+    weightError: map(a.passing, 1, 0.1), // pengali galat bobot operan
+    technique: map(a.shooting, 1, 0.25), // pengali galat sudut dan tenaga pada tembakan
+    passTechnique: map(a.passing, 1, 0.25), // pengali galat sudut badan pada operan
+    balance: map(a.agility, 1, 0.4), // pengali galat saat menendang sambil berlari
     footRadius: map(a.tackling, 0.22, 0.42),
     missStun: map(a.tackling, 0.8, 0.42),
     pressTime: map(a.tackling, 0.45, 0.14), // lama menempel sampai bola direbut
@@ -59,6 +65,7 @@ const computeStats = (a: Attributes) => {
     reaction: map(a.anticipation, 0.32, 0.1),
     pressureShrink: map(a.composure, 0.5, 0.05),
     pressureError: map(a.composure, degrees(14), 0),
+    pressureWeight: map(a.composure, 1, 0.1), // pengali galat bobot operan saat ditekan
     // Decision tinggi membaca peluang: berani menembak dari jauh dan lewat celah sempit, serta
     // menutup bola dari lebih jauh. Rendah ragu-ragu. (Arah sebaliknya terbukti merugikan.)
     pressReach: map(a.decision, 1.4, 3), // AI merebut tanpa pemicu jika bola sedekat ini

@@ -6,6 +6,7 @@ import { type Input, NO_INPUT } from '../input'
 import { clamp, distanceToSegment, length, type Vec } from '../math'
 import { goalTarget } from '../systems/aim'
 import { isAware } from '../systems/awareness'
+import { fatiguePower } from '../systems/kick'
 import { isRunningForward, passTarget } from '../systems/pass'
 import { steer, sub, unit } from './shared'
 import { followPlan, planSupport, type SupportPlan } from './support'
@@ -104,7 +105,7 @@ const attack = (state: MatchState, me: Player, memory: AiMemory): Input => {
     const aim = openLane(state, team, opponent, stats.laneGap)
     if (aim) {
       memory.aim = aim
-      memory.charge = cfg.shootCharge
+      memory.charge = shotCharge(me, length(sub(goal, me.position)))
       return { ...steer(forward), shoot: true }
     }
   }
@@ -217,6 +218,17 @@ const receive = (state: MatchState, me: Player, memory: AiMemory): Input => {
   // sudah di jalur: diam menunggu bola
   if (length(toSpot) < 0.35) return { ...NO_INPUT }
   return { ...steer(toSpot), sprint: length(toSpot) > 1.2 }
+}
+
+/**
+ * Lama menahan tombol tembak: cukup untuk bola tiba sekitar `shootFlight` detik. Tenaga kaki
+ * dan kelelahan diperhitungkan, tembakan tidak dibuat lebih keras dari perlu (lebih liar).
+ */
+const shotCharge = (me: Player, distance: number) => {
+  const { minSpeed, maxSpeed, chargeTime } = TUNING.shot
+  const effective = statsOf(me.attributes).shotPower * fatiguePower(me)
+  const wanted = clamp(distance / TUNING.ai.shootFlight, minSpeed, maxSpeed) / effective
+  return clamp((wanted - minSpeed) / (maxSpeed - minSpeed), 0.1, 1) * chargeTime
 }
 
 /** Lawan menguasai bola dan tidak ada rekan lain di antara bola dan gawang sendiri. */

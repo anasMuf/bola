@@ -33,15 +33,18 @@ export const PLAN: Record<string, [metric: string, better: 1 | -1][]> = {
   passing: [
     ['operan sampai', 1],
     ['operan galat (derajat)', -1],
+    ['bobot operan galat (%)', -1],
   ],
   shooting: [
     ['tembakan on target', 1],
     ['tembakan galat (derajat)', -1],
+    ['tenaga tembakan (pengali)', 1],
   ],
   vision: [['pelari terlihat saat ada rekan berlari', 1]],
   tackling: [['tekanan berujung rebut bola', 1]],
   dribbling: [['bola dipertahankan dari tekanan', 1]],
   strength: [
+    ['tenaga tembakan (pengali)', 1],
     ['bola dipertahankan dari tekanan', 1],
     ['tekanan berujung rebut bola', 1],
   ],
@@ -53,6 +56,7 @@ export const PLAN: Record<string, [metric: string, better: 1 | -1][]> = {
   flair: [['bola dipertahankan dari tekanan', 1]],
   composure: [
     ['operan sampai saat ditekan', 1],
+    ['bobot operan galat saat ditekan (%)', -1],
     ['tembakan galat saat ditekan (derajat)', -1],
   ],
 }
